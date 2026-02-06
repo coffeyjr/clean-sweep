@@ -1,0 +1,148 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+const weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const formatDate = (date: Date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+type DatePickerProps = {
+  value: string;
+  onChange: (value: string) => void;
+  minDate?: Date;
+};
+
+export const DatePicker = ({ value, onChange, minDate }: DatePickerProps) => {
+  const today = startOfDay(new Date());
+  const min = minDate ? startOfDay(minDate) : today;
+  const selectedDate = value ? new Date(`${value}T00:00:00`) : null;
+
+  const [viewDate, setViewDate] = useState(() => selectedDate ?? today);
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [openUp, setOpenUp] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleClick = (event: MouseEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    setOpenUp(spaceBelow < 360);
+  }, [open]);
+
+  const { days, startOffset, monthLabel } = useMemo(() => {
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const totalDays = lastDay.getDate();
+    const offset = firstDay.getDay();
+    const label = firstDay.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    return {
+      days: totalDays,
+      startOffset: offset,
+      monthLabel: label
+    };
+  }, [viewDate]);
+
+  const goToPrevious = () => {
+    setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+  };
+
+  const goToNext = () => {
+    setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+  };
+
+  const isBeforeMin = (day: number) => {
+    const date = new Date(viewDate.getFullYear(), viewDate.getMonth(), day);
+    return date < min;
+  };
+
+  const isSelected = (day: number) => {
+    if (!selectedDate) return false;
+    return (
+      selectedDate.getFullYear() === viewDate.getFullYear() &&
+      selectedDate.getMonth() === viewDate.getMonth() &&
+      selectedDate.getDate() === day
+    );
+  };
+
+  return (
+    <div className="date-picker-wrapper" ref={containerRef}>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          className="input date-input flex-1 text-left"
+          onClick={() => setOpen((prev) => !prev)}
+        >
+          {value ? new Date(`${value}T00:00:00`).toLocaleDateString() : 'Select a date'}
+        </button>
+        {value && (
+          <button type="button" className="button-outline px-3" onClick={() => onChange('')}>
+            Clear
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className={`date-picker-popover ${openUp ? 'popover-up' : ''}`}>
+          <div className="date-picker">
+            <div className="date-picker-header">
+              <button type="button" className="date-picker-nav" onClick={goToPrevious}>
+                ‹
+              </button>
+              <div className="date-picker-label">{monthLabel}</div>
+              <button type="button" className="date-picker-nav" onClick={goToNext}>
+                ›
+              </button>
+            </div>
+            <div className="date-picker-grid">
+              {weekdayLabels.map((day) => (
+                <div key={day} className="date-picker-weekday">
+                  {day}
+                </div>
+              ))}
+              {Array.from({ length: startOffset }).map((_, index) => (
+                <div key={`empty-${index}`} className="date-picker-empty" />
+              ))}
+              {Array.from({ length: days }).map((_, index) => {
+                const day = index + 1;
+                const disabled = isBeforeMin(day);
+                const selected = isSelected(day);
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    className={`date-picker-day ${selected ? 'selected' : ''}`}
+                    disabled={disabled}
+                    onClick={() => {
+                      onChange(formatDate(new Date(viewDate.getFullYear(), viewDate.getMonth(), day)));
+                      setOpen(false);
+                    }}
+                  >
+                    {day}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

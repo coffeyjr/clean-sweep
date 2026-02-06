@@ -1,0 +1,194 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { DashboardHeader } from '../../components/DashboardHeader';
+import { supabase } from '../../lib/supabaseClient';
+import type { Booking, BookingStatus } from '../../types';
+import { Reveal } from '../../components/Reveal';
+
+const statusOptions: Array<BookingStatus | 'all'> = ['all', 'new', 'confirmed', 'completed', 'cancelled'];
+const serviceOptions = ['all', 'Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
+
+export const DashboardPage = () => {
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<'all' | BookingStatus>('all');
+  const [serviceType, setServiceType] = useState('all');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [search, setSearch] = useState('');
+
+  const filteredCount = useMemo(() => bookings.length, [bookings]);
+
+  const loadBookings = async () => {
+    setLoading(true);
+    let query = supabase.from('bookings').select('*').order('created_at', { ascending: false });
+
+    if (status !== 'all') {
+      query = query.eq('status', status);
+    }
+    if (serviceType !== 'all') {
+      query = query.eq('service_type', serviceType);
+    }
+    if (startDate) {
+      query = query.gte('date', startDate);
+    }
+    if (endDate) {
+      query = query.lte('date', endDate);
+    }
+    if (search.trim()) {
+      const term = search.trim();
+      query = query.or(`full_name.ilike.%${term}%,email.ilike.%${term}%`);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error(error);
+      toast.error('Unable to load bookings.');
+      setLoading(false);
+      return;
+    }
+
+    setBookings((data as Booking[]) || []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    loadBookings();
+  }, [status, serviceType, startDate, endDate, search]);
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <DashboardHeader />
+      <main className="mx-auto max-w-6xl px-6 py-10">
+        <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 className="font-display text-3xl text-ink">Bookings</h1>
+            <p className="text-sm text-slate-600">{filteredCount} matching bookings</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/dashboard/new" className="button">
+              New booking
+            </Link>
+            <button className="button-outline" onClick={loadBookings}>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <Reveal>
+          <section className="mt-6 card p-6">
+            <div className="grid gap-4 md:grid-cols-5">
+              <div>
+                <label className="label">Status</label>
+                <select className="input select-input" value={status} onChange={(e) => setStatus(e.target.value as any)}>
+                  {statusOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label">Service</label>
+                <select className="input select-input" value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
+                  {serviceOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label">Start date</label>
+                <input className="input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              </div>
+              <div>
+                <label className="label">End date</label>
+                <input className="input" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+              </div>
+              <div>
+                <label className="label">Search</label>
+                <input
+                  className="input"
+                  placeholder="Name or email"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+            </div>
+          </section>
+        </Reveal>
+
+        <Reveal delay={120}>
+          <section className="mt-6 card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-slate-100 text-sm">
+              <thead className="bg-slate-50">
+                <tr className="text-left text-slate-500">
+                  <th className="px-6 py-3 font-medium">Created</th>
+                  <th className="px-6 py-3 font-medium">Customer</th>
+                  <th className="px-6 py-3 font-medium">Service</th>
+                  <th className="px-6 py-3 font-medium">Sq ft</th>
+                  <th className="px-6 py-3 font-medium">Date</th>
+                  <th className="px-6 py-3 font-medium">Time window</th>
+                  <th className="px-6 py-3 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={7} className="px-6 py-6 text-center text-slate-500">
+                        Loading bookings...
+                      </td>
+                    </tr>
+                  ) : bookings.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-6 py-6 text-center text-slate-500">
+                        No bookings found.
+                      </td>
+                    </tr>
+                  ) : (
+                    bookings.map((booking) => (
+                      <tr key={booking.id} className="hover:bg-slate-50">
+                        <td className="px-6 py-4 text-slate-600">
+                          {new Date(booking.created_at).toLocaleString()}
+                        </td>
+                        <td className="px-6 py-4">
+                          <Link to={`/dashboard/bookings/${booking.id}`} className="font-semibold text-brand-700">
+                            {booking.full_name}
+                          </Link>
+                          <p className="text-xs text-slate-500">{booking.email}</p>
+                        </td>
+                      <td className="px-6 py-4 text-slate-600">{booking.service_type}</td>
+                      <td className="px-6 py-4 text-slate-600">{booking.square_feet ?? '—'}</td>
+                      <td className="px-6 py-4 text-slate-600">{booking.date}</td>
+                        <td className="px-6 py-4 text-slate-600">{booking.time_window}</td>
+                        <td className="px-6 py-4">
+                          <span
+                            className={`badge ${
+                              booking.status === 'new'
+                                ? 'bg-blue-100 text-blue-700'
+                                : booking.status === 'confirmed'
+                                ? 'bg-amber-100 text-amber-700'
+                                : booking.status === 'completed'
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-rose-100 text-rose-700'
+                            }`}
+                          >
+                            {booking.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </Reveal>
+      </main>
+    </div>
+  );
+};

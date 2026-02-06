@@ -1,0 +1,217 @@
+# Clean Sweep Booking App
+
+A complete Vite + React + TypeScript + Tailwind app for a small cleaning company.
+
+## Features
+- Public marketing site with online booking form
+- Bookings stored in Supabase Postgres
+- Owner-only dashboard with Supabase Auth login
+- RLS enforced: anonymous users can only insert
+
+## Tech Stack
+- Vite + React + TypeScript + Tailwind CSS
+- Supabase (Postgres + Auth)
+
+## 1) Supabase Setup
+
+### Create the `bookings` table
+Run this SQL in the Supabase SQL editor:
+
+```sql
+create table public.bookings (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamp with time zone default now(),
+  full_name text not null,
+  email text not null,
+  phone text not null,
+  address text not null,
+  square_feet integer,
+  service_type text not null,
+  bedrooms integer,
+  bathrooms numeric(3,1),
+  date date not null,
+  time_window text not null,
+  notes text,
+  status text not null default 'new',
+  agreement_accepted boolean not null default false,
+  signature text,
+  signature_image text
+);
+
+create unique index if not exists bookings_unique_date_time
+  on public.bookings (date, time_window)
+  where status <> 'cancelled';
+```
+
+### Create the `booked_slots` availability table
+This table exposes only date + time window so the public booking form can hide unavailable slots.
+
+```sql
+create table public.booked_slots (
+  id uuid primary key default gen_random_uuid(),
+  booking_id uuid references public.bookings(id) on delete cascade,
+  date date not null,
+  time_window text not null,
+  created_at timestamp with time zone default now()
+);
+
+create unique index if not exists booked_slots_unique_date_time
+  on public.booked_slots (date, time_window);
+```
+
+### Keep `booked_slots` in sync with bookings
+Run this SQL in the Supabase SQL editor:
+
+```sql
+create or replace function public.sync_booked_slots()
+returns trigger
+language plpgsql
+as $$
+begin
+  if (tg_op = 'INSERT') then
+    if (new.status <> 'cancelled') then
+      insert into public.booked_slots (booking_id, date, time_window)
+      values (new.id, new.date, new.time_window)
+      on conflict (date, time_window) do nothing;
+    end if;
+    return new;
+  elsif (tg_op = 'UPDATE') then
+    if (old.status <> 'cancelled') then
+      delete from public.booked_slots
+      where booking_id = old.id;
+    end if;
+    if (new.status <> 'cancelled') then
+      insert into public.booked_slots (booking_id, date, time_window)
+      values (new.id, new.date, new.time_window)
+      on conflict (date, time_window) do nothing;
+    end if;
+    return new;
+  elsif (tg_op = 'DELETE') then
+    delete from public.booked_slots where booking_id = old.id;
+    return old;
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists bookings_sync_booked_slots on public.bookings;
+create trigger bookings_sync_booked_slots
+after insert or update or delete on public.bookings
+for each row execute function public.sync_booked_slots();
+```
+
+### Enable RLS + Policies
+Run the policies in `supabase/policies.sql`:
+
+```sql
+alter table public.bookings enable row level security;
+
+create policy "Allow anonymous inserts"
+  on public.bookings
+  for insert
+  to anon
+  with check (true);
+
+create policy "Allow authenticated select"
+  on public.bookings
+  for select
+  to authenticated
+  using (true);
+
+create policy "Allow authenticated update"
+  on public.bookings
+  for update
+  to authenticated
+  using (true)
+  with check (true);
+
+create policy "Allow authenticated delete"
+  on public.bookings
+  for delete
+  to authenticated
+  using (true);
+
+alter table public.booked_slots enable row level security;
+
+create policy "Allow public read availability"
+  on public.booked_slots
+  for select
+  to anon
+  using (true);
+
+create policy "Allow authenticated read availability"
+  on public.booked_slots
+  for select
+  to authenticated
+  using (true);
+```
+
+### Create the owner user
+1. In Supabase Auth settings, enable Email/Password.
+2. In the Supabase dashboard, go to Authentication → Users.
+3. Click “Add user” and create the owner account (email + password).
+
+Only authenticated users can access `/dashboard`.
+
+## 2) Environment Variables
+Copy the example file:
+
+```bash
+cp .env.example .env
+```
+
+Fill in:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Vite is configured to expose `NEXT_PUBLIC_*` env vars.
+
+## 3) Run Locally
+
+```bash
+npm install
+npm run dev
+```
+
+The app will be at `http://localhost:5173`.
+
+## 4) Deploy to Vercel
+1. Push this repo to GitHub.
+2. Import into Vercel.
+3. Set environment variables in Vercel project settings:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+4. Deploy.
+
+## Notes
+- Public users can only insert bookings due to RLS.
+- The public booking flow inserts without a follow-up select (anon role cannot read), so the confirmation screen uses the generated booking ID client-side.
+- Owners can create bookings from the dashboard at `/dashboard/new`.
+
+### Add square footage to existing projects
+If you already created the table, run:
+
+```sql
+alter table public.bookings
+add column if not exists square_feet integer;
+```
+
+### Allow half baths (2.5, 1.5, etc.)
+If your table already exists with `bathrooms integer`, run:
+
+```sql
+alter table public.bookings
+alter column bathrooms type numeric(3,1)
+using bathrooms::numeric;
+```
+
+### Prevent double-booking
+To block bookings for the same date + time window, run:
+
+```sql
+create unique index if not exists bookings_unique_date_time
+  on public.bookings (date, time_window)
+  where status <> 'cancelled';
+```
+- Dashboard pages only load bookings for authenticated sessions.
+- The booking form collects a typed signature (required).
