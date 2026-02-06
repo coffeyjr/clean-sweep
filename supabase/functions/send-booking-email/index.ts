@@ -79,23 +79,47 @@ serve(async (req) => {
     }
 
     const baseDetails = `
-      <p><strong>Service:</strong> ${booking.service_type}</p>
-      <p><strong>Date:</strong> ${booking.date} (${booking.time_window})</p>
-      <p><strong>Address:</strong> ${booking.address}</p>
-      <p><strong>Bedrooms:</strong> ${booking.bedrooms ?? 'N/A'}</p>
-      <p><strong>Bathrooms:</strong> ${booking.bathrooms ?? 'N/A'}</p>
-      <p><strong>Square feet:</strong> ${booking.square_feet ?? 'N/A'}</p>
-      <p><strong>Notes:</strong> ${booking.notes ?? 'None'}</p>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        <tr><td style="padding:6px 0;color:#6b7280;">Service</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.service_type}</td></tr>
+        <tr><td style="padding:6px 0;color:#6b7280;">Date</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.date} (${booking.time_window})</td></tr>
+        <tr><td style="padding:6px 0;color:#6b7280;">Address</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.address}</td></tr>
+        <tr><td style="padding:6px 0;color:#6b7280;">Bedrooms</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.bedrooms ?? 'N/A'}</td></tr>
+        <tr><td style="padding:6px 0;color:#6b7280;">Bathrooms</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.bathrooms ?? 'N/A'}</td></tr>
+        <tr><td style="padding:6px 0;color:#6b7280;">Square feet</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.square_feet ?? 'N/A'}</td></tr>
+        <tr><td style="padding:6px 0;color:#6b7280;">Notes</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.notes ?? 'None'}</td></tr>
+      </table>
+    `;
+
+    const emailShell = (title: string, body: string) => `
+      <div style="background:#f3f6f9;padding:24px 0;font-family:Arial,Helvetica,sans-serif;color:#0b1f17;">
+        <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
+          <div style="padding:20px 24px;background:#013662;color:#ffffff;">
+            <div style="font-size:18px;font-weight:700;letter-spacing:0.4px;">Clean Sweep</div>
+            <div style="font-size:13px;color:#dbe7f1;">Dust Bunnies Don&apos;t Have A Prayer</div>
+          </div>
+          <div style="padding:24px;">
+            <h2 style="margin:0 0 12px;font-size:20px;color:#013662;">${title}</h2>
+            ${body}
+          </div>
+          <div style="padding:16px 24px;background:#f8fafc;font-size:12px;color:#6b7280;">
+            Clean Sweep • (423) 470-1429 • sgosnell81317@gmail.com
+          </div>
+        </div>
+      </div>
     `;
 
     if (eventType === 'INSERT') {
       const subject = 'We received your booking request';
-      const html = `
-        <h2>Thanks for booking with Clean Sweep</h2>
-        <p>We have received your request and will confirm availability shortly.</p>
-        ${baseDetails}
-        <p><strong>Booking ID:</strong> ${booking.id}</p>
-      `;
+      const html = emailShell(
+        'Thanks for booking with Clean Sweep',
+        `
+          <p style="margin:0 0 16px;color:#374151;font-size:14px;">We received your request and will confirm availability shortly.</p>
+          ${baseDetails}
+          <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
+            <strong>Booking ID:</strong> ${booking.id}
+          </div>
+        `
+      );
 
       await sendEmail({ to: booking.email, subject, html });
 
@@ -103,13 +127,15 @@ serve(async (req) => {
         await sendEmail({
           to: ownerEmail,
           subject: `New booking request • ${booking.full_name}`,
-          html: `
-            <h2>New booking request</h2>
-            <p><strong>Customer:</strong> ${booking.full_name}</p>
-            <p><strong>Contact:</strong> ${booking.email} • ${booking.phone}</p>
-            ${baseDetails}
-            <p><strong>Status:</strong> ${booking.status}</p>
-          `
+          html: emailShell(
+            'New booking request',
+            `
+              <p style="margin:0 0 10px;color:#374151;font-size:14px;"><strong>Customer:</strong> ${booking.full_name}</p>
+              <p style="margin:0 0 16px;color:#374151;font-size:14px;"><strong>Contact:</strong> ${booking.email} • ${booking.phone}</p>
+              ${baseDetails}
+              <p style="margin-top:16px;font-size:14px;color:#374151;"><strong>Status:</strong> ${booking.status}</p>
+            `
+          )
         });
       }
     }
@@ -121,15 +147,24 @@ serve(async (req) => {
       const current = booking.status as string;
 
       if (previous && previous !== current) {
+        const subject = current === 'confirmed' ? 'Your cleaning is confirmed' : `Your booking is now ${current}`;
+        const statusMessage =
+          current === 'confirmed'
+            ? 'Great news — your appointment is confirmed! We’ll see you soon.'
+            : `Your booking status changed from <strong>${previous}</strong> to <strong>${current}</strong>.`;
         await sendEmail({
           to: booking.email,
-          subject: `Your booking is now ${current}`,
-          html: `
-            <h2>Booking status updated</h2>
-            <p>Your booking status changed from <strong>${previous}</strong> to <strong>${current}</strong>.</p>
-            ${baseDetails}
-            <p><strong>Booking ID:</strong> ${booking.id}</p>
-          `
+          subject,
+          html: emailShell(
+            'Booking status updated',
+            `
+              <p style="margin:0 0 16px;color:#374151;font-size:14px;">${statusMessage}</p>
+              ${baseDetails}
+              <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
+                <strong>Booking ID:</strong> ${booking.id}
+              </div>
+            `
+          )
         });
       }
     }
