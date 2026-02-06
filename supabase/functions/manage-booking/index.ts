@@ -21,13 +21,21 @@ const isExpired = (expiresAt?: string | null) => {
   return new Date(expiresAt).getTime() < Date.now();
 };
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
+};
+
 serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
   try {
     const body = (await req.json()) as RequestBody;
     if (!body?.token || !body?.action) {
       return new Response(JSON.stringify({ ok: false, error: 'Missing token or action' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
     }
 
@@ -40,14 +48,14 @@ serve(async (req) => {
     if (error || !booking) {
       return new Response(JSON.stringify({ ok: false, error: 'Invalid or expired link.' }), {
         status: 404,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
     }
 
     if (isExpired(booking.manage_token_expires_at)) {
       return new Response(JSON.stringify({ ok: false, error: 'This link has expired.' }), {
         status: 410,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
     }
 
@@ -67,7 +75,7 @@ serve(async (req) => {
             status: booking.status
           }
         }),
-        { headers: { 'Content-Type': 'application/json' } }
+        { headers: { 'Content-Type': 'application/json', ...corsHeaders } }
       );
     }
 
@@ -80,12 +88,12 @@ serve(async (req) => {
       if (updateError) {
         return new Response(JSON.stringify({ ok: false, error: updateError.message }), {
           status: 500,
-          headers: { 'Content-Type': 'application/json' }
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
         });
       }
 
       return new Response(JSON.stringify({ ok: true, status: 'cancelled' }), {
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
     }
 
@@ -93,7 +101,7 @@ serve(async (req) => {
       if (!body.date || !body.time_window) {
         return new Response(JSON.stringify({ ok: false, error: 'Missing date or time window' }), {
           status: 400,
-          headers: { 'Content-Type': 'application/json' }
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
         });
       }
 
@@ -113,7 +121,7 @@ serve(async (req) => {
       if (updateError) {
         return new Response(JSON.stringify({ ok: false, error: updateError.message }), {
           status: 500,
-          headers: { 'Content-Type': 'application/json' }
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
         });
       }
 
@@ -128,19 +136,19 @@ serve(async (req) => {
             status: booking.status
           }
         }),
-        { headers: { 'Content-Type': 'application/json' } }
+        { headers: { 'Content-Type': 'application/json', ...corsHeaders } }
       );
     }
 
     return new Response(JSON.stringify({ ok: false, error: 'Unsupported action' }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json', ...corsHeaders }
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     return new Response(JSON.stringify({ ok: false, error: message }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json', ...corsHeaders }
     });
   }
 });
