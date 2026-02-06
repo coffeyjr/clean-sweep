@@ -5,7 +5,7 @@ import { DashboardHeader } from '../../components/DashboardHeader';
 import { supabase } from '../../lib/supabaseClient';
 import type { Booking, BookingStatus } from '../../types';
 import { Reveal } from '../../components/Reveal';
-import { formatLongDate } from '../../lib/dateFormat';
+import { formatLongDateTime } from '../../lib/dateFormat';
 
 const statusOptions: BookingStatus[] = ['new', 'confirmed', 'completed', 'cancelled'];
 
@@ -126,8 +126,7 @@ export const BookingDetailPage = () => {
               </div>
               <div>
                 <p className="font-semibold text-ink">Preferred date & time</p>
-                <p>{formatLongDate(booking.date)}</p>
-                <p className="text-sm text-slate-500">{booking.time_window}</p>
+                <p>{formatLongDateTime(booking.date, booking.time_window)}</p>
               </div>
               <div>
                 <p className="font-semibold text-ink">Bedrooms</p>
