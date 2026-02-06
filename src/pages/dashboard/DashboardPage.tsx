@@ -62,7 +62,7 @@ export const DashboardPage = () => {
 
   useEffect(() => {
     loadBookings();
-  }, [status, serviceType, startDate, endDate, search]);
+  }, [status, serviceType, startDate, endDate, search, showUpcomingOnly]);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -127,6 +127,7 @@ export const DashboardPage = () => {
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
+                  className="h-4 w-4 accent-brand-700"
                   checked={showUpcomingOnly}
                   onChange={(e) => setShowUpcomingOnly(e.target.checked)}
                 />
