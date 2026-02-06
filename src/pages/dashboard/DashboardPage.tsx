@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { DashboardHeader } from '../../components/DashboardHeader';
 import { supabase } from '../../lib/supabaseClient';
@@ -10,6 +10,7 @@ const statusOptions: Array<BookingStatus | 'all'> = ['all', 'new', 'confirmed', 
 const serviceOptions = ['all', 'Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
 
 export const DashboardPage = () => {
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<'all' | BookingStatus>('all');
@@ -168,17 +169,19 @@ export const DashboardPage = () => {
                   </tr>
                 ) : (
                   bookings.map((booking) => (
-                    <tr key={booking.id} className="hover:bg-slate-50">
-                      <td className="px-6 py-4 text-slate-600">
-                        {new Date(booking.created_at).toLocaleString()}
-                      </td>
-                      <td className="px-6 py-4">
-                        <Link to={`/dashboard/bookings/${booking.id}`} className="font-semibold text-brand-700">
-                          {booking.full_name}
-                        </Link>
+                      <tr
+                        key={booking.id}
+                        className="cursor-pointer hover:bg-slate-50"
+                        onClick={() => navigate(`/dashboard/bookings/${booking.id}`)}
+                      >
+                        <td className="px-6 py-4 text-slate-600">
+                          {new Date(booking.created_at).toLocaleString()}
+                        </td>
+                        <td className="px-6 py-4">
+                        <span className="font-semibold text-brand-700">{booking.full_name}</span>
                         <p className="text-xs text-slate-500">{booking.email}</p>
                         <p className="text-xs text-slate-500">{booking.phone}</p>
-                      </td>
+                        </td>
                       <td className="px-6 py-4 text-slate-600">{booking.service_type}</td>
                       <td className="px-6 py-4 text-slate-600">{booking.square_feet ?? '—'}</td>
                       <td className="px-6 py-4 text-slate-600">
