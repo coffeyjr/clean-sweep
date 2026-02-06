@@ -17,12 +17,13 @@ export const DashboardPage = () => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [search, setSearch] = useState('');
+  const [showUpcomingOnly, setShowUpcomingOnly] = useState(true);
 
   const filteredCount = useMemo(() => bookings.length, [bookings]);
 
   const loadBookings = async () => {
     setLoading(true);
-    let query = supabase.from('bookings').select('*').order('created_at', { ascending: false });
+    let query = supabase.from('bookings').select('*').order('date', { ascending: true });
 
     if (status !== 'all') {
       query = query.eq('status', status);
@@ -39,6 +40,10 @@ export const DashboardPage = () => {
     if (search.trim()) {
       const term = search.trim();
       query = query.or(`full_name.ilike.%${term}%,email.ilike.%${term}%`);
+    }
+    if (showUpcomingOnly) {
+      const today = new Date().toISOString().split('T')[0];
+      query = query.gte('date', today);
     }
 
     const { data, error } = await query;
@@ -79,12 +84,12 @@ export const DashboardPage = () => {
 
         <Reveal>
           <section className="mt-6 card p-6">
-            <div className="grid gap-4 md:grid-cols-5">
-              <div>
-                <label className="label">Status</label>
-                <select className="input select-input" value={status} onChange={(e) => setStatus(e.target.value as any)}>
-                  {statusOptions.map((option) => (
-                    <option key={option} value={option}>
+          <div className="grid gap-4 md:grid-cols-6">
+            <div>
+              <label className="label">Status</label>
+              <select className="input select-input" value={status} onChange={(e) => setStatus(e.target.value as any)}>
+                {statusOptions.map((option) => (
+                  <option key={option} value={option}>
                       {option}
                     </option>
                   ))}
@@ -107,18 +112,28 @@ export const DashboardPage = () => {
               <div>
                 <label className="label">End date</label>
                 <input className="input" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-              </div>
-              <div>
-                <label className="label">Search</label>
-                <input
-                  className="input"
-                  placeholder="Name or email"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
             </div>
-          </section>
+            <div>
+              <label className="label">Search</label>
+              <input
+                className="input"
+                placeholder="Name or email"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <div className="flex items-end">
+              <label className="flex items-center gap-2 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={showUpcomingOnly}
+                  onChange={(e) => setShowUpcomingOnly(e.target.checked)}
+                />
+                Upcoming only
+              </label>
+            </div>
+          </div>
+        </section>
         </Reveal>
 
         <Reveal delay={120}>
@@ -131,43 +146,49 @@ export const DashboardPage = () => {
                   <th className="px-6 py-3 font-medium">Customer</th>
                   <th className="px-6 py-3 font-medium">Service</th>
                   <th className="px-6 py-3 font-medium">Sq ft</th>
+                  <th className="px-6 py-3 font-medium">Beds/Baths</th>
                   <th className="px-6 py-3 font-medium">Date</th>
                   <th className="px-6 py-3 font-medium">Time window</th>
                   <th className="px-6 py-3 font-medium">Status</th>
+                  <th className="px-6 py-3 font-medium">Notes</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
-                  {loading ? (
-                    <tr>
-                      <td colSpan={7} className="px-6 py-6 text-center text-slate-500">
-                        Loading bookings...
+                {loading ? (
+                  <tr>
+                    <td colSpan={9} className="px-6 py-6 text-center text-slate-500">
+                      Loading bookings...
+                    </td>
+                  </tr>
+                ) : bookings.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="px-6 py-6 text-center text-slate-500">
+                      No bookings found.
+                    </td>
+                  </tr>
+                ) : (
+                  bookings.map((booking) => (
+                    <tr key={booking.id} className="hover:bg-slate-50">
+                      <td className="px-6 py-4 text-slate-600">
+                        {new Date(booking.created_at).toLocaleString()}
                       </td>
-                    </tr>
-                  ) : bookings.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="px-6 py-6 text-center text-slate-500">
-                        No bookings found.
+                      <td className="px-6 py-4">
+                        <Link to={`/dashboard/bookings/${booking.id}`} className="font-semibold text-brand-700">
+                          {booking.full_name}
+                        </Link>
+                        <p className="text-xs text-slate-500">{booking.email}</p>
+                        <p className="text-xs text-slate-500">{booking.phone}</p>
                       </td>
-                    </tr>
-                  ) : (
-                    bookings.map((booking) => (
-                      <tr key={booking.id} className="hover:bg-slate-50">
-                        <td className="px-6 py-4 text-slate-600">
-                          {new Date(booking.created_at).toLocaleString()}
-                        </td>
-                        <td className="px-6 py-4">
-                          <Link to={`/dashboard/bookings/${booking.id}`} className="font-semibold text-brand-700">
-                            {booking.full_name}
-                          </Link>
-                          <p className="text-xs text-slate-500">{booking.email}</p>
-                        </td>
                       <td className="px-6 py-4 text-slate-600">{booking.service_type}</td>
                       <td className="px-6 py-4 text-slate-600">{booking.square_feet ?? '—'}</td>
+                      <td className="px-6 py-4 text-slate-600">
+                        {booking.bedrooms ?? '—'} / {booking.bathrooms ?? '—'}
+                      </td>
                       <td className="px-6 py-4 text-slate-600">{booking.date}</td>
-                        <td className="px-6 py-4 text-slate-600">{booking.time_window}</td>
-                        <td className="px-6 py-4">
-                          <span
-                            className={`badge ${
+                      <td className="px-6 py-4 text-slate-600">{booking.time_window}</td>
+                      <td className="px-6 py-4">
+                        <span
+                          className={`badge ${
                               booking.status === 'new'
                                 ? 'bg-blue-100 text-blue-700'
                                 : booking.status === 'confirmed'
@@ -175,16 +196,19 @@ export const DashboardPage = () => {
                                 : booking.status === 'completed'
                                 ? 'bg-emerald-100 text-emerald-700'
                                 : 'bg-rose-100 text-rose-700'
-                            }`}
-                          >
-                            {booking.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                          }`}
+                        >
+                          {booking.status}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-slate-600">
+                        {booking.notes ? `${booking.notes.slice(0, 60)}${booking.notes.length > 60 ? '…' : ''}` : '—'}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
             </div>
           </section>
         </Reveal>

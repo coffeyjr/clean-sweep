@@ -15,6 +15,7 @@ export const BookingDetailPage = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [showManageLink, setShowManageLink] = useState(false);
 
   const loadBooking = async () => {
     if (!id) return;
@@ -61,6 +62,10 @@ export const BookingDetailPage = () => {
     navigate('/dashboard');
   };
 
+  const manageLink = booking?.manage_token
+    ? `${window.location.origin}/manage?token=${booking.manage_token}`
+    : '';
+
   return (
     <div className="min-h-screen bg-slate-50">
       <DashboardHeader />
@@ -101,15 +106,15 @@ export const BookingDetailPage = () => {
               </div>
 
               <div className="grid gap-6 md:grid-cols-2 text-sm text-slate-700">
-                <div>
-                  <p className="font-semibold text-ink">Contact</p>
-                  <p>{booking.email}</p>
-                  <p>{booking.phone}</p>
-                </div>
-                <div>
-                  <p className="font-semibold text-ink">Address</p>
-                  <p>{booking.address}</p>
-                </div>
+              <div>
+                <p className="font-semibold text-ink">Contact</p>
+                <p className="text-brand-700">{booking.email}</p>
+                <p className="text-brand-700">{booking.phone}</p>
+              </div>
+              <div>
+                <p className="font-semibold text-ink">Address</p>
+                <p>{booking.address}</p>
+              </div>
               <div>
                 <p className="font-semibold text-ink">Service type</p>
                 <p>{booking.service_type}</p>
@@ -124,23 +129,31 @@ export const BookingDetailPage = () => {
                     {booking.date} • {booking.time_window}
                   </p>
                 </div>
-                <div>
-                  <p className="font-semibold text-ink">Bedrooms</p>
-                  <p>{booking.bedrooms ?? 'Not provided'}</p>
-                </div>
-                <div>
-                  <p className="font-semibold text-ink">Bathrooms</p>
-                  <p>{booking.bathrooms ?? 'Not provided'}</p>
-                </div>
-                <div>
-                  <p className="font-semibold text-ink">Notes</p>
-                  <p>{booking.notes || 'None'}</p>
-                </div>
-                <div>
-                  <p className="font-semibold text-ink">Agreement accepted</p>
-                  <p>{booking.agreement_accepted ? 'Yes' : 'No'}</p>
-                </div>
+              <div>
+                <p className="font-semibold text-ink">Bedrooms</p>
+                <p>{booking.bedrooms ?? 'Not provided'}</p>
               </div>
+              <div>
+                <p className="font-semibold text-ink">Bathrooms</p>
+                <p>{booking.bathrooms ?? 'Not provided'}</p>
+              </div>
+              <div>
+                <p className="font-semibold text-ink">Square footage</p>
+                <p>{booking.square_feet ?? 'Not provided'}</p>
+              </div>
+              <div>
+                <p className="font-semibold text-ink">Notes</p>
+                <p>{booking.notes || 'None'}</p>
+              </div>
+              <div>
+                <p className="font-semibold text-ink">Agreement accepted</p>
+                <p>{booking.agreement_accepted ? 'Yes' : 'No'}</p>
+              </div>
+              <div>
+                <p className="font-semibold text-ink">Manage link status</p>
+                <p>{booking.manage_token_expires_at ? `Expires ${new Date(booking.manage_token_expires_at).toLocaleString()}` : 'Not set'}</p>
+              </div>
+            </div>
 
             <div>
               <p className="font-semibold text-ink">Signature</p>
@@ -159,17 +172,22 @@ export const BookingDetailPage = () => {
               )}
             </div>
 
-              <div className="flex items-center justify-between border-t border-slate-100 pt-6">
-                <p className="text-xs text-slate-500">
-                  Created {new Date(booking.created_at).toLocaleString()}
-                </p>
+            <div className="flex items-center justify-between border-t border-slate-100 pt-6">
+              <p className="text-xs text-slate-500">
+                Created {new Date(booking.created_at).toLocaleString()}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <button className="button-outline" onClick={() => setShowManageLink(true)}>
+                  View manage link
+                </button>
                 <button className="button-outline" onClick={() => setShowDelete(true)}>
                   Delete booking
                 </button>
               </div>
             </div>
-          </Reveal>
-        )}
+          </div>
+        </Reveal>
+      )}
       </main>
 
       {showDelete && (
@@ -188,6 +206,37 @@ export const BookingDetailPage = () => {
                 Confirm delete
               </button>
             </div>
+            </div>
+          </Reveal>
+        </div>
+      )}
+
+      {showManageLink && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
+          <Reveal>
+            <div className="card max-w-md p-6">
+              <h2 className="text-lg font-semibold text-ink">Manage booking link</h2>
+              <p className="mt-2 text-sm text-slate-600">
+                Share this with the customer so they can reschedule or cancel.
+              </p>
+              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 break-all">
+                {manageLink || 'No manage link available.'}
+              </div>
+              <div className="mt-5 flex gap-3">
+                <button
+                  className="button-outline"
+                  onClick={async () => {
+                    if (!manageLink) return;
+                    await navigator.clipboard.writeText(manageLink);
+                    toast.success('Link copied.');
+                  }}
+                >
+                  Copy link
+                </button>
+                <button className="button" onClick={() => setShowManageLink(false)}>
+                  Close
+                </button>
+              </div>
             </div>
           </Reveal>
         </div>
