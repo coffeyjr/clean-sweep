@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { Reveal } from '../components/Reveal';
 import { SignaturePad } from '../components/SignaturePad';
 import { DatePicker } from '../components/DatePicker';
+import { formatLongDate } from '../lib/dateFormat';
 
 const serviceOptions = ['Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
 const timeWindows = ['8:00 AM - 11:00 AM', '11:00 AM - 2:00 PM', '2:00 PM - 5:00 PM'];
@@ -217,7 +218,7 @@ export const BookingPage = () => {
               <div>
                 <p className="font-semibold text-ink">Preferred date</p>
                 <p>
-                  {confirmation.date} • {confirmation.time_window}
+                  {formatLongDate(confirmation.date)} • {confirmation.time_window}
                 </p>
               </div>
               <div>

@@ -5,6 +5,7 @@ import { DashboardHeader } from '../../components/DashboardHeader';
 import { supabase } from '../../lib/supabaseClient';
 import type { Booking, BookingStatus } from '../../types';
 import { Reveal } from '../../components/Reveal';
+import { formatShortDate } from '../../lib/dateFormat';
 
 const statusOptions: Array<BookingStatus | 'all'> = ['all', 'new', 'confirmed', 'completed', 'cancelled'];
 const serviceOptions = ['all', 'Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
@@ -189,7 +190,7 @@ export const DashboardPage = () => {
                       <td className="px-6 py-4 text-slate-600">
                         {booking.bedrooms ?? '—'} / {booking.bathrooms ?? '—'}
                       </td>
-                      <td className="px-6 py-4 text-slate-600">{booking.date}</td>
+                      <td className="px-6 py-4 text-slate-600">{formatShortDate(booking.date)}</td>
                       <td className="px-6 py-4 text-slate-600">{booking.time_window}</td>
                       <td className="px-6 py-4">
                         <span

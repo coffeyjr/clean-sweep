@@ -6,6 +6,7 @@ import { PublicFooter } from '../components/PublicFooter';
 import { DatePicker } from '../components/DatePicker';
 import { supabase } from '../lib/supabaseClient';
 import { Reveal } from '../components/Reveal';
+import { formatLongDate } from '../lib/dateFormat';
 
 const timeWindows = ['8:00 AM - 11:00 AM', '11:00 AM - 2:00 PM', '2:00 PM - 5:00 PM'];
 
@@ -125,7 +126,7 @@ export const ManageBookingPage = () => {
               <div className="mt-6 space-y-6">
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-600">
                   <p>
-                    <strong>Current appointment:</strong> {booking.date} • {booking.time_window}
+                    <strong>Current appointment:</strong> {formatLongDate(booking.date)} • {booking.time_window}
                   </p>
                   <p className="mt-1">
                     <strong>Status:</strong> {booking.status}
