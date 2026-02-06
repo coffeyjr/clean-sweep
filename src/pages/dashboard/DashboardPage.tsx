@@ -45,6 +45,7 @@ export const DashboardPage = () => {
     if (showUpcomingOnly) {
       const today = new Date().toISOString().split('T')[0];
       query = query.gte('date', today);
+      query = query.not('status', 'in', '(cancelled,completed)');
     }
 
     const { data, error } = await query;
