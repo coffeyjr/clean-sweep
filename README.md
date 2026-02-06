@@ -187,6 +187,8 @@ The app will be at `http://localhost:5173`.
 - Public users can only insert bookings due to RLS.
 - The public booking flow inserts without a follow-up select (anon role cannot read), so the confirmation screen uses the generated booking ID client-side.
 - Owners can create bookings from the dashboard at `/dashboard/new`.
+- Dashboard pages only load bookings for authenticated sessions.
+- The booking form collects a drawn signature (required).
 
 ### Add square footage to existing projects
 If you already created the table, run:
@@ -213,5 +215,58 @@ create unique index if not exists bookings_unique_date_time
   on public.bookings (date, time_window)
   where status <> 'cancelled';
 ```
-- Dashboard pages only load bookings for authenticated sessions.
-- The booking form collects a typed signature (required).
+
+## Email Confirmations (Resend + Supabase Edge Functions)
+
+### 1) Create a Resend account
+1. Sign up at Resend and verify a sending domain (recommended).
+2. Copy your API key.
+3. For testing, you can use `onboarding@resend.dev` as the FROM address.
+
+### 2) Configure the Edge Function
+Environment variables (see `supabase/functions/.env.example`):
+- `RESEND_API_KEY`
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `OWNER_EMAIL`
+- `FROM_EMAIL`
+
+### 3) Deploy the Edge Function
+```bash
+supabase functions deploy send-booking-email --no-verify-jwt
+supabase secrets set --env-file supabase/functions/.env
+```
+
+### 4) Add database webhooks for bookings
+Run in Supabase SQL editor (replace `<project-ref>`):
+
+```sql
+create extension if not exists supabase_functions;
+
+-- Booking created
+drop trigger if exists bookings_email_insert on public.bookings;
+create trigger bookings_email_insert
+after insert on public.bookings
+for each row
+execute function supabase_functions.http_request(
+  'https://<project-ref>.supabase.co/functions/v1/send-booking-email',
+  'POST',
+  '{\"Content-Type\":\"application/json\"}',
+  '{}',
+  '1000'
+);
+
+-- Booking status updated
+drop trigger if exists bookings_email_status_update on public.bookings;
+create trigger bookings_email_status_update
+after update of status on public.bookings
+for each row
+when (old.status is distinct from new.status)
+execute function supabase_functions.http_request(
+  'https://<project-ref>.supabase.co/functions/v1/send-booking-email',
+  'POST',
+  '{\"Content-Type\":\"application/json\"}',
+  '{}',
+  '1000'
+);
+```
