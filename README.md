@@ -241,32 +241,45 @@ supabase secrets set --env-file supabase/functions/.env
 Run in Supabase SQL editor (replace `<project-ref>`):
 
 ```sql
-create extension if not exists supabase_functions;
+create extension if not exists pg_net;
 
--- Booking created
+create or replace function public.notify_booking_insert()
+returns trigger
+language plpgsql
+as $$
+begin
+  perform net.http_post(
+    url := 'https://<project-ref>.supabase.co/functions/v1/send-booking-email',
+    headers := '{"Content-Type":"application/json"}'::jsonb,
+    body := jsonb_build_object('event', 'INSERT', 'id', new.id)
+  );
+  return new;
+end;
+$$;
+
+create or replace function public.notify_booking_status_update()
+returns trigger
+language plpgsql
+as $$
+begin
+  perform net.http_post(
+    url := 'https://<project-ref>.supabase.co/functions/v1/send-booking-email',
+    headers := '{"Content-Type":"application/json"}'::jsonb,
+    body := jsonb_build_object('event', 'UPDATE', 'id', new.id, 'old_status', old.status)
+  );
+  return new;
+end;
+$$;
+
 drop trigger if exists bookings_email_insert on public.bookings;
 create trigger bookings_email_insert
 after insert on public.bookings
-for each row
-execute function supabase_functions.http_request(
-  'https://<project-ref>.supabase.co/functions/v1/send-booking-email',
-  'POST',
-  '{\"Content-Type\":\"application/json\"}',
-  '{}',
-  '1000'
-);
+for each row execute function public.notify_booking_insert();
 
--- Booking status updated
 drop trigger if exists bookings_email_status_update on public.bookings;
 create trigger bookings_email_status_update
 after update of status on public.bookings
 for each row
 when (old.status is distinct from new.status)
-execute function supabase_functions.http_request(
-  'https://<project-ref>.supabase.co/functions/v1/send-booking-email',
-  'POST',
-  '{\"Content-Type\":\"application/json\"}',
-  '{}',
-  '1000'
-);
+execute function public.notify_booking_status_update();
 ```

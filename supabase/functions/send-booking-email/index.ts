@@ -41,18 +41,22 @@ const sendEmail = async (payload: {
 };
 
 type WebhookPayload = {
-  type: 'INSERT' | 'UPDATE' | 'DELETE';
-  table: string;
-  schema: string;
-  record: Record<string, unknown> | null;
-  old_record: Record<string, unknown> | null;
+  type?: 'INSERT' | 'UPDATE' | 'DELETE';
+  table?: string;
+  schema?: string;
+  record?: Record<string, unknown> | null;
+  old_record?: Record<string, unknown> | null;
+  event?: 'INSERT' | 'UPDATE';
+  id?: string;
+  old_status?: string;
 };
 
 serve(async (req) => {
   try {
     const payload = (await req.json()) as WebhookPayload;
     const record = payload.record ?? {};
-    const bookingId = record.id as string | undefined;
+    const bookingId = (record.id as string | undefined) ?? payload.id;
+    const eventType = payload.type ?? payload.event ?? 'INSERT';
 
     if (!bookingId) {
       return new Response(JSON.stringify({ ok: false, error: 'Missing booking id' }), {
@@ -84,7 +88,7 @@ serve(async (req) => {
       <p><strong>Notes:</strong> ${booking.notes ?? 'None'}</p>
     `;
 
-    if (payload.type === 'INSERT') {
+    if (eventType === 'INSERT') {
       const subject = 'We received your booking request';
       const html = `
         <h2>Thanks for booking with Clean Sweep</h2>
@@ -110,8 +114,10 @@ serve(async (req) => {
       }
     }
 
-    if (payload.type === 'UPDATE') {
-      const previous = payload.old_record?.status as string | undefined;
+    if (eventType === 'UPDATE') {
+      const previous =
+        (payload.old_record?.status as string | undefined) ??
+        (payload.old_status as string | undefined);
       const current = booking.status as string;
 
       if (previous && previous !== current) {
