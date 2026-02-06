@@ -137,47 +137,53 @@ export const ManageBookingPage = () => {
                     This booking has already been cancelled. If you need a new appointment, please submit a new request.
                   </div>
                 ) : (
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <label className="label">New date</label>
-                    <DatePicker value={date} minDate={minDate} onChange={setDate} />
-                  </div>
-                  <div>
-                    <label className="label">New time window</label>
-                    <select className="input select-input" value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)}>
-                      <option value="" disabled>
-                        Select a time window
-                      </option>
-                      {timeWindows.map((option) => {
-                        const isBooked = bookedWindows.includes(option) && option !== booking.time_window;
-                        return (
-                          <option key={option} value={option} disabled={isBooked}>
-                            {option} {isBooked ? '(Booked)' : ''}
+                  <>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div>
+                        <label className="label">New date</label>
+                        <DatePicker value={date} minDate={minDate} onChange={setDate} />
+                      </div>
+                      <div>
+                        <label className="label">New time window</label>
+                        <select
+                          className="input select-input"
+                          value={timeWindow}
+                          onChange={(e) => setTimeWindow(e.target.value)}
+                        >
+                          <option value="" disabled>
+                            Select a time window
                           </option>
-                        );
-                      })}
-                    </select>
-                  </div>
-                </div>
+                          {timeWindows.map((option) => {
+                            const isBooked = bookedWindows.includes(option) && option !== booking.time_window;
+                            return (
+                              <option key={option} value={option} disabled={isBooked}>
+                                {option} {isBooked ? '(Booked)' : ''}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+                    </div>
 
-                <div>
-                  <label className="label">Additional notes (optional)</label>
-                  <textarea
-                    className="input min-h-[120px]"
-                    value={additionalNotes}
-                    onChange={(e) => setAdditionalNotes(e.target.value)}
-                    placeholder="Add any updates or requests"
-                  />
-                </div>
+                    <div>
+                      <label className="label">Additional notes (optional)</label>
+                      <textarea
+                        className="input min-h-[120px]"
+                        value={additionalNotes}
+                        onChange={(e) => setAdditionalNotes(e.target.value)}
+                        placeholder="Add any updates or requests"
+                      />
+                    </div>
 
-                <div className="flex flex-wrap gap-3">
-                  <button className="button" onClick={handleReschedule}>
-                    Save changes
-                  </button>
-                  <button className="button-outline" onClick={handleCancel}>
-                    Cancel booking
-                  </button>
-                </div>
+                    <div className="flex flex-wrap gap-3">
+                      <button className="button" onClick={handleReschedule}>
+                        Save changes
+                      </button>
+                      <button className="button-outline" onClick={handleCancel}>
+                        Cancel booking
+                      </button>
+                    </div>
+                  </>
                 )}
               </div>
             )}
