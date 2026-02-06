@@ -18,4 +18,6 @@ export type Booking = {
   agreement_accepted: boolean;
   signature: string | null;
   signature_image: string | null;
+  manage_token?: string | null;
+  manage_token_expires_at?: string | null;
 };

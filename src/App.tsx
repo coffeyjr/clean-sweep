@@ -8,6 +8,7 @@ import { LoginPage } from './pages/dashboard/LoginPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { BookingDetailPage } from './pages/dashboard/BookingDetailPage';
 import { NewBookingPage } from './pages/dashboard/NewBookingPage';
+import { ManageBookingPage } from './pages/ManageBookingPage';
 
 const NotFound = () => (
   <div className="min-h-screen bg-slate-50 flex items-center justify-center">
@@ -28,6 +29,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/book" element={<BookingPage />} />
+        <Route path="/manage" element={<ManageBookingPage />} />
         <Route path="/dashboard/login" element={<LoginPage />} />
         <Route
           path="/dashboard"

@@ -226,18 +226,37 @@ create unique index if not exists bookings_unique_date_time
 ### 2) Configure the Edge Function
 Environment variables (see `supabase/functions/.env.example`):
 - `RESEND_API_KEY`
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
+- `PROJECT_URL`
+- `SERVICE_ROLE_KEY`
 - `OWNER_EMAIL`
 - `FROM_EMAIL`
+- `SITE_URL`
 
 ### 3) Deploy the Edge Function
 ```bash
 supabase functions deploy send-booking-email --no-verify-jwt
+supabase functions deploy manage-booking --no-verify-jwt
 supabase secrets set --env-file supabase/functions/.env
 ```
 
-### 4) Add database webhooks for bookings
+### 4) Enable manage-your-booking links
+Add these columns to `bookings`:
+
+```sql
+alter table public.bookings
+add column if not exists manage_token uuid default gen_random_uuid(),
+add column if not exists manage_token_expires_at timestamptz default (now() + interval '30 days');
+
+create unique index if not exists bookings_manage_token_unique
+  on public.bookings (manage_token);
+
+update public.bookings
+set manage_token = gen_random_uuid(),
+    manage_token_expires_at = now() + interval '30 days'
+where manage_token is null;
+```
+
+### 5) Add database webhooks for bookings
 Run in Supabase SQL editor (replace `<project-ref>`):
 
 ```sql

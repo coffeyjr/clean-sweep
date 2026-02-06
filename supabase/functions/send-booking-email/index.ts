@@ -6,6 +6,7 @@ const supabaseUrl = Deno.env.get('PROJECT_URL') ?? '';
 const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY') ?? '';
 const ownerEmail = Deno.env.get('OWNER_EMAIL') ?? '';
 const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'onboarding@resend.dev';
+const siteUrl = Deno.env.get('SITE_URL') ?? '';
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey, {
   auth: { persistSession: false }
@@ -90,6 +91,8 @@ serve(async (req) => {
       </table>
     `;
 
+    const manageLink = booking.manage_token && siteUrl ? `${siteUrl}/manage?token=${booking.manage_token}` : '';
+
     const emailShell = (title: string, body: string) => `
       <div style="background:#f3f6f9;padding:24px 0;font-family:Arial,Helvetica,sans-serif;color:#0b1f17;">
         <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
@@ -100,6 +103,7 @@ serve(async (req) => {
           <div style="padding:24px;">
             <h2 style="margin:0 0 12px;font-size:20px;color:#013662;">${title}</h2>
             ${body}
+            ${manageLink ? `<p style="margin-top:18px;"><a href="${manageLink}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">Manage your booking</a></p>` : ''}
           </div>
           <div style="padding:16px 24px;background:#f8fafc;font-size:12px;color:#6b7280;">
             Clean Sweep • (423) 470-1429 • sgosnell81317@gmail.com
