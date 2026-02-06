@@ -126,9 +126,8 @@ export const BookingDetailPage = () => {
               </div>
               <div>
                 <p className="font-semibold text-ink">Preferred date & time</p>
-                <p>
-                  {formatLongDate(booking.date)} • {booking.time_window}
-                </p>
+                <p>{formatLongDate(booking.date)}</p>
+                <p className="text-sm text-slate-500">{booking.time_window}</p>
               </div>
               <div>
                 <p className="font-semibold text-ink">Bedrooms</p>

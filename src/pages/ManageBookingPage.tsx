@@ -126,8 +126,9 @@ export const ManageBookingPage = () => {
               <div className="mt-6 space-y-6">
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-600">
                   <p>
-                    <strong>Current appointment:</strong> {formatLongDate(booking.date)} • {booking.time_window}
+                    <strong>Current appointment:</strong> {formatLongDate(booking.date)}
                   </p>
+                  <p className="mt-1 text-slate-500">{booking.time_window}</p>
                   <p className="mt-1">
                     <strong>Status:</strong> {booking.status}
                   </p>

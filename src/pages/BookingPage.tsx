@@ -217,9 +217,8 @@ export const BookingPage = () => {
               </div>
               <div>
                 <p className="font-semibold text-ink">Preferred date</p>
-                <p>
-                  {formatLongDate(confirmation.date)} • {confirmation.time_window}
-                </p>
+                <p>{formatLongDate(confirmation.date)}</p>
+                <p className="text-sm text-slate-500">{confirmation.time_window}</p>
               </div>
               <div>
                 <p className="font-semibold text-ink">Address</p>
