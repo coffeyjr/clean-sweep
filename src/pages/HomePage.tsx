@@ -23,12 +23,24 @@ const faqs = [
     a: 'Not at all. Many clients provide a lockbox or entry code. We will confirm instructions in advance.'
   },
   {
+    q: 'Do you offer recurring cleanings?',
+    a: 'Yes. You can choose weekly, bi-weekly, monthly, bi-monthly, or quarterly service when you book.'
+  },
+  {
+    q: 'How do I reschedule or cancel?',
+    a: 'Your confirmation email includes a Manage Booking link where you can reschedule, add notes, or cancel.'
+  },
+  {
+    q: 'Will I get a confirmation?',
+    a: 'Yes. You will receive a booking confirmation email right away, plus updates if the status changes.'
+  },
+  {
     q: 'What supplies do you bring?',
     a: 'We bring eco-friendly products, microfiber cloths, and HEPA vacuums. Let us know if you prefer specific products.'
   },
   {
-    q: 'Can I reschedule?',
-    a: 'Absolutely. Just contact us at least 24 hours in advance to avoid a change fee.'
+    q: 'How far out can I book?',
+    a: 'We accept bookings in advance and keep recurring schedules filled up to 8 weeks ahead.'
   }
 ];
 
