@@ -17,10 +17,13 @@ export const PublicHeader = () => {
     if (!hash) {
       return false;
     }
-    if (hash === '#top') {
-      return isOnHome && (activeHash === '#top' || currentHash === '' || currentHash === '#top');
+    if (!isOnHome) {
+      return currentHash === hash;
     }
-    return isOnHome && (activeHash === hash || currentHash === hash);
+    if (hash === '#top') {
+      return activeHash === '#top' || currentHash === '' || currentHash === '#top';
+    }
+    return activeHash === hash;
   };
 
   const getLinkClass = (hash?: string) => {
