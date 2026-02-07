@@ -1,14 +1,23 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export const PublicHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileVisible, setMobileVisible] = useState(false);
+  const closeTimeoutRef = useRef<number | null>(null);
   const location = useLocation();
   const currentHash = location.hash;
   const isOnHome = location.pathname === '/';
 
-  const isActiveHash = (hash?: string) =>
-    hash ? isOnHome && currentHash === hash : isOnHome && (currentHash === '' || currentHash === '#top');
+  const isActiveHash = (hash?: string) => {
+    if (!hash) {
+      return false;
+    }
+    if (hash === '#top') {
+      return isOnHome && (currentHash === '' || currentHash === '#top');
+    }
+    return isOnHome && currentHash === hash;
+  };
 
   const getLinkClass = (hash?: string) => {
     const isActive = isActiveHash(hash);
@@ -20,11 +29,32 @@ export const PublicHeader = () => {
   };
 
   const sectionLinks = [
-    { label: 'Home', href: '/', hash: undefined },
+    { label: 'Home', href: '/#top', hash: '#top' },
     { label: 'Services', href: '/#services', hash: '#services' },
     { label: 'Reviews', href: '/#testimonials', hash: '#testimonials' },
     { label: 'FAQ', href: '/#faq', hash: '#faq' }
   ];
+
+  useEffect(() => {
+    if (mobileOpen) {
+      if (closeTimeoutRef.current) {
+        window.clearTimeout(closeTimeoutRef.current);
+      }
+      setMobileVisible(true);
+    } else if (mobileVisible) {
+      closeTimeoutRef.current = window.setTimeout(() => {
+        setMobileVisible(false);
+      }, 220);
+    }
+    return () => {
+      if (closeTimeoutRef.current) {
+        window.clearTimeout(closeTimeoutRef.current);
+      }
+    };
+  }, [mobileOpen, mobileVisible]);
+
+  const openMenu = () => setMobileOpen(true);
+  const closeMenu = () => setMobileOpen(false);
 
   return (
     <header className="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-100">
@@ -59,7 +89,7 @@ export const PublicHeader = () => {
           <button
             type="button"
             className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-brand-200 hover:text-brand-700 md:hidden"
-            onClick={() => setMobileOpen(true)}
+            onClick={openMenu}
             aria-label="Open menu"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -74,13 +104,17 @@ export const PublicHeader = () => {
         </div>
       </div>
 
-      {mobileOpen && (
+      {mobileVisible && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm md:hidden"
-          onClick={() => setMobileOpen(false)}
+          className={`fixed inset-0 z-40 transition duration-200 ease-out md:hidden ${
+            mobileOpen ? 'bg-slate-900/40 backdrop-blur-sm' : 'bg-slate-900/0'
+          }`}
+          onClick={closeMenu}
         >
           <div
-            className="absolute inset-x-4 top-4 rounded-3xl bg-white p-6 shadow-2xl"
+            className={`absolute inset-x-4 top-4 rounded-3xl bg-white p-6 shadow-2xl transition duration-200 ease-out ${
+              mobileOpen ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-2 scale-[0.98] opacity-0'
+            }`}
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -88,7 +122,7 @@ export const PublicHeader = () => {
               <button
                 type="button"
                 className="inline-flex items-center justify-center rounded-full border border-slate-200 p-2 text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
-                onClick={() => setMobileOpen(false)}
+                onClick={closeMenu}
                 aria-label="Close menu"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -117,19 +151,21 @@ export const PublicHeader = () => {
                   {link.label}
                 </Link>
               ))}
-              <a
-                href="tel:+14234701429"
-                className="rounded-2xl border border-slate-100 px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand-200 hover:text-brand-700"
-              >
-                Call (423) 470-1429
-              </a>
-              <Link
-                to="/book"
-                className="mt-2 inline-flex items-center justify-center rounded-2xl bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
-                onClick={() => setMobileOpen(false)}
-              >
-                Book now
-              </Link>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                <a
+                  href="tel:+14234701429"
+                  className="inline-flex items-center justify-center rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-100"
+                >
+                  Call now
+                </a>
+                <Link
+                  to="/book"
+                  className="inline-flex items-center justify-center rounded-2xl bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Book now
+                </Link>
+              </div>
             </div>
           </div>
         </div>
