@@ -124,7 +124,6 @@ export const BookingDetailPage = () => {
               <div>
                 <p className="font-semibold text-ink">Location</p>
                 <p>{booking.address}</p>
-                <p className="text-slate-500">Sq ft: {booking.square_feet ?? 'Not provided'}</p>
               </div>
               <div>
                 <p className="font-semibold text-ink">Home details</p>
