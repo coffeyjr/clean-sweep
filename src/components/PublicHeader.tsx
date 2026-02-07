@@ -21,7 +21,7 @@ export const PublicHeader = () => {
       return currentHash === hash;
     }
     if (hash === '#top') {
-      return activeHash === '#top' || currentHash === '' || currentHash === '#top';
+      return activeHash === '#top';
     }
     return activeHash === hash;
   };
