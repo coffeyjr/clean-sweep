@@ -70,7 +70,7 @@ export const DashboardPage = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       <DashboardHeader />
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <main className="mx-auto max-w-7xl px-6 py-10">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
             <h1 className="font-display text-3xl text-ink">Bookings</h1>
