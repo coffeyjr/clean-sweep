@@ -311,12 +311,32 @@ export const HomePage = () => {
                   onChange={(event) => setQuoteSqft(event.target.value)}
                 />
               </div>
-              <div className="rounded-xl border border-brand-100 bg-brand-50 p-4">
+              <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 md:col-span-2">
                 <p className="text-sm text-brand-700">Estimated range</p>
                 <p className="mt-2 text-2xl font-semibold text-ink">
                   ${Math.round(quote.low)} – ${Math.round(quote.high)}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">Base + per bed/bath estimate</p>
+              </div>
+            </div>
+
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">What&apos;s Included</p>
+                <ul className="mt-3 space-y-2 text-sm text-slate-600">
+                  <li>Kitchen + bathroom wipe-down</li>
+                  <li>Floors vacuumed and mopped</li>
+                  <li>Dusting on reachable surfaces</li>
+                  <li>Trash removal and tidy reset</li>
+                </ul>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Good to Know</p>
+                <p className="mt-3 text-sm text-slate-600">
+                  Final pricing may vary based on home condition, pets, and special requests. We&apos;ll confirm your
+                  exact quote before service.
+                </p>
+                <p className="mt-4 text-sm text-brand-700">Call or text (423) 470-1429 for a custom quote.</p>
               </div>
             </div>
 
