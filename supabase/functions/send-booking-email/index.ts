@@ -109,12 +109,18 @@ serve(async (req) => {
 
     const manageLink = booking.manage_token && siteUrl ? `${siteUrl}/manage?token=${booking.manage_token}` : '';
 
+    const logoUrl = siteUrl ? `${siteUrl}/clean-sweep-logo-512.png` : '';
     const emailShell = (title: string, body: string) => `
       <div style="background:#f3f6f9;padding:24px 0;font-family:'Plus Jakarta Sans', Arial, Helvetica, sans-serif;color:#0b1f17;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e5e7eb;">
           <div style="padding:22px 26px;background:#013662;color:#ffffff;">
-            <div style="font-size:18px;font-weight:700;letter-spacing:0.4px;">Clean Sweep</div>
-            <div style="font-size:12px;color:#dbe7f1;margin-top:2px;">Dust Bunnies Don&apos;t Have A Prayer</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              ${logoUrl ? `<img src="${logoUrl}" alt="Clean Sweep" style="width:40px;height:40px;border-radius:999px;background:#ffffff;padding:4px;object-fit:contain;" />` : ''}
+              <div>
+                <div style="font-size:18px;font-weight:700;letter-spacing:0.4px;">Clean Sweep</div>
+                <div style="font-size:12px;color:#dbe7f1;margin-top:2px;">Dust Bunnies Don&apos;t Have A Prayer</div>
+              </div>
+            </div>
           </div>
           <div style="padding:26px;">
             <h2 style="margin:0 0 10px;font-size:20px;color:#013662;">${title}</h2>
