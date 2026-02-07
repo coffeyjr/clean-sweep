@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
@@ -51,6 +51,17 @@ export const HomePage = () => {
   const [quoteBeds, setQuoteBeds] = useState('2');
   const [quoteBaths, setQuoteBaths] = useState('1');
   const [quoteSqft, setQuoteSqft] = useState('1500');
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!location.hash) {
+      return;
+    }
+    const target = document.querySelector(location.hash);
+    if (target instanceof HTMLElement) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [location.hash]);
 
   const quote = (() => {
     const baseMap: Record<string, number> = {
@@ -137,7 +148,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section id="services" className="mx-auto max-w-6xl px-6 py-16">
+        <section id="services" className="scroll-section mx-auto max-w-6xl px-6 py-16">
           <Reveal>
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
@@ -176,7 +187,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section id="testimonials" className="bg-white">
+        <section id="testimonials" className="scroll-section bg-white">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <h2 className="section-title">What neighbors are saying</h2>
@@ -194,7 +205,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section id="faq" className="mx-auto max-w-6xl px-6 py-16">
+        <section id="faq" className="scroll-section mx-auto max-w-6xl px-6 py-16">
           <Reveal>
             <h2 className="section-title">FAQ</h2>
           </Reveal>

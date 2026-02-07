@@ -6,6 +6,10 @@
   color-scheme: light;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
@@ -34,16 +38,20 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .card,
-  .button,
-  .button-outline {
+.reveal,
+.card,
+.button,
+.button-outline {
     transition: none;
+  }
+
+  html {
+    scroll-behavior: auto;
   }
 }
 
 .section-title {
-  @apply font-display text-3xl md:text-4xl text-ink;
+  @apply font-display text-3xl md:text-4xl text-ink leading-tight;
 }
 
 .card {
@@ -140,4 +148,8 @@ body {
 
 .badge {
   @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
+}
+
+.scroll-section {
+  scroll-margin-top: 96px;
 }

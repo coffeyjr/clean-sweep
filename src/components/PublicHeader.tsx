@@ -1,44 +1,44 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
-
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  isActive
-    ? 'text-brand-700 font-semibold'
-    : 'text-slate-600 hover:text-brand-700';
 
 export const PublicHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+  const currentHash = location.hash;
+  const isOnHome = location.pathname === '/';
+
+  const isActiveHash = (hash?: string) =>
+    hash ? isOnHome && currentHash === hash : isOnHome && (currentHash === '' || currentHash === '#top');
+
+  const getLinkClass = (hash?: string) => {
+    const isActive = isActiveHash(hash);
+    return isActive ? 'text-brand-700 font-semibold' : 'text-slate-600 hover:text-brand-700';
+  };
 
   const sectionLinks = [
-    { label: 'Home', href: '/' },
-    { label: 'Services', href: '/#services' },
-    { label: 'Reviews', href: '/#testimonials' },
-    { label: 'FAQ', href: '/#faq' }
+    { label: 'Home', href: '/', hash: undefined },
+    { label: 'Services', href: '/#services', hash: '#services' },
+    { label: 'Reviews', href: '/#testimonials', hash: '#testimonials' },
+    { label: 'FAQ', href: '/#faq', hash: '#faq' }
   ];
 
   return (
     <header className="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-100">
-      <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center px-6 py-4">
+      <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center px-6 py-5">
         <Link to="/" className="flex items-center gap-3">
           <img
             src="/clean-sweep-logo-512.png"
             alt="Clean Sweep logo"
             className="h-10 w-10 rounded-full object-contain"
           />
-          <span className="font-display text-2xl text-ink">Clean Sweep</span>
+          <span className="font-display text-[1.4rem] leading-none text-ink">Clean Sweep</span>
         </Link>
-        <nav className="hidden items-center justify-center gap-6 text-sm md:flex">
-          {sectionLinks.map((link) =>
-            link.href === '/' ? (
-              <NavLink key={link.label} to={link.href} className={navLinkClass}>
-                {link.label}
-              </NavLink>
-            ) : (
-              <a key={link.label} href={link.href} className="text-slate-600 hover:text-brand-700">
-                {link.label}
-              </a>
-            )
-          )}
+        <nav className="hidden items-center justify-center gap-8 text-sm font-semibold tracking-[0.02em] md:flex">
+          {sectionLinks.map((link) => (
+            <Link key={link.label} to={link.href} className={getLinkClass(link.hash)}>
+              {link.label}
+            </Link>
+          ))}
         </nav>
         <div className="flex items-center justify-end gap-3">
           <Link
@@ -93,27 +93,18 @@ export const PublicHeader = () => {
               </button>
             </div>
             <div className="mt-6 grid gap-3">
-              {sectionLinks.map((link) =>
-                link.href === '/' ? (
-                  <NavLink
-                    key={link.label}
-                    to={link.href}
-                    className="rounded-2xl border border-slate-100 px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand-200 hover:text-brand-700"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {link.label}
-                  </NavLink>
-                ) : (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    className="rounded-2xl border border-slate-100 px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand-200 hover:text-brand-700"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {link.label}
-                  </a>
-                )
-              )}
+              {sectionLinks.map((link) => (
+                <Link
+                  key={link.label}
+                  to={link.href}
+                  className={`rounded-2xl border border-slate-100 px-4 py-3 text-sm font-semibold transition hover:border-brand-200 hover:text-brand-700 ${
+                    isActiveHash(link.hash) ? 'text-brand-700' : 'text-ink'
+                  }`}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
               <Link
                 to="/book"
                 className="mt-2 inline-flex items-center justify-center rounded-2xl bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
