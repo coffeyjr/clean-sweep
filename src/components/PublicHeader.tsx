@@ -1,22 +1,26 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export const PublicHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileVisible, setMobileVisible] = useState(false);
+  const [activeHash, setActiveHash] = useState<string>('#top');
   const closeTimeoutRef = useRef<number | null>(null);
+  const observerRef = useRef<IntersectionObserver | null>(null);
   const location = useLocation();
   const currentHash = location.hash;
   const isOnHome = location.pathname === '/';
+
+  const sectionIds = useMemo(() => ['top', 'services', 'testimonials', 'faq'], []);
 
   const isActiveHash = (hash?: string) => {
     if (!hash) {
       return false;
     }
     if (hash === '#top') {
-      return isOnHome && (currentHash === '' || currentHash === '#top');
+      return isOnHome && (activeHash === '#top' || currentHash === '' || currentHash === '#top');
     }
-    return isOnHome && currentHash === hash;
+    return isOnHome && (activeHash === hash || currentHash === hash);
   };
 
   const getLinkClass = (hash?: string) => {
@@ -34,6 +38,67 @@ export const PublicHeader = () => {
     { label: 'Reviews', href: '/#testimonials', hash: '#testimonials' },
     { label: 'FAQ', href: '/#faq', hash: '#faq' }
   ];
+
+  useEffect(() => {
+    if (!isOnHome) {
+      return;
+    }
+    if (currentHash) {
+      setActiveHash(currentHash);
+    } else {
+      setActiveHash('#top');
+    }
+  }, [currentHash, isOnHome]);
+
+  useEffect(() => {
+    if (!isOnHome) {
+      return;
+    }
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+    }
+
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (!elements.length) {
+      return;
+    }
+
+    const ratios = new Map<string, number>();
+
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        });
+
+        let bestId = '';
+        let bestRatio = 0;
+
+        ratios.forEach((ratio, id) => {
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
+          }
+        });
+
+        if (bestId) {
+          const nextHash = `#${bestId}`;
+          setActiveHash(nextHash);
+        }
+      },
+      {
+        rootMargin: '-30% 0px -55% 0px',
+        threshold: [0, 0.25, 0.5, 0.75, 1]
+      }
+    );
+
+    elements.forEach((element) => observerRef.current?.observe(element));
+
+    return () => observerRef.current?.disconnect();
+  }, [isOnHome, sectionIds]);
 
   useEffect(() => {
     if (mobileOpen) {

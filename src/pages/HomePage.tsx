@@ -57,6 +57,10 @@ export const HomePage = () => {
     if (!location.hash) {
       return;
     }
+    if (location.hash === '#top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const target = document.querySelector(location.hash);
     if (target instanceof HTMLElement) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });

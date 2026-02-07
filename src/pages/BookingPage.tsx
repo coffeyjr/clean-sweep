@@ -475,7 +475,7 @@ export const BookingPage = () => {
               </div>
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
-                  <label className="label">Bedrooms (optional)</label>
+                  <label className="label">Bedrooms</label>
                   <input
                     className="input"
                     type="number"
@@ -486,7 +486,7 @@ export const BookingPage = () => {
                   />
                 </div>
                 <div>
-                  <label className="label">Square footage (optional)</label>
+                  <label className="label">Square footage</label>
                   <input
                     className="input"
                     type="number"
@@ -497,7 +497,7 @@ export const BookingPage = () => {
                   />
                 </div>
                 <div>
-                  <label className="label">Bathrooms (optional)</label>
+                  <label className="label">Bathrooms</label>
                   <input
                     className="input"
                     type="number"
@@ -510,13 +510,14 @@ export const BookingPage = () => {
                 </div>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label className="label">Notes (optional)</label>
-                  <input
-                    className="input"
+                <div className="md:col-span-2">
+                  <label className="label">Notes</label>
+                  <textarea
+                    className="input min-h-[120px] resize-y"
                     value={form.notes}
                     onChange={(event) => updateField('notes', event.target.value)}
                     placeholder="Pets on site, gate code, etc."
+                    rows={4}
                   />
                 </div>
               </div>
