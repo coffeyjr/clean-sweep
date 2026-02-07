@@ -13,6 +13,7 @@ const serviceOptions = ['all', 'Standard Clean', 'Deep Clean', 'Move In/Out', 'O
 export const DashboardPage = () => {
   const navigate = useNavigate();
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<'all' | BookingStatus>('all');
   const [serviceType, setServiceType] = useState('all');
@@ -21,12 +22,18 @@ export const DashboardPage = () => {
   const [search, setSearch] = useState('');
   const [showUpcomingOnly, setShowUpcomingOnly] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useState(1);
 
-  const filteredCount = useMemo(() => bookings.length, [bookings]);
+  const filteredCount = useMemo(() => totalCount, [totalCount]);
+  const totalPages = useMemo(() => Math.max(1, Math.ceil(totalCount / pageSize)), [totalCount, pageSize]);
 
   const loadBookings = async () => {
     setLoading(true);
-    let query = supabase.from('bookings').select('*').order('date', { ascending: true });
+    let query = supabase
+      .from('bookings')
+      .select('*', { count: 'exact' })
+      .order('date', { ascending: true });
 
     if (status !== 'all') {
       query = query.eq('status', status);
@@ -50,7 +57,9 @@ export const DashboardPage = () => {
       query = query.not('status', 'in', '(cancelled,completed)');
     }
 
-    const { data, error } = await query;
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
+    const { data, error, count } = await query.range(from, to);
 
     if (error) {
       console.error(error);
@@ -60,12 +69,17 @@ export const DashboardPage = () => {
     }
 
     setBookings((data as Booking[]) || []);
+    setTotalCount(count ?? 0);
     setLoading(false);
   };
 
   useEffect(() => {
     loadBookings();
-  }, [status, serviceType, startDate, endDate, search, showUpcomingOnly]);
+  }, [status, serviceType, startDate, endDate, search, showUpcomingOnly, page, pageSize]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [status, serviceType, startDate, endDate, search, showUpcomingOnly, pageSize]);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -157,14 +171,28 @@ export const DashboardPage = () => {
                 Upcoming only
               </button>
             </div>
+            <div>
+              <label className="label">Per page</label>
+              <select
+                className="input select-input"
+                value={pageSize}
+                onChange={(e) => setPageSize(Number(e.target.value))}
+              >
+                {[10, 25, 50].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </section>
         </Reveal>
 
         <Reveal delay={120}>
-          <section className="mt-6 card overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-100 text-sm">
+        <section className="mt-6 card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-100 text-sm">
               <thead className="bg-slate-50">
                 <tr className="text-left text-slate-500">
                   <th className="px-6 py-3 font-medium">Created</th>
@@ -240,8 +268,32 @@ export const DashboardPage = () => {
                 )}
               </tbody>
             </table>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 text-sm text-slate-600">
+            <span>
+              Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of {totalCount}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                className="button-outline px-3"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+              >
+                Prev
+              </button>
+              <span className="text-xs text-slate-500">
+                Page {page} of {totalPages}
+              </span>
+              <button
+                className="button-outline px-3"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages}
+              >
+                Next
+              </button>
             </div>
-          </section>
+          </div>
+        </section>
         </Reveal>
       </main>
     </div>
