@@ -42,7 +42,9 @@ create table public.bookings (
   is_recurring boolean default false,
   recurrence_pattern text,
   recurrence_series_id uuid,
-  recurrence_end_date date
+  recurrence_end_date date,
+  estimated_price numeric,
+  final_price numeric
 );
 
 create unique index if not exists bookings_unique_date_time
@@ -213,6 +215,15 @@ alter table public.bookings
 add column if not exists city text,
 add column if not exists state text,
 add column if not exists zip text;
+```
+
+### Add pricing fields
+If your table already exists, run:
+
+```sql
+alter table public.bookings
+add column if not exists estimated_price numeric,
+add column if not exists final_price numeric;
 ```
 
 ### Allow half baths (2.5, 1.5, etc.)

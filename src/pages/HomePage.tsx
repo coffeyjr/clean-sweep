@@ -344,7 +344,9 @@ export const HomePage = () => {
               <Link
                 to={`/book?service=${encodeURIComponent(quoteService)}&beds=${encodeURIComponent(
                   quoteBeds
-                )}&baths=${encodeURIComponent(quoteBaths)}&sqft=${encodeURIComponent(quoteSqft)}`}
+                )}&baths=${encodeURIComponent(quoteBaths)}&sqft=${encodeURIComponent(
+                  quoteSqft
+                )}&estimate=${encodeURIComponent(Math.round(quote.estimate).toString())}`}
                 className="button"
                 onClick={() => setShowQuote(false)}
               >

@@ -27,4 +27,6 @@ export type Booking = {
   recurrence_pattern?: string | null;
   recurrence_series_id?: string | null;
   recurrence_end_date?: string | null;
+  estimated_price?: number | null;
+  final_price?: number | null;
 };

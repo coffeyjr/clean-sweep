@@ -37,6 +37,7 @@ const initialState = {
   date: '',
   time_window: '',
   recurrence_pattern: '',
+  estimated_price: '',
   notes: '',
   agreement_accepted: false,
   signature_image: ''
@@ -69,6 +70,7 @@ export const BookingPage = () => {
     const beds = searchParams.get('beds');
     const baths = searchParams.get('baths');
     const sqft = searchParams.get('sqft');
+    const estimate = searchParams.get('estimate');
 
     setForm((prev) => ({
       ...prev,
@@ -76,6 +78,7 @@ export const BookingPage = () => {
       bedrooms: beds ?? prev.bedrooms,
       bathrooms: baths ?? prev.bathrooms,
       square_feet: sqft ?? prev.square_feet,
+      estimated_price: estimate ?? prev.estimated_price,
       recurrence_pattern: prev.recurrence_pattern
     }));
   }, [searchParams]);
@@ -134,6 +137,12 @@ export const BookingPage = () => {
     return Number.isNaN(value) ? null : value;
   }, [form.bathrooms]);
 
+  const formattedEstimatedPrice = useMemo(() => {
+    if (!form.estimated_price) return null;
+    const value = Number(form.estimated_price);
+    return Number.isNaN(value) ? null : value;
+  }, [form.estimated_price]);
+
   const isRecurring = useMemo(() => form.recurrence_pattern !== '', [form.recurrence_pattern]);
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -149,6 +158,7 @@ export const BookingPage = () => {
 
     const bookingId = crypto.randomUUID();
     const recurrenceSeriesId = isRecurring ? bookingId : null;
+    const estimatedPriceValue = formattedEstimatedPrice;
     const { error } = await supabase
       .from('bookings')
       .insert({
@@ -173,7 +183,9 @@ export const BookingPage = () => {
         signature_image: form.signature_image || null,
         is_recurring: isRecurring,
         recurrence_pattern: isRecurring ? form.recurrence_pattern : null,
-        recurrence_series_id: recurrenceSeriesId
+        recurrence_series_id: recurrenceSeriesId,
+        estimated_price: estimatedPriceValue,
+        final_price: null
       });
 
     if (error) {
@@ -212,7 +224,9 @@ export const BookingPage = () => {
       signature_image: form.signature_image || null,
       is_recurring: isRecurring,
       recurrence_pattern: isRecurring ? form.recurrence_pattern : null,
-      recurrence_series_id: recurrenceSeriesId
+      recurrence_series_id: recurrenceSeriesId,
+      estimated_price: estimatedPriceValue,
+      final_price: null
     });
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     setForm(initialState);
@@ -266,6 +280,11 @@ export const BookingPage = () => {
                   Beds: {confirmation.bedrooms ?? '—'} | Baths: {confirmation.bathrooms ?? '—'} | Sq ft:{' '}
                   {confirmation.square_feet ?? '—'}
                 </p>
+                {confirmation.estimated_price ? (
+                  <p className="mt-2 text-sm text-brand-700">
+                    Estimated price: ${confirmation.estimated_price}
+                  </p>
+                ) : null}
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Location</p>

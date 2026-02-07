@@ -18,6 +18,7 @@ export const BookingDetailPage = () => {
   const [saving, setSaving] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [showManageLink, setShowManageLink] = useState(false);
+  const [finalPrice, setFinalPrice] = useState('');
 
   const loadBooking = async () => {
     if (!id) return;
@@ -30,6 +31,7 @@ export const BookingDetailPage = () => {
       return;
     }
     setBooking(data as Booking);
+    setFinalPrice(data?.final_price ? String(data.final_price) : '');
     setLoading(false);
   };
 
@@ -62,6 +64,22 @@ export const BookingDetailPage = () => {
     }
     toast.success('Booking deleted.');
     navigate('/dashboard');
+  };
+
+  const handleFinalPriceSave = async () => {
+    if (!booking) return;
+    const value = finalPrice ? Number(finalPrice) : null;
+    if (finalPrice && Number.isNaN(value)) {
+      toast.error('Enter a valid number.');
+      return;
+    }
+    const { error } = await supabase.from('bookings').update({ final_price: value }).eq('id', booking.id);
+    if (error) {
+      toast.error('Unable to update final price.');
+      return;
+    }
+    toast.success('Final price updated.');
+    setBooking({ ...booking, final_price: value });
   };
 
   const manageLink = booking?.manage_token
@@ -146,6 +164,29 @@ export const BookingDetailPage = () => {
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Agreement</p>
                 <p className="mt-2 text-sm text-ink">{booking.agreement_accepted ? 'Accepted' : 'Not accepted'}</p>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Pricing</p>
+                <p className="mt-2 text-sm text-slate-600">
+                  Estimate: {booking.estimated_price ? `$${booking.estimated_price}` : 'Not set'}
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Final: {booking.final_price ? `$${booking.final_price}` : 'Not set'}
+                </p>
+                <div className="mt-3 flex items-center gap-2">
+                  <input
+                    className="input h-9 w-28 py-1.5"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="Set final"
+                    value={finalPrice}
+                    onChange={(event) => setFinalPrice(event.target.value)}
+                  />
+                  <button className="button-outline h-9 px-3" onClick={handleFinalPriceSave}>
+                    Save
+                  </button>
+                </div>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Manage link</p>
