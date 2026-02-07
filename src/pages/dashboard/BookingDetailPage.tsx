@@ -107,67 +107,66 @@ export const BookingDetailPage = () => {
                 </div>
               </div>
 
-            <div className="grid gap-6 md:grid-cols-2 text-sm text-slate-700">
-              <div>
-                <p className="font-semibold text-ink">Contact</p>
-                <p className="text-brand-700">{booking.full_name}</p>
-                <p className="text-brand-700">{booking.email}</p>
-                <p className="text-brand-700">{formatPhone(booking.phone)}</p>
+            <div className="grid gap-4 text-sm text-slate-700 md:grid-cols-2">
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Contact</p>
+                <p className="mt-2 text-sm text-ink">{booking.full_name}</p>
+                <p className="mt-1 text-sm text-slate-600">{booking.email}</p>
+                <p className="mt-1 text-sm text-slate-600">{formatPhone(booking.phone)}</p>
               </div>
-              <div>
-                <p className="font-semibold text-ink">Appointment</p>
-                <p>{formatLongDateTime(booking.date, booking.time_window)}</p>
-                <p className="text-slate-500">
-                  {booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time'}
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Appointment</p>
+                <p className="mt-2 text-base font-semibold text-ink">
+                  {formatLongDateTime(booking.date, booking.time_window)}
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  {booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time cleaning'}
                 </p>
               </div>
-              <div>
-                <p className="font-semibold text-ink">Location</p>
-                <p>{booking.address}</p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Service</p>
+                <p className="mt-2 text-base font-semibold text-ink">{booking.service_type}</p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Beds: {booking.bedrooms ?? '—'} | Baths: {booking.bathrooms ?? '—'} | Sq ft:{' '}
+                  {booking.square_feet ?? '—'}
+                </p>
               </div>
-              <div>
-                <p className="font-semibold text-ink">Home details</p>
-                <p>Bedrooms: {booking.bedrooms ?? 'Not provided'}</p>
-                <p>Bathrooms: {booking.bathrooms ?? 'Not provided'}</p>
-                <p>Square feet: {booking.square_feet ?? 'Not provided'}</p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Location</p>
+                <p className="mt-2 text-sm text-ink">{booking.address}</p>
               </div>
-              <div>
-                <p className="font-semibold text-ink">Service type</p>
-                <p>{booking.service_type}</p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Notes</p>
+                <p className="mt-2 text-sm text-slate-600">{booking.notes || 'None'}</p>
               </div>
-              <div>
-                <p className="font-semibold text-ink">Notes</p>
-                <p>{booking.notes || 'None'}</p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Agreement</p>
+                <p className="mt-2 text-sm text-ink">{booking.agreement_accepted ? 'Accepted' : 'Not accepted'}</p>
               </div>
-              <div>
-                <p className="font-semibold text-ink">Agreement accepted</p>
-                <p>{booking.agreement_accepted ? 'Yes' : 'No'}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-ink">Manage link status</p>
-                <p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Manage link</p>
+                <p className="mt-2 text-sm text-ink">
                   {booking.manage_token_expires_at
                     ? `Expires ${new Date(booking.manage_token_expires_at).toLocaleString()}`
                     : 'Not set'}
                 </p>
               </div>
-            </div>
-
-            <div>
-              <p className="font-semibold text-ink">Signature</p>
-              {booking.signature_image ? (
-                <div className="mt-2 rounded-xl border border-slate-200 bg-white p-4">
-                  <img
-                    src={booking.signature_image}
-                    alt="Customer signature"
-                    className="h-28 w-full object-contain"
-                  />
-                </div>
-              ) : (
-                <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-                  {booking.signature || 'No signature stored.'}
-                </div>
-              )}
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Signature</p>
+                {booking.signature_image ? (
+                  <div className="mt-2 rounded-xl border border-slate-200 bg-white p-4">
+                    <img
+                      src={booking.signature_image}
+                      alt="Customer signature"
+                      className="h-28 w-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="mt-2 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+                    {booking.signature || 'No signature stored.'}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="flex items-center justify-between border-t border-slate-100 pt-6">
