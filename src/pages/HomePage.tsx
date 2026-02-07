@@ -78,7 +78,7 @@ export const HomePage = () => {
     <div className="min-h-screen bg-slate-50">
       <PublicHeader />
       <main>
-        <section className="relative overflow-hidden">
+        <section id="top" className="relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
           <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-[1.2fr_0.8fr]">
             <Reveal>
@@ -176,7 +176,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="bg-white">
+        <section id="testimonials" className="bg-white">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <h2 className="section-title">What neighbors are saying</h2>
@@ -194,7 +194,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-16">
+        <section id="faq" className="mx-auto max-w-6xl px-6 py-16">
           <Reveal>
             <h2 className="section-title">FAQ</h2>
           </Reveal>
