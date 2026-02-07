@@ -260,10 +260,10 @@ export const DashboardPage = () => {
               Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of {totalCount}
             </span>
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-sm text-slate-600">
+              <label className="flex items-center gap-2 text-sm text-slate-600 whitespace-nowrap">
                 Per page
                 <select
-                  className="input select-input h-9 py-2"
+                  className="input select-input h-9 w-20 py-2"
                   value={pageSize}
                   onChange={(e) => setPageSize(Number(e.target.value))}
                 >
