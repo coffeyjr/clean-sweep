@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabaseClient';
 import type { Booking, BookingStatus } from '../../types';
 import { Reveal } from '../../components/Reveal';
 import { formatLongDateTime } from '../../lib/dateFormat';
+import { formatPhone } from '../../lib/formatPhone';
 
 const statusOptions: BookingStatus[] = ['new', 'confirmed', 'completed', 'cancelled'];
 
@@ -111,7 +112,7 @@ export const BookingDetailPage = () => {
                 <p className="font-semibold text-ink">Contact</p>
                 <p className="text-brand-700">{booking.full_name}</p>
                 <p className="text-brand-700">{booking.email}</p>
-                <p className="text-brand-700">{booking.phone}</p>
+                <p className="text-brand-700">{formatPhone(booking.phone)}</p>
               </div>
               <div>
                 <p className="font-semibold text-ink">Appointment</p>

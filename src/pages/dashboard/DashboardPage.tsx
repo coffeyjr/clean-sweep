@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabaseClient';
 import type { Booking, BookingStatus } from '../../types';
 import { Reveal } from '../../components/Reveal';
 import { formatShortDate } from '../../lib/dateFormat';
+import { formatPhone } from '../../lib/formatPhone';
 
 const statusOptions: Array<BookingStatus | 'all'> = ['all', 'new', 'confirmed', 'completed', 'cancelled'];
 const serviceOptions = ['all', 'Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
@@ -219,7 +220,7 @@ export const DashboardPage = () => {
                         <td className="px-6 py-4">
                         <span className="font-semibold text-brand-700">{booking.full_name}</span>
                         <p className="text-xs text-slate-500">{booking.email}</p>
-                        <p className="text-xs text-slate-500">{booking.phone}</p>
+                        <p className="text-xs text-slate-500">{formatPhone(booking.phone)}</p>
                         </td>
                       <td className="px-6 py-4 text-slate-600">{booking.service_type}</td>
                       <td className="px-6 py-4 text-slate-600">{booking.square_feet ?? '—'}</td>

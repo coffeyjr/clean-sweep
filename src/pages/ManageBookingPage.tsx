@@ -7,6 +7,7 @@ import { DatePicker } from '../components/DatePicker';
 import { supabase } from '../lib/supabaseClient';
 import { Reveal } from '../components/Reveal';
 import { formatLongDateTime } from '../lib/dateFormat';
+import { formatPhone } from '../lib/formatPhone';
 
 const timeWindows = ['8:00 AM - 11:00 AM', '11:00 AM - 2:00 PM', '2:00 PM - 5:00 PM'];
 
@@ -128,6 +129,7 @@ export const ManageBookingPage = () => {
                   <p>
                     <strong>Current appointment:</strong> {formatLongDateTime(booking.date, booking.time_window)}
                   </p>
+                  <p className="mt-1">Contact: {booking.email} • {formatPhone(booking.phone)}</p>
                   <p className="mt-1">
                     <strong>Status:</strong> {booking.status}
                   </p>

@@ -9,6 +9,7 @@ import { Reveal } from '../components/Reveal';
 import { SignaturePad } from '../components/SignaturePad';
 import { DatePicker } from '../components/DatePicker';
 import { formatLongDateTime } from '../lib/dateFormat';
+import { formatPhone } from '../lib/formatPhone';
 
 const serviceOptions = ['Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
 const timeWindows = ['8:00 AM - 11:00 AM', '11:00 AM - 2:00 PM', '2:00 PM - 5:00 PM'];
@@ -253,7 +254,7 @@ export const BookingPage = () => {
               <div>
                 <p className="font-semibold text-ink">Contact</p>
                 <p>
-                  {confirmation.email} • {confirmation.phone}
+                  {confirmation.email} • {formatPhone(confirmation.phone)}
                 </p>
               </div>
             </div>
