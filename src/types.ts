@@ -7,6 +7,9 @@ export type Booking = {
   email: string;
   phone: string;
   address: string;
+  city?: string | null;
+  state?: string | null;
+  zip?: string | null;
   square_feet: number | null;
   service_type: string;
   bedrooms: number | null;

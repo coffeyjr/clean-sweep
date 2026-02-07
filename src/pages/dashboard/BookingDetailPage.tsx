@@ -133,7 +133,11 @@ export const BookingDetailPage = () => {
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Location</p>
-                <p className="mt-2 text-sm text-ink">{booking.address}</p>
+                <p className="mt-2 text-sm text-ink">
+                  {booking.address}
+                  <br />
+                  {booking.city}, {booking.state} {booking.zip}
+                </p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Notes</p>

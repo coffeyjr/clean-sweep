@@ -25,6 +25,9 @@ create table public.bookings (
   email text not null,
   phone text not null,
   address text not null,
+  city text,
+  state text,
+  zip text,
   square_feet integer,
   service_type text not null,
   bedrooms integer,
@@ -200,6 +203,16 @@ If you already created the table, run:
 ```sql
 alter table public.bookings
 add column if not exists square_feet integer;
+```
+
+### Add city/state/zip fields
+If your table already exists, run:
+
+```sql
+alter table public.bookings
+add column if not exists city text,
+add column if not exists state text,
+add column if not exists zip text;
 ```
 
 ### Allow half baths (2.5, 1.5, etc.)

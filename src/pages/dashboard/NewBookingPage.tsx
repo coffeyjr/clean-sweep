@@ -24,6 +24,9 @@ const initialState = {
   email: '',
   phone: '',
   address: '',
+  city: '',
+  state: '',
+  zip: '',
   square_feet: '',
   service_type: '',
   bedrooms: '',
@@ -55,7 +58,10 @@ export const NewBookingPage = () => {
     if (!form.full_name.trim()) nextErrors.full_name = 'Please enter full name.';
     if (!form.email.trim()) nextErrors.email = 'Email is required.';
     if (!form.phone.trim()) nextErrors.phone = 'Phone number is required.';
-    if (!form.address.trim()) nextErrors.address = 'Address is required.';
+    if (!form.address.trim()) nextErrors.address = 'Street address is required.';
+    if (!form.city.trim()) nextErrors.city = 'City is required.';
+    if (!form.state.trim()) nextErrors.state = 'State is required.';
+    if (!form.zip.trim()) nextErrors.zip = 'ZIP is required.';
     if (!form.date) nextErrors.date = 'Choose a date.';
     if (!form.time_window) nextErrors.time_window = 'Choose a time window.';
     if (!form.service_type) nextErrors.service_type = 'Select a service.';
@@ -100,6 +106,9 @@ export const NewBookingPage = () => {
       email: form.email,
       phone: form.phone,
       address: form.address,
+      city: form.city,
+      state: form.state,
+      zip: form.zip,
       square_feet: formattedSquareFeet,
       service_type: form.service_type,
       bedrooms: formattedBedrooms,
@@ -172,13 +181,42 @@ export const NewBookingPage = () => {
               {errors.phone && <p className="mt-1 text-xs text-rose-500">{errors.phone}</p>}
             </div>
             <div>
-              <label className="label">Address *</label>
+              <label className="label">Street address *</label>
               <input
                 className="input"
                 value={form.address}
                 onChange={(event) => updateField('address', event.target.value)}
               />
               {errors.address && <p className="mt-1 text-xs text-rose-500">{errors.address}</p>}
+            </div>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            <div>
+              <label className="label">City *</label>
+              <input
+                className="input"
+                value={form.city}
+                onChange={(event) => updateField('city', event.target.value)}
+              />
+              {errors.city && <p className="mt-1 text-xs text-rose-500">{errors.city}</p>}
+            </div>
+            <div>
+              <label className="label">State *</label>
+              <input
+                className="input"
+                value={form.state}
+                onChange={(event) => updateField('state', event.target.value)}
+              />
+              {errors.state && <p className="mt-1 text-xs text-rose-500">{errors.state}</p>}
+            </div>
+            <div>
+              <label className="label">ZIP *</label>
+              <input
+                className="input"
+                value={form.zip}
+                onChange={(event) => updateField('zip', event.target.value)}
+              />
+              {errors.zip && <p className="mt-1 text-xs text-rose-500">{errors.zip}</p>}
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-2">

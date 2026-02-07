@@ -27,6 +27,9 @@ const initialState = {
   email: '',
   phone: '',
   address: '',
+  city: '',
+  state: '',
+  zip: '',
   square_feet: '',
   service_type: '',
   bedrooms: '',
@@ -95,7 +98,10 @@ export const BookingPage = () => {
     if (!form.full_name.trim()) nextErrors.full_name = 'Please enter your full name.';
     if (!form.email.trim()) nextErrors.email = 'Email is required.';
     if (!form.phone.trim()) nextErrors.phone = 'Phone number is required.';
-    if (!form.address.trim()) nextErrors.address = 'Address is required.';
+    if (!form.address.trim()) nextErrors.address = 'Street address is required.';
+    if (!form.city.trim()) nextErrors.city = 'City is required.';
+    if (!form.state.trim()) nextErrors.state = 'State is required.';
+    if (!form.zip.trim()) nextErrors.zip = 'ZIP is required.';
     if (!form.date) nextErrors.date = 'Choose a preferred date.';
     if (!form.time_window) nextErrors.time_window = 'Choose a time window.';
     if (!form.service_type) nextErrors.service_type = 'Select a service.';
@@ -145,6 +151,9 @@ export const BookingPage = () => {
         email: form.email,
         phone: form.phone,
         address: form.address,
+        city: form.city,
+        state: form.state,
+        zip: form.zip,
         square_feet: formattedSquareFeet,
         service_type: form.service_type,
         bedrooms: formattedBedrooms,
@@ -181,6 +190,9 @@ export const BookingPage = () => {
       email: form.email,
       phone: form.phone,
       address: form.address,
+      city: form.city,
+      state: form.state,
+      zip: form.zip,
       square_feet: formattedSquareFeet,
       service_type: form.service_type,
       bedrooms: formattedBedrooms,
@@ -250,7 +262,11 @@ export const BookingPage = () => {
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Location</p>
-                <p className="mt-2 text-sm text-ink">{confirmation.address}</p>
+                <p className="mt-2 text-sm text-ink">
+                  {confirmation.address}
+                  <br />
+                  {confirmation.city}, {confirmation.state} {confirmation.zip}
+                </p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Contact</p>
@@ -322,14 +338,46 @@ export const BookingPage = () => {
                   {errors.phone && <p className="mt-1 text-xs text-rose-500">{errors.phone}</p>}
                 </div>
                 <div>
-                  <label className="label">Address *</label>
+                  <label className="label">Street address *</label>
                   <input
                     className="input"
                     value={form.address}
                     onChange={(event) => updateField('address', event.target.value)}
-                    placeholder="123 Main St, Springfield"
+                    placeholder="123 Main St"
                   />
                   {errors.address && <p className="mt-1 text-xs text-rose-500">{errors.address}</p>}
+                </div>
+              </div>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div>
+                  <label className="label">City *</label>
+                  <input
+                    className="input"
+                    value={form.city}
+                    onChange={(event) => updateField('city', event.target.value)}
+                    placeholder="Knoxville"
+                  />
+                  {errors.city && <p className="mt-1 text-xs text-rose-500">{errors.city}</p>}
+                </div>
+                <div>
+                  <label className="label">State *</label>
+                  <input
+                    className="input"
+                    value={form.state}
+                    onChange={(event) => updateField('state', event.target.value)}
+                    placeholder="TN"
+                  />
+                  {errors.state && <p className="mt-1 text-xs text-rose-500">{errors.state}</p>}
+                </div>
+                <div>
+                  <label className="label">ZIP *</label>
+                  <input
+                    className="input"
+                    value={form.zip}
+                    onChange={(event) => updateField('zip', event.target.value)}
+                    placeholder="37919"
+                  />
+                  {errors.zip && <p className="mt-1 text-xs text-rose-500">{errors.zip}</p>}
                 </div>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
