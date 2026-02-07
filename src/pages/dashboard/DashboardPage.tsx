@@ -171,20 +171,6 @@ export const DashboardPage = () => {
                 Upcoming only
               </button>
             </div>
-            <div>
-              <label className="label">Per page</label>
-              <select
-                className="input select-input"
-                value={pageSize}
-                onChange={(e) => setPageSize(Number(e.target.value))}
-              >
-                {[10, 25, 50].map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
         </section>
         </Reveal>
@@ -273,7 +259,21 @@ export const DashboardPage = () => {
             <span>
               Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of {totalCount}
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
+              <label className="flex items-center gap-2 text-sm text-slate-600">
+                Per page
+                <select
+                  className="input select-input h-9 py-2"
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value))}
+                >
+                  {[10, 25, 50].map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <button
                 className="button-outline px-3"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
