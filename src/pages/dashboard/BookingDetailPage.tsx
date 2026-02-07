@@ -137,10 +137,6 @@ export const BookingDetailPage = () => {
                 <p>{booking.bathrooms ?? 'Not provided'}</p>
               </div>
               <div>
-                <p className="font-semibold text-ink">Square footage</p>
-                <p>{booking.square_feet ?? 'Not provided'}</p>
-              </div>
-              <div>
                 <p className="font-semibold text-ink">Notes</p>
                 <p>{booking.notes || 'None'}</p>
               </div>

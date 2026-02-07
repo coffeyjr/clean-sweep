@@ -20,6 +20,7 @@ export const DashboardPage = () => {
   const [endDate, setEndDate] = useState('');
   const [search, setSearch] = useState('');
   const [showUpcomingOnly, setShowUpcomingOnly] = useState(true);
+  const [generating, setGenerating] = useState(false);
 
   const filteredCount = useMemo(() => bookings.length, [bookings]);
 
@@ -79,6 +80,23 @@ export const DashboardPage = () => {
             <Link to="/dashboard/new" className="button">
               New booking
             </Link>
+            <button
+              className="button-outline"
+              onClick={async () => {
+                setGenerating(true);
+                const { data, error } = await supabase.functions.invoke('generate-recurring-bookings', { body: {} });
+                if (error || !data?.ok) {
+                  toast.error(data?.error ?? error?.message ?? 'Failed to generate recurring bookings.');
+                } else {
+                  toast.success(`Generated ${data.created ?? 0} bookings.`);
+                  loadBookings();
+                }
+                setGenerating(false);
+              }}
+              disabled={generating}
+            >
+              {generating ? 'Generating…' : 'Generate recurring now'}
+            </button>
             <button className="button-outline" onClick={loadBookings}>
               Refresh
             </button>
