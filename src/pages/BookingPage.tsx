@@ -231,31 +231,35 @@ export const BookingPage = () => {
               </button>
             </div>
             <div className="mt-6 grid gap-4 text-sm text-slate-700 md:grid-cols-2">
-              <div>
-                <p className="font-semibold text-ink">Service</p>
-                <p>{confirmation.service_type}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-ink">Preferred date</p>
-                <p>{formatLongDateTime(confirmation.date, confirmation.time_window)}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-ink">Recurring</p>
-                <p>{confirmation.is_recurring ? confirmation.recurrence_pattern : 'One-time'}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-ink">Address</p>
-                <p>{confirmation.address}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-ink">Square footage</p>
-                <p>{confirmation.square_feet ?? 'Not provided'}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-ink">Contact</p>
-                <p>
-                  {confirmation.email} • {formatPhone(confirmation.phone)}
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Appointment</p>
+                <p className="mt-2 text-base font-semibold text-ink">
+                  {formatLongDateTime(confirmation.date, confirmation.time_window)}
                 </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  {confirmation.is_recurring ? `Recurring: ${confirmation.recurrence_pattern}` : 'One-time cleaning'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Service</p>
+                <p className="mt-2 text-base font-semibold text-ink">{confirmation.service_type}</p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Beds: {confirmation.bedrooms ?? '—'} | Baths: {confirmation.bathrooms ?? '—'} | Sq ft:{' '}
+                  {confirmation.square_feet ?? '—'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Location</p>
+                <p className="mt-2 text-sm text-ink">{confirmation.address}</p>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Contact</p>
+                <p className="mt-2 text-sm text-ink">{confirmation.email}</p>
+                <p className="mt-1 text-sm text-slate-600">{formatPhone(confirmation.phone)}</p>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Notes</p>
+                <p className="mt-2 text-sm text-slate-600">{confirmation.notes || 'None'}</p>
               </div>
             </div>
             <div className="mt-8">
