@@ -473,7 +473,7 @@ export const BookingPage = () => {
                   </select>
                 </div>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-3">
                 <div>
                   <label className="label">Bedrooms (optional)</label>
                   <input
@@ -496,8 +496,6 @@ export const BookingPage = () => {
                     placeholder="1800"
                   />
                 </div>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className="label">Bathrooms (optional)</label>
                   <input
