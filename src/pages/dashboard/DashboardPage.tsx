@@ -144,15 +144,18 @@ export const DashboardPage = () => {
               />
             </div>
             <div className="flex items-end">
-              <label className="flex items-center gap-2 text-sm text-slate-700">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-brand-700"
-                  checked={showUpcomingOnly}
-                  onChange={(e) => setShowUpcomingOnly(e.target.checked)}
-                />
+              <button
+                type="button"
+                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                  showUpcomingOnly
+                    ? 'border-brand-700 bg-brand-700 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-brand-50'
+                }`}
+                onClick={() => setShowUpcomingOnly((prev) => !prev)}
+              >
+                <span className={`h-2.5 w-2.5 rounded-full ${showUpcomingOnly ? 'bg-white' : 'bg-brand-700'}`} />
                 Upcoming only
-              </label>
+              </button>
             </div>
           </div>
         </section>
