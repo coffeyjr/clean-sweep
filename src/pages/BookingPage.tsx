@@ -53,6 +53,12 @@ export const BookingPage = () => {
   const [bookedWindows, setBookedWindows] = useState<string[]>([]);
   const minDate = useMemo(() => new Date(Date.now() + 24 * 60 * 60 * 1000), []);
 
+  useEffect(() => {
+    if (confirmation) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  }, [confirmation]);
+
   const updateField = (field: keyof FormState, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
