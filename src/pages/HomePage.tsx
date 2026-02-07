@@ -320,11 +320,11 @@ export const HomePage = () => {
               </div>
             </div>
 
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="mt-6 grid gap-4">
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">What&apos;s Included</p>
-                <ul className="mt-3 space-y-2 text-sm text-slate-600">
-                  <li>Kitchen + bathroom wipe-down</li>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
+                  <li>Kitchen and bathroom wipe-down</li>
                   <li>Floors vacuumed and mopped</li>
                   <li>Dusting on reachable surfaces</li>
                   <li>Trash removal and tidy reset</li>
