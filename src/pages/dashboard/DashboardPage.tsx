@@ -263,7 +263,7 @@ export const DashboardPage = () => {
               <label className="flex items-center gap-2 text-sm text-slate-600 whitespace-nowrap">
                 Per page
                 <select
-                  className="input select-input h-9 w-20 py-2"
+                  className="input select-input h-9 w-20 py-0 leading-none"
                   value={pageSize}
                   onChange={(e) => setPageSize(Number(e.target.value))}
                 >
