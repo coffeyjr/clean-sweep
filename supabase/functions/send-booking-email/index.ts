@@ -80,7 +80,7 @@ serve(async (req) => {
     }
 
     const baseDetails = `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;">
         <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
           <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Appointment</div>
           <div style="margin-top:6px;font-size:14px;color:#0b1f17;font-weight:600;">${booking.date} at ${booking.time_window}</div>
@@ -101,7 +101,7 @@ serve(async (req) => {
           <div style="margin-top:4px;font-size:12px;color:#6b7280;">${booking.phone}</div>
         </div>
       </div>
-      <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
+      <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:14px;">
         <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Notes</div>
         <div style="margin-top:6px;font-size:13px;color:#0b1f17;">${booking.notes ?? 'None'}</div>
       </div>
@@ -110,7 +110,7 @@ serve(async (req) => {
     const manageLink = booking.manage_token && siteUrl ? `${siteUrl}/manage?token=${booking.manage_token}` : '';
 
     const emailShell = (title: string, body: string) => `
-      <div style="background:#f3f6f9;padding:24px 0;font-family:Arial,Helvetica,sans-serif;color:#0b1f17;">
+      <div style="background:#f3f6f9;padding:24px 0;font-family:'Plus Jakarta Sans', Arial, Helvetica, sans-serif;color:#0b1f17;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e5e7eb;">
           <div style="padding:22px 26px;background:#013662;color:#ffffff;">
             <div style="font-size:18px;font-weight:700;letter-spacing:0.4px;">Clean Sweep</div>
@@ -133,7 +133,6 @@ serve(async (req) => {
       const html = emailShell(
         'Thanks for booking with Clean Sweep',
         `
-          <p style="margin:0 0 6px;color:#374151;font-size:14px;">We received your request and will confirm availability shortly.</p>
           <p style="margin:0 0 16px;color:#374151;font-size:14px;">We received your request and will confirm availability shortly.</p>
           ${baseDetails}
           <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
