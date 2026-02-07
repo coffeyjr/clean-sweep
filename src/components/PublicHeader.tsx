@@ -12,7 +12,11 @@ export const PublicHeader = () => {
 
   const getLinkClass = (hash?: string) => {
     const isActive = isActiveHash(hash);
-    return isActive ? 'text-brand-700 font-semibold' : 'text-slate-600 hover:text-brand-700';
+    return `rounded-full px-4 py-2 text-sm font-semibold transition ${
+      isActive
+        ? 'bg-brand-500/20 text-brand-700'
+        : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+    }`;
   };
 
   const sectionLinks = [
@@ -33,9 +37,14 @@ export const PublicHeader = () => {
           />
           <span className="font-display text-[1.4rem] leading-none text-ink">Clean Sweep</span>
         </Link>
-        <nav className="hidden items-center justify-center gap-8 text-sm font-semibold tracking-[0.02em] md:flex">
+        <nav className="hidden items-center justify-center gap-3 text-sm font-semibold tracking-[0.02em] md:flex">
           {sectionLinks.map((link) => (
-            <Link key={link.label} to={link.href} className={getLinkClass(link.hash)}>
+            <Link
+              key={link.label}
+              to={link.href}
+              className={getLinkClass(link.hash)}
+              aria-current={isActiveHash(link.hash) ? 'page' : undefined}
+            >
               {link.label}
             </Link>
           ))}
@@ -97,14 +106,23 @@ export const PublicHeader = () => {
                 <Link
                   key={link.label}
                   to={link.href}
-                  className={`rounded-2xl border border-slate-100 px-4 py-3 text-sm font-semibold transition hover:border-brand-200 hover:text-brand-700 ${
-                    isActiveHash(link.hash) ? 'text-brand-700' : 'text-ink'
+                  className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
+                    isActiveHash(link.hash)
+                      ? 'border-brand-200 bg-brand-500/15 text-brand-700'
+                      : 'border-slate-100 text-ink hover:border-brand-200 hover:text-brand-700'
                   }`}
                   onClick={() => setMobileOpen(false)}
+                  aria-current={isActiveHash(link.hash) ? 'page' : undefined}
                 >
                   {link.label}
                 </Link>
               ))}
+              <a
+                href="tel:+14234701429"
+                className="rounded-2xl border border-slate-100 px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand-200 hover:text-brand-700"
+              >
+                Call (423) 470-1429
+              </a>
               <Link
                 to="/book"
                 className="mt-2 inline-flex items-center justify-center rounded-2xl bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
