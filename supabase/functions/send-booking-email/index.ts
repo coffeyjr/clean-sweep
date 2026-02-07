@@ -80,34 +80,49 @@ serve(async (req) => {
     }
 
     const baseDetails = `
-      <table style="width:100%;border-collapse:collapse;font-size:14px;">
-        <tr><td style="padding:6px 0;color:#6b7280;">Service</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.service_type}</td></tr>
-        <tr><td style="padding:6px 0;color:#6b7280;">Date</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.date} (${booking.time_window})</td></tr>
-        <tr><td style="padding:6px 0;color:#6b7280;">Address</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.address}</td></tr>
-        <tr><td style="padding:6px 0;color:#6b7280;">Bedrooms</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.bedrooms ?? 'N/A'}</td></tr>
-        <tr><td style="padding:6px 0;color:#6b7280;">Bathrooms</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.bathrooms ?? 'N/A'}</td></tr>
-        <tr><td style="padding:6px 0;color:#6b7280;">Square feet</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.square_feet ?? 'N/A'}</td></tr>
-        <tr><td style="padding:6px 0;color:#6b7280;">Recurring</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.is_recurring ? booking.recurrence_pattern : 'One-time'}</td></tr>
-        <tr><td style="padding:6px 0;color:#6b7280;">Notes</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.notes ?? 'None'}</td></tr>
-      </table>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;">
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
+          <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Appointment</div>
+          <div style="margin-top:6px;font-size:14px;color:#0b1f17;font-weight:600;">${booking.date} at ${booking.time_window}</div>
+          <div style="margin-top:4px;font-size:12px;color:#6b7280;">${booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time cleaning'}</div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
+          <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Service</div>
+          <div style="margin-top:6px;font-size:14px;color:#0b1f17;font-weight:600;">${booking.service_type}</div>
+          <div style="margin-top:4px;font-size:12px;color:#6b7280;">Beds: ${booking.bedrooms ?? '—'} | Baths: ${booking.bathrooms ?? '—'} | Sq ft: ${booking.square_feet ?? '—'}</div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
+          <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Location</div>
+          <div style="margin-top:6px;font-size:13px;color:#0b1f17;">${booking.address}</div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
+          <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Contact</div>
+          <div style="margin-top:6px;font-size:13px;color:#0b1f17;">${booking.email}</div>
+          <div style="margin-top:4px;font-size:12px;color:#6b7280;">${booking.phone}</div>
+        </div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
+        <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Notes</div>
+        <div style="margin-top:6px;font-size:13px;color:#0b1f17;">${booking.notes ?? 'None'}</div>
+      </div>
     `;
 
     const manageLink = booking.manage_token && siteUrl ? `${siteUrl}/manage?token=${booking.manage_token}` : '';
 
     const emailShell = (title: string, body: string) => `
       <div style="background:#f3f6f9;padding:24px 0;font-family:Arial,Helvetica,sans-serif;color:#0b1f17;">
-        <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
-          <div style="padding:20px 24px;background:#013662;color:#ffffff;">
+        <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e5e7eb;">
+          <div style="padding:22px 26px;background:#013662;color:#ffffff;">
             <div style="font-size:18px;font-weight:700;letter-spacing:0.4px;">Clean Sweep</div>
-            <div style="font-size:13px;color:#dbe7f1;">Dust Bunnies Don&apos;t Have A Prayer</div>
+            <div style="font-size:12px;color:#dbe7f1;margin-top:2px;">Dust Bunnies Don&apos;t Have A Prayer</div>
           </div>
-          <div style="padding:24px;">
-            <h2 style="margin:0 0 12px;font-size:20px;color:#013662;">${title}</h2>
+          <div style="padding:26px;">
+            <h2 style="margin:0 0 10px;font-size:20px;color:#013662;">${title}</h2>
             ${body}
             ${manageLink ? `<p style="margin-top:18px;"><a href="${manageLink}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">Manage your booking</a></p>` : ''}
           </div>
-          <div style="padding:16px 24px;background:#f8fafc;font-size:12px;color:#6b7280;">
-            Clean Sweep • (423) 470-1429 • sgosnell81317@gmail.com
+          <div style="padding:14px 26px;background:#f8fafc;font-size:12px;color:#6b7280;">
+            Clean Sweep | (423) 470-1429 | sgosnell81317@gmail.com
           </div>
         </div>
       </div>
@@ -118,6 +133,7 @@ serve(async (req) => {
       const html = emailShell(
         'Thanks for booking with Clean Sweep',
         `
+          <p style="margin:0 0 6px;color:#374151;font-size:14px;">We received your request and will confirm availability shortly.</p>
           <p style="margin:0 0 16px;color:#374151;font-size:14px;">We received your request and will confirm availability shortly.</p>
           ${baseDetails}
           <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">

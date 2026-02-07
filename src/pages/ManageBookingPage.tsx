@@ -129,7 +129,9 @@ export const ManageBookingPage = () => {
                   <p>
                     <strong>Current appointment:</strong> {formatLongDateTime(booking.date, booking.time_window)}
                   </p>
-                  <p className="mt-1">Contact: {booking.email} • {formatPhone(booking.phone)}</p>
+                  <p className="mt-1">
+                    Contact: {booking.email} | {formatPhone(booking.phone)}
+                  </p>
                   <p className="mt-1">
                     <strong>Status:</strong> {booking.status}
                   </p>

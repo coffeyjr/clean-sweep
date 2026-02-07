@@ -83,8 +83,7 @@ export const HomePage = () => {
           <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-[1.2fr_0.8fr]">
             <Reveal>
               <p className="mb-4 inline-flex items-center rounded-full border border-brand-100 bg-white/80 px-4 py-1 text-xs font-semibold text-brand-700">
-                <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-brand-500" />
-                Locally owned • Fully insured
+                Locally owned | Fully insured
               </p>
               <h1 className="font-display text-4xl text-ink md:text-5xl">
                 A refreshingly clean home, without the hassle.
