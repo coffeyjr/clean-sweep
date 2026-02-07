@@ -35,7 +35,11 @@ create table public.bookings (
   status text not null default 'new',
   agreement_accepted boolean not null default false,
   signature text,
-  signature_image text
+  signature_image text,
+  is_recurring boolean default false,
+  recurrence_pattern text,
+  recurrence_series_id uuid,
+  recurrence_end_date date
 );
 
 create unique index if not exists bookings_unique_date_time
@@ -236,6 +240,7 @@ Environment variables (see `supabase/functions/.env.example`):
 ```bash
 supabase functions deploy send-booking-email --no-verify-jwt
 supabase functions deploy manage-booking --no-verify-jwt
+supabase functions deploy generate-recurring-bookings --no-verify-jwt
 supabase secrets set --env-file supabase/functions/.env
 ```
 
@@ -301,4 +306,23 @@ after update of status on public.bookings
 for each row
 when (old.status is distinct from new.status)
 execute function public.notify_booking_status_update();
+```
+
+### 6) Add recurring fields + automation
+Run in Supabase SQL editor:
+
+```sql
+alter table public.bookings
+add column if not exists is_recurring boolean default false,
+add column if not exists recurrence_pattern text,
+add column if not exists recurrence_series_id uuid,
+add column if not exists recurrence_end_date date;
+
+create index if not exists bookings_recurrence_series_id_idx
+  on public.bookings (recurrence_series_id);
+```
+
+Schedule the recurring generator (daily recommended). In Supabase Dashboard:
+1. Edge Functions → `generate-recurring-bookings`
+2. Add a cron schedule, e.g. `0 7 * * *` (daily at 7am).
 ```

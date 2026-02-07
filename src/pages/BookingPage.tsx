@@ -12,6 +12,14 @@ import { formatLongDateTime } from '../lib/dateFormat';
 
 const serviceOptions = ['Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
 const timeWindows = ['8:00 AM - 11:00 AM', '11:00 AM - 2:00 PM', '2:00 PM - 5:00 PM'];
+const recurrenceOptions = [
+  { label: 'One-time cleaning', value: '' },
+  { label: 'Weekly', value: 'weekly' },
+  { label: 'Bi-weekly', value: 'biweekly' },
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Bi-monthly', value: 'bimonthly' },
+  { label: 'Quarterly', value: 'quarterly' }
+];
 
 const initialState = {
   full_name: '',
@@ -24,6 +32,7 @@ const initialState = {
   bathrooms: '',
   date: '',
   time_window: '',
+  recurrence_pattern: '',
   notes: '',
   agreement_accepted: false,
   signature_image: ''
@@ -56,7 +65,8 @@ export const BookingPage = () => {
       service_type: service && serviceOptions.includes(service) ? service : prev.service_type,
       bedrooms: beds ?? prev.bedrooms,
       bathrooms: baths ?? prev.bathrooms,
-      square_feet: sqft ?? prev.square_feet
+      square_feet: sqft ?? prev.square_feet,
+      recurrence_pattern: prev.recurrence_pattern
     }));
   }, [searchParams]);
 
@@ -111,6 +121,8 @@ export const BookingPage = () => {
     return Number.isNaN(value) ? null : value;
   }, [form.bathrooms]);
 
+  const isRecurring = useMemo(() => form.recurrence_pattern !== '', [form.recurrence_pattern]);
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const nextErrors = validate();
@@ -123,6 +135,7 @@ export const BookingPage = () => {
     setSubmitting(true);
 
     const bookingId = crypto.randomUUID();
+    const recurrenceSeriesId = isRecurring ? bookingId : null;
     const { error } = await supabase
       .from('bookings')
       .insert({
@@ -141,7 +154,10 @@ export const BookingPage = () => {
         status: 'new',
         agreement_accepted: form.agreement_accepted,
         signature: null,
-        signature_image: form.signature_image || null
+        signature_image: form.signature_image || null,
+        is_recurring: isRecurring,
+        recurrence_pattern: isRecurring ? form.recurrence_pattern : null,
+        recurrence_series_id: recurrenceSeriesId
       });
 
     if (error) {
@@ -174,7 +190,10 @@ export const BookingPage = () => {
       status: 'new',
       agreement_accepted: form.agreement_accepted,
       signature: null,
-      signature_image: form.signature_image || null
+      signature_image: form.signature_image || null,
+      is_recurring: isRecurring,
+      recurrence_pattern: isRecurring ? form.recurrence_pattern : null,
+      recurrence_series_id: recurrenceSeriesId
     });
     setForm(initialState);
     setErrors({});
@@ -218,6 +237,10 @@ export const BookingPage = () => {
               <div>
                 <p className="font-semibold text-ink">Preferred date</p>
                 <p>{formatLongDateTime(confirmation.date, confirmation.time_window)}</p>
+              </div>
+              <div>
+                <p className="font-semibold text-ink">Recurring</p>
+                <p>{confirmation.is_recurring ? confirmation.recurrence_pattern : 'One-time'}</p>
               </div>
               <div>
                 <p className="font-semibold text-ink">Address</p>
@@ -357,6 +380,22 @@ export const BookingPage = () => {
                   {errors.time_window && <p className="mt-1 text-xs text-rose-500">{errors.time_window}</p>}
                 </div>
                 <div>
+                  <label className="label">Recurring schedule</label>
+                  <select
+                    className="input select-input"
+                    value={form.recurrence_pattern}
+                    onChange={(event) => updateField('recurrence_pattern', event.target.value)}
+                  >
+                    {recurrenceOptions.map((option) => (
+                      <option key={option.label} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
                   <label className="label">Bedrooms (optional)</label>
                   <input
                     className="input"
@@ -367,8 +406,6 @@ export const BookingPage = () => {
                     placeholder="2"
                   />
                 </div>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className="label">Square footage (optional)</label>
                   <input
@@ -380,6 +417,8 @@ export const BookingPage = () => {
                     placeholder="1800"
                   />
                 </div>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className="label">Bathrooms (optional)</label>
                   <input

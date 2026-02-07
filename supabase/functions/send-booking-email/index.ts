@@ -87,6 +87,7 @@ serve(async (req) => {
         <tr><td style="padding:6px 0;color:#6b7280;">Bedrooms</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.bedrooms ?? 'N/A'}</td></tr>
         <tr><td style="padding:6px 0;color:#6b7280;">Bathrooms</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.bathrooms ?? 'N/A'}</td></tr>
         <tr><td style="padding:6px 0;color:#6b7280;">Square feet</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.square_feet ?? 'N/A'}</td></tr>
+        <tr><td style="padding:6px 0;color:#6b7280;">Recurring</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.is_recurring ? booking.recurrence_pattern : 'One-time'}</td></tr>
         <tr><td style="padding:6px 0;color:#6b7280;">Notes</td><td style="padding:6px 0;font-weight:600;color:#0b1f17;">${booking.notes ?? 'None'}</td></tr>
       </table>
     `;

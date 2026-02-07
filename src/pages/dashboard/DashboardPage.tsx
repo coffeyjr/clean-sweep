@@ -153,6 +153,7 @@ export const DashboardPage = () => {
                   <th className="px-6 py-3 font-medium">Beds/Baths</th>
                   <th className="px-6 py-3 font-medium">Date</th>
                   <th className="px-6 py-3 font-medium">Time window</th>
+                  <th className="px-6 py-3 font-medium">Recurring</th>
                   <th className="px-6 py-3 font-medium">Status</th>
                   <th className="px-6 py-3 font-medium">Notes</th>
                 </tr>
@@ -160,13 +161,13 @@ export const DashboardPage = () => {
               <tbody className="divide-y divide-slate-100 bg-white">
                 {loading ? (
                   <tr>
-                    <td colSpan={9} className="px-6 py-6 text-center text-slate-500">
+                    <td colSpan={10} className="px-6 py-6 text-center text-slate-500">
                       Loading bookings...
                     </td>
                   </tr>
                 ) : bookings.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="px-6 py-6 text-center text-slate-500">
+                    <td colSpan={10} className="px-6 py-6 text-center text-slate-500">
                       No bookings found.
                     </td>
                   </tr>
@@ -192,6 +193,9 @@ export const DashboardPage = () => {
                       </td>
                       <td className="px-6 py-4 text-slate-600">{formatShortDate(booking.date)}</td>
                       <td className="px-6 py-4 text-slate-600">{booking.time_window}</td>
+                      <td className="px-6 py-4 text-slate-600">
+                        {booking.is_recurring ? booking.recurrence_pattern : '—'}
+                      </td>
                       <td className="px-6 py-4">
                         <span
                           className={`badge ${

@@ -20,4 +20,8 @@ export type Booking = {
   signature_image: string | null;
   manage_token?: string | null;
   manage_token_expires_at?: string | null;
+  is_recurring?: boolean | null;
+  recurrence_pattern?: string | null;
+  recurrence_series_id?: string | null;
+  recurrence_end_date?: string | null;
 };

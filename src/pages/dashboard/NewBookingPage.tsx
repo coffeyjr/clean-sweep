@@ -10,6 +10,14 @@ import { DatePicker } from '../../components/DatePicker';
 const serviceOptions = ['Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
 const timeWindows = ['8:00 AM - 11:00 AM', '11:00 AM - 2:00 PM', '2:00 PM - 5:00 PM'];
 const statusOptions: BookingStatus[] = ['new', 'confirmed', 'completed', 'cancelled'];
+const recurrenceOptions = [
+  { label: 'One-time cleaning', value: '' },
+  { label: 'Weekly', value: 'weekly' },
+  { label: 'Bi-weekly', value: 'biweekly' },
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Bi-monthly', value: 'bimonthly' },
+  { label: 'Quarterly', value: 'quarterly' }
+];
 
 const initialState = {
   full_name: '',
@@ -24,6 +32,7 @@ const initialState = {
   time_window: '',
   notes: '',
   status: 'new' as BookingStatus,
+  recurrence_pattern: '',
   agreement_accepted: true,
   signature: ''
 };
@@ -71,6 +80,8 @@ export const NewBookingPage = () => {
     return Number.isNaN(value) ? null : value;
   }, [form.bathrooms]);
 
+  const isRecurring = useMemo(() => form.recurrence_pattern !== '', [form.recurrence_pattern]);
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const nextErrors = validate();
@@ -81,7 +92,10 @@ export const NewBookingPage = () => {
     }
 
     setSubmitting(true);
+    const bookingId = crypto.randomUUID();
+    const recurrenceSeriesId = isRecurring ? bookingId : null;
     const { error } = await supabase.from('bookings').insert({
+      id: bookingId,
       full_name: form.full_name,
       email: form.email,
       phone: form.phone,
@@ -96,7 +110,10 @@ export const NewBookingPage = () => {
       status: form.status,
       agreement_accepted: form.agreement_accepted,
       signature: form.signature || null,
-      signature_image: null
+      signature_image: null,
+      is_recurring: isRecurring,
+      recurrence_pattern: isRecurring ? form.recurrence_pattern : null,
+      recurrence_series_id: recurrenceSeriesId
     });
 
     if (error) {
@@ -208,6 +225,22 @@ export const NewBookingPage = () => {
               </select>
               {errors.time_window && <p className="mt-1 text-xs text-rose-500">{errors.time_window}</p>}
             </div>
+            <div>
+              <label className="label">Recurring schedule</label>
+              <select
+                className="input select-input"
+                value={form.recurrence_pattern}
+                onChange={(event) => updateField('recurrence_pattern', event.target.value)}
+              >
+                {recurrenceOptions.map((option) => (
+                  <option key={option.label} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="label">Status</label>
               <select

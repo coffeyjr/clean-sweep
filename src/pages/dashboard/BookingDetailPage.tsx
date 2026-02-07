@@ -145,6 +145,10 @@ export const BookingDetailPage = () => {
                 <p>{booking.notes || 'None'}</p>
               </div>
               <div>
+                <p className="font-semibold text-ink">Recurring schedule</p>
+                <p>{booking.is_recurring ? booking.recurrence_pattern : 'One-time'}</p>
+              </div>
+              <div>
                 <p className="font-semibold text-ink">Agreement accepted</p>
                 <p>{booking.agreement_accepted ? 'Yes' : 'No'}</p>
               </div>
