@@ -130,6 +130,14 @@ body {
   @apply inline-flex items-center justify-center rounded-xl border border-brand-700 px-5 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50;
 }
 
+@media (max-width: 768px) {
+  .input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 .badge {
   @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
 }
