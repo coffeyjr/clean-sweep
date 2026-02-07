@@ -106,43 +106,37 @@ export const BookingDetailPage = () => {
                 </div>
               </div>
 
-              <div className="grid gap-6 md:grid-cols-2 text-sm text-slate-700">
+            <div className="grid gap-6 md:grid-cols-2 text-sm text-slate-700">
               <div>
                 <p className="font-semibold text-ink">Contact</p>
+                <p className="text-brand-700">{booking.full_name}</p>
                 <p className="text-brand-700">{booking.email}</p>
                 <p className="text-brand-700">{booking.phone}</p>
               </div>
               <div>
-                <p className="font-semibold text-ink">Address</p>
+                <p className="font-semibold text-ink">Appointment</p>
+                <p>{formatLongDateTime(booking.date, booking.time_window)}</p>
+                <p className="text-slate-500">
+                  {booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time'}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-ink">Location</p>
                 <p>{booking.address}</p>
+                <p className="text-slate-500">Sq ft: {booking.square_feet ?? 'Not provided'}</p>
+              </div>
+              <div>
+                <p className="font-semibold text-ink">Home details</p>
+                <p>Bedrooms: {booking.bedrooms ?? 'Not provided'}</p>
+                <p>Bathrooms: {booking.bathrooms ?? 'Not provided'}</p>
               </div>
               <div>
                 <p className="font-semibold text-ink">Service type</p>
                 <p>{booking.service_type}</p>
               </div>
               <div>
-                <p className="font-semibold text-ink">Square footage</p>
-                <p>{booking.square_feet ?? 'Not provided'}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-ink">Preferred date & time</p>
-                <p>{formatLongDateTime(booking.date, booking.time_window)}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-ink">Bedrooms</p>
-                <p>{booking.bedrooms ?? 'Not provided'}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-ink">Bathrooms</p>
-                <p>{booking.bathrooms ?? 'Not provided'}</p>
-              </div>
-              <div>
                 <p className="font-semibold text-ink">Notes</p>
                 <p>{booking.notes || 'None'}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-ink">Recurring schedule</p>
-                <p>{booking.is_recurring ? booking.recurrence_pattern : 'One-time'}</p>
               </div>
               <div>
                 <p className="font-semibold text-ink">Agreement accepted</p>
@@ -150,7 +144,11 @@ export const BookingDetailPage = () => {
               </div>
               <div>
                 <p className="font-semibold text-ink">Manage link status</p>
-                <p>{booking.manage_token_expires_at ? `Expires ${new Date(booking.manage_token_expires_at).toLocaleString()}` : 'Not set'}</p>
+                <p>
+                  {booking.manage_token_expires_at
+                    ? `Expires ${new Date(booking.manage_token_expires_at).toLocaleString()}`
+                    : 'Not set'}
+                </p>
               </div>
             </div>
 
