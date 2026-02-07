@@ -208,6 +208,7 @@ export const BookingPage = () => {
       recurrence_pattern: isRecurring ? form.recurrence_pattern : null,
       recurrence_series_id: recurrenceSeriesId
     });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     setForm(initialState);
     setErrors({});
     setSubmitting(false);
