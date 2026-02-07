@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 
 export const PublicHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -36,11 +36,19 @@ export const PublicHeader = () => {
   };
 
   const sectionLinks = [
-    { label: 'Home', href: '/#top', hash: '#top' },
+    { label: 'Home', href: '/#top', hash: '#top', isHome: true },
     { label: 'Services', href: '/#services', hash: '#services' },
     { label: 'Reviews', href: '/#testimonials', hash: '#testimonials' },
     { label: 'FAQ', href: '/#faq', hash: '#faq' }
   ];
+
+  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (isOnHome) {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setActiveHash('#top');
+    }
+  };
 
   useEffect(() => {
     if (!isOnHome) {
@@ -142,6 +150,7 @@ export const PublicHeader = () => {
               to={link.href}
               className={getLinkClass(link.hash)}
               aria-current={isActiveHash(link.hash) ? 'page' : undefined}
+              onClick={link.isHome ? handleHomeClick : undefined}
             >
               {link.label}
             </Link>
@@ -215,6 +224,7 @@ export const PublicHeader = () => {
                   }`}
                   onClick={() => setMobileOpen(false)}
                   aria-current={isActiveHash(link.hash) ? 'page' : undefined}
+                  {...(link.isHome ? { onClick: (event) => { handleHomeClick(event); setMobileOpen(false); } } : {})}
                 >
                   {link.label}
                 </Link>
