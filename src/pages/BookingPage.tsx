@@ -246,9 +246,9 @@ export const BookingPage = () => {
     };
 
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-slate-50 flex flex-col">
         <PublicHeader />
-        <main className="mx-auto max-w-4xl px-6 py-16">
+        <main className="mx-auto max-w-4xl flex-1 px-6 py-16">
           <Reveal>
             <div className="card p-8">
             <h1 className="font-display text-3xl text-ink">Booking confirmed</h1>
@@ -318,9 +318,9 @@ export const BookingPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
-      <main className="mx-auto max-w-5xl px-6 py-12">
+      <main className="mx-auto max-w-5xl flex-1 px-6 py-12">
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <Reveal>
             <div>

@@ -58,9 +58,9 @@ export const GalleryPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
-      <main>
+      <main className="flex-1">
         <section className="relative overflow-hidden bg-white">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">

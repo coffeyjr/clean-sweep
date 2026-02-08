@@ -113,9 +113,9 @@ export const ManageBookingPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
-      <main className="mx-auto max-w-4xl px-6 py-12">
+      <main className="mx-auto max-w-4xl flex-1 px-6 py-12">
         <Reveal>
           <div className="card p-8">
             <h1 className="font-display text-3xl text-ink">Manage your booking</h1>
