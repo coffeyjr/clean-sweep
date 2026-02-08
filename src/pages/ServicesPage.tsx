@@ -69,7 +69,8 @@ export const ServicesPage = () => {
                   'Floors vacuumed and mopped',
                   'Dusting on reachable surfaces',
                   'Beds made and tidy reset'
-                ]
+                ],
+                link: '/services/standard-clean'
               },
               {
                 title: 'Deep Clean',
@@ -79,7 +80,8 @@ export const ServicesPage = () => {
                   'Inside appliance wipe-down',
                   'Blinds, vents, and fixtures cleaned',
                   'Extra attention to buildup areas'
-                ]
+                ],
+                link: '/services/deep-clean'
               },
               {
                 title: 'Move In/Out',
@@ -89,7 +91,19 @@ export const ServicesPage = () => {
                   'Inside fridge + oven upon request',
                   'Walls, doors, and baseboards wiped',
                   'Floors scrubbed for handoff'
-                ]
+                ],
+                link: '/services/move-in-out'
+              },
+              {
+                title: 'Office Refresh',
+                desc: 'Light commercial cleaning for offices, studios, and small workspaces.',
+                items: [
+                  'Desks, counters, and common areas wiped',
+                  'Restrooms cleaned and restocked',
+                  'Floors vacuumed and mopped',
+                  'Trash removal and tidy reset'
+                ],
+                link: '/services/office-refresh'
               }
             ].map((item, index) => (
               <Reveal key={item.title} delay={index * 80}>
@@ -115,6 +129,9 @@ export const ServicesPage = () => {
                       </li>
                     ))}
                   </ul>
+                  <Link to={item.link} className="mt-5 inline-flex text-sm font-semibold text-brand-700 hover:text-brand-800">
+                    View details →
+                  </Link>
                 </div>
               </Reveal>
             ))}

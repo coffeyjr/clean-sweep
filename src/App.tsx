@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './lib/auth';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -8,6 +9,10 @@ import { ServicesPage } from './pages/ServicesPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { FaqPage } from './pages/FaqPage';
 import { ServiceAreaPage } from './pages/ServiceAreaPage';
+import { StandardCleanPage } from './pages/services/StandardCleanPage';
+import { DeepCleanPage } from './pages/services/DeepCleanPage';
+import { MoveInOutPage } from './pages/services/MoveInOutPage';
+import { OfficeRefreshPage } from './pages/services/OfficeRefreshPage';
 import { LoginPage } from './pages/dashboard/LoginPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { BookingDetailPage } from './pages/dashboard/BookingDetailPage';
@@ -26,13 +31,28 @@ const NotFound = () => (
   </div>
 );
 
+const ScrollToTop = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location.pathname]);
+
+  return null;
+};
+
 const App = () => {
   return (
     <AuthProvider>
       <Toaster position="top-right" />
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/standard-clean" element={<StandardCleanPage />} />
+        <Route path="/services/deep-clean" element={<DeepCleanPage />} />
+        <Route path="/services/move-in-out" element={<MoveInOutPage />} />
+        <Route path="/services/office-refresh" element={<OfficeRefreshPage />} />
         <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/service-area" element={<ServiceAreaPage />} />
