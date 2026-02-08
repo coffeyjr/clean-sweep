@@ -63,8 +63,33 @@ export const PublicHeader = () => {
             Home
           </NavLink>
           <div className="group relative">
-            <NavLink to="/services" className={navLinkClass}>
+            <NavLink
+              to="/services"
+              className={({ isActive }) =>
+                `inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  isActive
+                    ? 'bg-brand-500/20 text-brand-700'
+                    : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+                }`
+              }
+            >
               Services
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                className="relative top-[0.5px] transition group-hover:rotate-180"
+              >
+                <path
+                  d="M6 9L12 15L18 9"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </NavLink>
             <div className="invisible absolute left-1/2 top-full mt-3 w-56 -translate-x-1/2 translate-y-2 rounded-2xl border border-slate-100 bg-white p-3 text-sm text-slate-700 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
               {serviceLinks.map((service) => (
