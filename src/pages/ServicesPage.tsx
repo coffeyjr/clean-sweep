@@ -59,7 +59,7 @@ export const ServicesPage = () => {
         </section>
 
         <section className="mx-auto max-w-6xl px-6 py-16">
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2">
             {[
               {
                 title: 'Standard Clean',
