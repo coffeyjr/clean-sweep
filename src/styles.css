@@ -6,6 +6,11 @@
   color-scheme: light;
 }
 
+::selection {
+  background: rgba(134, 170, 96, 0.45);
+  color: #0b1f17;
+}
+
 html {
   scroll-behavior: smooth;
 }
