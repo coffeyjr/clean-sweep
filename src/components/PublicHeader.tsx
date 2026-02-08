@@ -58,20 +58,14 @@ export const PublicHeader = () => {
           />
           <span className="font-display text-[1.4rem] leading-none text-ink">Clean Sweep</span>
         </Link>
-        <nav className="hidden items-center justify-center gap-3 text-sm font-semibold tracking-[0.02em] md:flex">
+        <nav className="hidden items-center justify-center gap-1 text-sm font-semibold tracking-[0.02em] md:flex">
           <NavLink to="/" className={navLinkClass}>
             Home
           </NavLink>
-          <div className="group relative">
+          <div className="group relative flex items-center">
             <NavLink
               to="/services"
-              className={({ isActive }) =>
-                `inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  isActive
-                    ? 'bg-brand-500/20 text-brand-700'
-                    : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
-                }`
-              }
+              className={({ isActive }) => `${navLinkClass({ isActive })} inline-flex items-center gap-1`}
             >
               Services
               <svg
@@ -80,7 +74,7 @@ export const PublicHeader = () => {
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"
-                className="relative top-[0.5px] transition group-hover:rotate-180"
+                className="transition group-hover:rotate-180"
               >
                 <path
                   d="M6 9L12 15L18 9"
@@ -102,7 +96,7 @@ export const PublicHeader = () => {
                 </NavLink>
               ))}
             </div>
-            <span className="absolute left-0 right-0 top-full h-3" />
+            <span className="absolute -left-3 -right-3 top-full h-3" />
           </div>
           {navLinks.map((link) => (
             <NavLink key={link.label} to={link.to} className={navLinkClass}>
