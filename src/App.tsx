@@ -4,6 +4,10 @@ import { AuthProvider } from './lib/auth';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { BookingPage } from './pages/BookingPage';
+import { ServicesPage } from './pages/ServicesPage';
+import { GalleryPage } from './pages/GalleryPage';
+import { FaqPage } from './pages/FaqPage';
+import { ServiceAreaPage } from './pages/ServiceAreaPage';
 import { LoginPage } from './pages/dashboard/LoginPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { BookingDetailPage } from './pages/dashboard/BookingDetailPage';
@@ -28,6 +32,10 @@ const App = () => {
       <Toaster position="top-right" />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/gallery" element={<GalleryPage />} />
+        <Route path="/faq" element={<FaqPage />} />
+        <Route path="/service-area" element={<ServiceAreaPage />} />
         <Route path="/book" element={<BookingPage />} />
         <Route path="/manage" element={<ManageBookingPage />} />
         <Route path="/dashboard/login" element={<LoginPage />} />

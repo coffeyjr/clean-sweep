@@ -1,116 +1,24 @@
-import { Link, useLocation } from 'react-router-dom';
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 
 export const PublicHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileVisible, setMobileVisible] = useState(false);
-  const [activeHash, setActiveHash] = useState<string>('#top');
   const closeTimeoutRef = useRef<number | null>(null);
-  const observerRef = useRef<IntersectionObserver | null>(null);
-  const location = useLocation();
-  const currentHash = location.hash;
-  const isOnHome = location.pathname === '/';
-
-  const sectionIds = useMemo(() => ['top', 'services', 'gallery', 'testimonials', 'faq'], []);
-
-  const isActiveHash = (hash?: string) => {
-    if (!hash) {
-      return false;
-    }
-    if (!isOnHome) {
-      return currentHash === hash;
-    }
-    if (hash === '#top') {
-      return activeHash === '#top';
-    }
-    return activeHash === hash;
-  };
-
-  const getLinkClass = (hash?: string) => {
-    const isActive = isActiveHash(hash);
-    return `rounded-full px-4 py-2 text-sm font-semibold transition ${
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `rounded-full px-4 py-2 text-sm font-semibold transition ${
       isActive
         ? 'bg-brand-500/20 text-brand-700'
         : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
     }`;
-  };
 
-  const sectionLinks = [
-    { label: 'Home', href: '/#top', hash: '#top', isHome: true },
-    { label: 'Services', href: '/#services', hash: '#services' },
-    { label: 'Gallery', href: '/#gallery', hash: '#gallery' },
-    { label: 'Reviews', href: '/#testimonials', hash: '#testimonials' },
-    { label: 'FAQ', href: '/#faq', hash: '#faq' }
+  const navLinks = [
+    { label: 'Home', to: '/' },
+    { label: 'Services', to: '/services' },
+    { label: 'Gallery', to: '/gallery' },
+    { label: 'FAQ', to: '/faq' },
+    { label: 'Service Area', to: '/service-area' }
   ];
-
-  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (isOnHome) {
-      event.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setActiveHash('#top');
-    }
-  };
-
-  useEffect(() => {
-    if (!isOnHome) {
-      return;
-    }
-    if (currentHash) {
-      setActiveHash(currentHash);
-    } else {
-      setActiveHash('#top');
-    }
-  }, [currentHash, isOnHome]);
-
-  useEffect(() => {
-    if (!isOnHome) {
-      return;
-    }
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-    }
-
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (!elements.length) {
-      return;
-    }
-
-    const ratios = new Map<string, number>();
-
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
-        });
-
-        let bestId = '';
-        let bestRatio = 0;
-
-        ratios.forEach((ratio, id) => {
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
-            bestId = id;
-          }
-        });
-
-        if (bestId) {
-          const nextHash = `#${bestId}`;
-          setActiveHash(nextHash);
-        }
-      },
-      {
-        rootMargin: '-30% 0px -55% 0px',
-        threshold: [0, 0.25, 0.5, 0.75, 1]
-      }
-    );
-
-    elements.forEach((element) => observerRef.current?.observe(element));
-
-    return () => observerRef.current?.disconnect();
-  }, [isOnHome, sectionIds]);
 
   useEffect(() => {
     if (mobileOpen) {
@@ -136,7 +44,7 @@ export const PublicHeader = () => {
   return (
     <header className="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-100">
       <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center px-6 py-5">
-        <Link to="/#top" className="flex items-center gap-3" onClick={handleHomeClick}>
+        <Link to="/" className="flex items-center gap-3">
           <img
             src="/clean-sweep-logo-512.png"
             alt="Clean Sweep logo"
@@ -145,16 +53,10 @@ export const PublicHeader = () => {
           <span className="font-display text-[1.4rem] leading-none text-ink">Clean Sweep</span>
         </Link>
         <nav className="hidden items-center justify-center gap-3 text-sm font-semibold tracking-[0.02em] md:flex">
-          {sectionLinks.map((link) => (
-            <Link
-              key={link.label}
-              to={link.href}
-              className={getLinkClass(link.hash)}
-              aria-current={isActiveHash(link.hash) ? 'page' : undefined}
-              onClick={link.isHome ? handleHomeClick : undefined}
-            >
+          {navLinks.map((link) => (
+            <NavLink key={link.label} to={link.to} className={navLinkClass}>
               {link.label}
-            </Link>
+            </NavLink>
           ))}
         </nav>
         <div className="flex items-center justify-end gap-3">
@@ -214,21 +116,21 @@ export const PublicHeader = () => {
               </button>
             </div>
             <div className="mt-6 grid gap-3">
-              {sectionLinks.map((link) => (
-                <Link
+              {navLinks.map((link) => (
+                <NavLink
                   key={link.label}
-                  to={link.href}
-                  className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
-                    isActiveHash(link.hash)
-                      ? 'border-brand-200 bg-brand-500/15 text-brand-700'
-                      : 'border-slate-100 text-ink hover:border-brand-200 hover:text-brand-700'
-                  }`}
+                  to={link.to}
+                  className={({ isActive }) =>
+                    `rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
+                      isActive
+                        ? 'border-brand-200 bg-brand-500/15 text-brand-700'
+                        : 'border-slate-100 text-ink hover:border-brand-200 hover:text-brand-700'
+                    }`
+                  }
                   onClick={() => setMobileOpen(false)}
-                  aria-current={isActiveHash(link.hash) ? 'page' : undefined}
-                  {...(link.isHome ? { onClick: (event) => { handleHomeClick(event); setMobileOpen(false); } } : {})}
                 >
                   {link.label}
-                </Link>
+                </NavLink>
               ))}
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 <a

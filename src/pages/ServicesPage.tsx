@@ -1,0 +1,239 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { PublicHeader } from '../components/PublicHeader';
+import { PublicFooter } from '../components/PublicFooter';
+import { Reveal } from '../components/Reveal';
+
+export const ServicesPage = () => {
+  const [showQuote, setShowQuote] = useState(false);
+  const [quoteService, setQuoteService] = useState('Standard Clean');
+  const [quoteBeds, setQuoteBeds] = useState('2');
+  const [quoteBaths, setQuoteBaths] = useState('1');
+  const [quoteSqft, setQuoteSqft] = useState('1500');
+
+  const quote = (() => {
+    const baseMap: Record<string, number> = {
+      'Standard Clean': 120,
+      'Deep Clean': 180,
+      'Move In/Out': 220
+    };
+    const base = baseMap[quoteService] ?? 140;
+    const perBed = 25;
+    const perBath = 30;
+    const perSqft = 0.06;
+    const bedsValue = Number(quoteBeds);
+    const bathsValue = Number(quoteBaths);
+    const sqftValue = Number(quoteSqft);
+    const safeBeds = Number.isNaN(bedsValue) ? 0 : bedsValue;
+    const safeBaths = Number.isNaN(bathsValue) ? 0 : bathsValue;
+    const safeSqft = Number.isNaN(sqftValue) ? 0 : sqftValue;
+    const estimate = base + safeBeds * perBed + safeBaths * perBath + safeSqft * perSqft;
+    const low = Math.max(estimate * 0.9, 80);
+    const high = estimate * 1.1;
+    return { estimate, low, high };
+  })();
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <PublicHeader />
+      <main>
+        <section className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
+          <div className="relative mx-auto max-w-6xl px-6 py-16">
+            <Reveal>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-brand-600">Services</p>
+              <h1 className="font-display text-4xl text-ink md:text-5xl">Cleaning built around your schedule</h1>
+              <p className="mt-4 max-w-2xl text-lg text-slate-600">
+                From recurring upkeep to deep resets and move-out refreshes, we tailor each visit to your home.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-4">
+                <Link to="/book" className="button">
+                  Book now
+                </Link>
+                <button className="button-outline" onClick={() => setShowQuote(true)}>
+                  Get pricing estimate
+                </button>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-6 py-16">
+          <div className="grid gap-6 md:grid-cols-3">
+            {[
+              {
+                title: 'Standard Clean',
+                desc: 'Weekly or bi-weekly upkeep with kitchens, baths, and living areas covered.'
+              },
+              {
+                title: 'Deep Clean',
+                desc: 'Detail-oriented reset with baseboards, fixtures, and inside appliances.'
+              },
+              {
+                title: 'Move In/Out',
+                desc: 'Make transitions seamless with a top-to-bottom handoff-ready clean.'
+              }
+            ].map((item, index) => (
+              <Reveal key={item.title} delay={index * 80}>
+                <div className="card p-6">
+                  <h2 className="text-lg font-semibold text-ink">{item.title}</h2>
+                  <p className="mt-3 text-sm text-slate-600">{item.desc}</p>
+                  <div className="mt-4 text-xs uppercase tracking-[0.25em] text-brand-600">Included</div>
+                  <ul className="mt-3 space-y-2 text-sm text-slate-600">
+                    <li>Kitchen + bathroom wipe-down</li>
+                    <li>Floors vacuumed and mopped</li>
+                    <li>Dusting on reachable surfaces</li>
+                    <li>Trash removal and tidy reset</li>
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-white">
+          <div className="mx-auto max-w-6xl px-6 py-16">
+            <Reveal>
+              <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
+                <div className="rounded-3xl border border-slate-100 bg-slate-50 p-6">
+                  <h3 className="text-xl font-semibold text-ink">What to expect</h3>
+                  <p className="mt-3 text-sm text-slate-600">
+                    We arrive with eco-friendly supplies and a clear checklist. You&apos;ll receive confirmation and
+                    follow-up after your cleaning is complete.
+                  </p>
+                  <ul className="mt-4 space-y-2 text-sm text-slate-600">
+                    <li>Arrival within your confirmed window</li>
+                    <li>Respectful care for pets and belongings</li>
+                    <li>Notes captured for future visits</li>
+                  </ul>
+                </div>
+                <div className="rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-brand-50 p-6">
+                  <h3 className="text-xl font-semibold text-ink">Need a custom plan?</h3>
+                  <p className="mt-3 text-sm text-slate-600">
+                    Share your priorities and we&apos;ll tailor a checklist that fits your home.
+                  </p>
+                  <Link to="/book" className="button mt-5 w-full">
+                    Request a booking
+                  </Link>
+                  <p className="mt-4 text-xs text-slate-500">Or call/text (423) 470-1429.</p>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      </main>
+      <PublicFooter />
+
+      {showQuote && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-6">
+          <div className="card w-full max-w-lg p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-xl font-semibold text-ink">Instant quote estimate</h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  Quick estimate based on service type + bedrooms/bathrooms. Final pricing confirmed after review.
+                </p>
+              </div>
+              <button
+                className="text-slate-500 transition hover:text-slate-700"
+                onClick={() => setShowQuote(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              <div>
+                <label className="label">Service type</label>
+                <select
+                  className="input select-input"
+                  value={quoteService}
+                  onChange={(event) => setQuoteService(event.target.value)}
+                >
+                  <option value="Standard Clean">Standard Clean</option>
+                  <option value="Deep Clean">Deep Clean</option>
+                  <option value="Move In/Out">Move In/Out</option>
+                </select>
+              </div>
+              <div>
+                <label className="label">Bedrooms</label>
+                <input
+                  className="input"
+                  type="number"
+                  min="0"
+                  value={quoteBeds}
+                  onChange={(event) => setQuoteBeds(event.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label">Bathrooms</label>
+                <input
+                  className="input"
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  value={quoteBaths}
+                  onChange={(event) => setQuoteBaths(event.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label">Square footage</label>
+                <input
+                  className="input"
+                  type="number"
+                  min="0"
+                  value={quoteSqft}
+                  onChange={(event) => setQuoteSqft(event.target.value)}
+                />
+              </div>
+              <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 md:col-span-2">
+                <p className="text-sm text-brand-700">Estimated range</p>
+                <p className="mt-2 text-2xl font-semibold text-ink">
+                  ${Math.round(quote.low)} – ${Math.round(quote.high)}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">Base + per bed/bath estimate</p>
+              </div>
+            </div>
+
+            <div className="mt-6 grid gap-4">
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">What&apos;s Included</p>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
+                  <li>Kitchen and bathroom wipe-down</li>
+                  <li>Floors vacuumed and mopped</li>
+                  <li>Dusting on reachable surfaces</li>
+                  <li>Trash removal and tidy reset</li>
+                </ul>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Good to Know</p>
+                <p className="mt-3 text-sm text-slate-600">
+                  Final pricing may vary based on home condition, pets, and special requests. We&apos;ll confirm your
+                  exact quote before service.
+                </p>
+                <p className="mt-4 text-sm text-brand-700">Call or text (423) 470-1429 for a custom quote.</p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to={`/book?service=${encodeURIComponent(quoteService)}&beds=${encodeURIComponent(
+                  quoteBeds
+                )}&baths=${encodeURIComponent(quoteBaths)}&sqft=${encodeURIComponent(
+                  quoteSqft
+                )}&estimate=${encodeURIComponent(Math.round(quote.estimate).toString())}`}
+                className="button"
+                onClick={() => setShowQuote(false)}
+              >
+                Book this cleaning
+              </Link>
+              <button className="button-outline" onClick={() => setShowQuote(false)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
