@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 export const PublicHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileVisible, setMobileVisible] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const closeTimeoutRef = useRef<number | null>(null);
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `rounded-full px-4 py-2 text-sm font-semibold transition ${
@@ -13,11 +14,16 @@ export const PublicHeader = () => {
     }`;
 
   const navLinks = [
-    { label: 'Home', to: '/' },
-    { label: 'Services', to: '/services' },
     { label: 'Gallery', to: '/gallery' },
     { label: 'FAQ', to: '/faq' },
     { label: 'Service Area', to: '/service-area' }
+  ];
+
+  const serviceLinks = [
+    { label: 'Standard Clean', to: '/services/standard-clean' },
+    { label: 'Deep Clean', to: '/services/deep-clean' },
+    { label: 'Move In/Out', to: '/services/move-in-out' },
+    { label: 'Office Refresh', to: '/services/office-refresh' }
   ];
 
   useEffect(() => {
@@ -53,6 +59,26 @@ export const PublicHeader = () => {
           <span className="font-display text-[1.4rem] leading-none text-ink">Clean Sweep</span>
         </Link>
         <nav className="hidden items-center justify-center gap-3 text-sm font-semibold tracking-[0.02em] md:flex">
+          <NavLink to="/" className={navLinkClass}>
+            Home
+          </NavLink>
+          <div className="group relative">
+            <NavLink to="/services" className={navLinkClass}>
+              Services
+            </NavLink>
+            <div className="invisible absolute left-1/2 top-full mt-3 w-56 -translate-x-1/2 translate-y-2 rounded-2xl border border-slate-100 bg-white p-3 text-sm text-slate-700 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+              {serviceLinks.map((service) => (
+                <NavLink
+                  key={service.label}
+                  to={service.to}
+                  className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
+                >
+                  {service.label}
+                </NavLink>
+              ))}
+            </div>
+            <span className="absolute left-0 right-0 top-full h-3" />
+          </div>
           {navLinks.map((link) => (
             <NavLink key={link.label} to={link.to} className={navLinkClass}>
               {link.label}
@@ -116,6 +142,71 @@ export const PublicHeader = () => {
               </button>
             </div>
             <div className="mt-6 grid gap-3">
+              <NavLink
+                to="/"
+                className={({ isActive }) =>
+                  `rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
+                    isActive
+                      ? 'border-brand-200 bg-brand-500/15 text-brand-700'
+                      : 'border-slate-100 text-ink hover:border-brand-200 hover:text-brand-700'
+                  }`
+                }
+                onClick={() => setMobileOpen(false)}
+              >
+                Home
+              </NavLink>
+              <div className="rounded-2xl border border-slate-100">
+                <div className="flex items-center justify-between px-4 py-3">
+                  <NavLink
+                    to="/services"
+                    className="text-sm font-semibold text-ink"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Services
+                  </NavLink>
+                  <button
+                    type="button"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
+                    onClick={() => setMobileServicesOpen((prev) => !prev)}
+                    aria-label="Toggle services menu"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                      className={`transition ${mobileServicesOpen ? 'rotate-180' : ''}`}
+                    >
+                      <path
+                        d="M6 9L12 15L18 9"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                {mobileServicesOpen && (
+                  <div className="grid gap-2 border-t border-slate-100 px-4 py-3">
+                    {serviceLinks.map((service) => (
+                      <NavLink
+                        key={service.label}
+                        to={service.to}
+                        className={({ isActive }) =>
+                          `rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                            isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+                          }`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                      >
+                        {service.label}
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
               {navLinks.map((link) => (
                 <NavLink
                   key={link.label}

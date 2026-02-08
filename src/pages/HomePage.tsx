@@ -34,7 +34,7 @@ export const HomePage = () => {
       <main className="flex-1">
         <section id="top" className="relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
-          <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-[1.2fr_0.8fr]">
+          <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-[1.2fr_0.8fr] md:items-start">
             <Reveal>
               <p className="mb-4 inline-flex items-center rounded-full border border-brand-100 bg-white/80 px-4 py-1 text-xs font-semibold text-brand-700">
                 <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-brand-500" />
@@ -74,18 +74,12 @@ export const HomePage = () => {
               </div>
             </Reveal>
             <Reveal delay={120}>
-              <div className="card p-6 md:p-8">
-                <h2 className="text-xl font-semibold text-ink">Today&apos;s featured checklist</h2>
-                <ul className="mt-4 space-y-3 text-sm text-slate-600">
-                  <li>Kitchen appliance wipe-down + stovetop polish</li>
-                  <li>Bathroom disinfect + mirror shine</li>
-                  <li>Floors vacuumed &amp; mopped</li>
-                  <li>Dusting on all reachable surfaces</li>
-                  <li>Fresh linen folding</li>
-                </ul>
-                <div className="mt-6 rounded-xl bg-brand-700 p-4 text-sm text-white">
-                  Recurring clients get priority scheduling and 10% off.
-                </div>
+              <div className="card overflow-hidden md:h-[420px]">
+                <img
+                  src="/cleaning-pictures/hero_img.jpg"
+                  alt="Freshly cleaned home"
+                  className="h-full w-full object-cover"
+                />
               </div>
             </Reveal>
           </div>
