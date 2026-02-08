@@ -11,7 +11,7 @@ export const PublicHeader = () => {
   const currentHash = location.hash;
   const isOnHome = location.pathname === '/';
 
-  const sectionIds = useMemo(() => ['top', 'services', 'testimonials', 'faq'], []);
+  const sectionIds = useMemo(() => ['top', 'services', 'gallery', 'testimonials', 'faq'], []);
 
   const isActiveHash = (hash?: string) => {
     if (!hash) {
@@ -38,6 +38,7 @@ export const PublicHeader = () => {
   const sectionLinks = [
     { label: 'Home', href: '/#top', hash: '#top', isHome: true },
     { label: 'Services', href: '/#services', hash: '#services' },
+    { label: 'Gallery', href: '/#gallery', hash: '#gallery' },
     { label: 'Reviews', href: '/#testimonials', hash: '#testimonials' },
     { label: 'FAQ', href: '/#faq', hash: '#faq' }
   ];
@@ -135,7 +136,7 @@ export const PublicHeader = () => {
   return (
     <header className="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-100">
       <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center px-6 py-5">
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/#top" className="flex items-center gap-3" onClick={handleHomeClick}>
           <img
             src="/clean-sweep-logo-512.png"
             alt="Clean Sweep logo"

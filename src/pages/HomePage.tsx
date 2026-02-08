@@ -266,7 +266,7 @@ export const HomePage = () => {
                 <Reveal key={photo.src} delay={80}>
                   <button
                     type="button"
-                    className="group mb-6 w-full overflow-hidden rounded-2xl border border-slate-100 bg-slate-900 shadow-soft transition hover:shadow-xl hover:ring-2 hover:ring-brand-500/70"
+                    className="group mb-6 w-full overflow-hidden rounded-2xl border border-slate-100 bg-slate-900 shadow-soft transition hover:shadow-xl hover:ring-4 hover:ring-brand-500/80"
                     onClick={() => openGallery(index)}
                   >
                     <div className="relative w-full overflow-hidden bg-slate-900">
