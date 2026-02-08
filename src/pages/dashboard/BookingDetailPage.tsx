@@ -161,40 +161,42 @@ export const BookingDetailPage = () => {
                 <p className="text-xs uppercase tracking-wide text-slate-500">Notes</p>
                 <p className="mt-2 text-sm text-slate-600">{booking.notes || 'None'}</p>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Agreement</p>
-                <p className="mt-2 text-sm text-ink">{booking.agreement_accepted ? 'Accepted' : 'Not accepted'}</p>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Pricing</p>
-                <p className="mt-2 text-sm text-slate-600">
-                  Estimate: {booking.estimated_price ? `$${booking.estimated_price}` : 'Not set'}
-                </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  Final: {booking.final_price ? `$${booking.final_price}` : 'Not set'}
-                </p>
-                <div className="mt-3 flex items-center gap-2">
-                  <input
-                    className="input h-9 w-28 py-1.5"
-                    type="number"
-                    min="0"
-                    step="1"
-                    placeholder="Set final"
-                    value={finalPrice}
-                    onChange={(event) => setFinalPrice(event.target.value)}
-                  />
-                  <button className="button-outline h-9 px-3" onClick={handleFinalPriceSave}>
-                    Save
-                  </button>
+              <div className="grid gap-4 md:col-span-2 md:grid-cols-3">
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Agreement</p>
+                  <p className="mt-2 text-sm text-ink">{booking.agreement_accepted ? 'Accepted' : 'Not accepted'}</p>
                 </div>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Manage link</p>
-                <p className="mt-2 text-sm text-ink">
-                  {booking.manage_token_expires_at
-                    ? `Expires ${new Date(booking.manage_token_expires_at).toLocaleString()}`
-                    : 'Not set'}
-                </p>
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Pricing</p>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Estimate: {booking.estimated_price ? `$${booking.estimated_price}` : 'Not set'}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Final: {booking.final_price ? `$${booking.final_price}` : 'Not set'}
+                  </p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <input
+                      className="input h-9 w-28 py-1.5"
+                      type="number"
+                      min="0"
+                      step="1"
+                      placeholder="Set final"
+                      value={finalPrice}
+                      onChange={(event) => setFinalPrice(event.target.value)}
+                    />
+                    <button className="button-outline h-9 px-3" onClick={handleFinalPriceSave}>
+                      Save
+                    </button>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Manage link</p>
+                  <p className="mt-2 text-sm text-ink">
+                    {booking.manage_token_expires_at
+                      ? `Expires ${new Date(booking.manage_token_expires_at).toLocaleString()}`
+                      : 'Not set'}
+                  </p>
+                </div>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Signature</p>
