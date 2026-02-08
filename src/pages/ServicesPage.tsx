@@ -63,15 +63,33 @@ export const ServicesPage = () => {
             {[
               {
                 title: 'Standard Clean',
-                desc: 'Weekly or bi-weekly upkeep with kitchens, baths, and living areas covered.'
+                desc: 'Weekly or bi-weekly upkeep with kitchens, baths, and living areas covered.',
+                items: [
+                  'Kitchen + bathroom wipe-down',
+                  'Floors vacuumed and mopped',
+                  'Dusting on reachable surfaces',
+                  'Beds made and tidy reset'
+                ]
               },
               {
                 title: 'Deep Clean',
-                desc: 'Detail-oriented reset with baseboards, fixtures, and inside appliances.'
+                desc: 'Detail-oriented reset with baseboards, fixtures, and inside appliances.',
+                items: [
+                  'Baseboards + trim detailing',
+                  'Inside appliance wipe-down',
+                  'Blinds, vents, and fixtures cleaned',
+                  'Extra attention to buildup areas'
+                ]
               },
               {
                 title: 'Move In/Out',
-                desc: 'Make transitions seamless with a top-to-bottom handoff-ready clean.'
+                desc: 'Make transitions seamless with a top-to-bottom handoff-ready clean.',
+                items: [
+                  'Cabinets and drawers wiped out',
+                  'Inside fridge + oven upon request',
+                  'Walls, doors, and baseboards wiped',
+                  'Floors scrubbed for handoff'
+                ]
               }
             ].map((item, index) => (
               <Reveal key={item.title} delay={index * 80}>
@@ -80,10 +98,22 @@ export const ServicesPage = () => {
                   <p className="mt-3 text-sm text-slate-600">{item.desc}</p>
                   <div className="mt-4 text-xs uppercase tracking-[0.25em] text-brand-600">Included</div>
                   <ul className="mt-3 space-y-2 text-sm text-slate-600">
-                    <li>Kitchen + bathroom wipe-down</li>
-                    <li>Floors vacuumed and mopped</li>
-                    <li>Dusting on reachable surfaces</li>
-                    <li>Trash removal and tidy reset</li>
+                    {item.items.map((detail) => (
+                      <li key={detail} className="flex items-start gap-2">
+                        <span className="mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path
+                              d="M6.5 12.5L10 16L17.5 8.5"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </span>
+                        <span>{detail}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </Reveal>

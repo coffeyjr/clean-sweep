@@ -96,37 +96,100 @@ export const HomePage = () => {
           <div className="absolute -right-24 top-6 h-48 w-48 rounded-full bg-brand-50 blur-3xl" />
           <div className="relative mx-auto max-w-6xl px-6 py-12">
             <div className="rounded-[28px] border border-brand-100 bg-gradient-to-r from-white via-brand-50/50 to-white p-6 shadow-soft">
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="grid gap-4 md:grid-cols-2">
                 {[
                   {
                     title: 'Fully insured',
-                    copy: 'Coverage and care for every visit.'
+                    copy: 'Coverage and care for every visit.',
+                    icon: (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M12 3L19 6V11.5C19 16 15.9 19.7 12 21C8.1 19.7 5 16 5 11.5V6L12 3Z"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M9 12L11 14L15 10"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )
                   },
                   {
                     title: 'Locally owned',
-                    copy: 'Greeneville roots, neighbor-first service.'
+                    copy: 'Greeneville roots, neighbor-first service.',
+                    icon: (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M4 10L12 4L20 10V20H4V10Z"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M9 20V13H15V20"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )
                   },
                   {
                     title: 'Eco-friendly',
-                    copy: 'Safer products for families and pets.'
+                    copy: 'Safer products for families and pets.',
+                    icon: (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M5 14C5 8 10 5 19 5C19 14 16 19 10 19C7 19 5 17 5 14Z"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M9 15C10.5 13 13 11 16 10"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    )
                   },
                   {
                     title: 'Vetted team',
-                    copy: 'Respectful, detail-driven professionals.'
+                    copy: 'Respectful, detail-driven professionals.',
+                    icon: (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M8 8.5C8 6.6 9.6 5 11.5 5C13.4 5 15 6.6 15 8.5C15 10.4 13.4 12 11.5 12C9.6 12 8 10.4 8 8.5Z"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                        />
+                        <path
+                          d="M4 19C5.6 16.6 8.2 15 11.5 15C14.8 15 17.4 16.6 19 19"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                        />
+                        <path
+                          d="M18 7L19.5 8.5L22 6"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )
                   }
                 ].map((item, index) => (
                   <Reveal key={item.title} delay={index * 80}>
-                    <div className="group flex min-w-[220px] flex-1 items-center gap-3 rounded-2xl border border-brand-100 bg-white/80 px-4 py-3 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-200">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path
-                            d="M7 12L10.5 15.5L17 9"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
+                    <div className="group flex items-center gap-3 rounded-2xl border border-brand-100 bg-white/80 px-4 py-4 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-200">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                        {item.icon}
                       </span>
                       <div>
                         <p className="text-sm font-semibold text-ink">{item.title}</p>
