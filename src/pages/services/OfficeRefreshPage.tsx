@@ -8,7 +8,7 @@ export const OfficeRefreshPage = () => {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-white">
+        <section className="relative overflow-hidden section-tint">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
@@ -29,7 +29,8 @@ export const OfficeRefreshPage = () => {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-16">
+        <section className="section-surface">
+          <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
             <Reveal>
               <div className="card p-6">
@@ -52,6 +53,7 @@ export const OfficeRefreshPage = () => {
                 </ul>
               </div>
             </Reveal>
+          </div>
           </div>
         </section>
       </main>

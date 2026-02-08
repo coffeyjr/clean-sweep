@@ -85,7 +85,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="relative overflow-hidden bg-white">
+        <section className="relative overflow-hidden section-tint">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(134,170,96,0.18),_transparent_60%)]" />
           <div className="absolute -right-24 top-6 h-48 w-48 rounded-full bg-brand-50 blur-3xl" />
           <div className="relative mx-auto max-w-6xl px-6 py-12">
@@ -197,7 +197,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="relative overflow-hidden bg-slate-50">
+        <section className="relative overflow-hidden section-muted">
           <div className="absolute inset-0 bg-[linear-gradient(120deg,_rgba(1,54,98,0.05)_0%,_transparent_35%,_rgba(134,170,96,0.08)_70%)]" />
           <div className="absolute -left-20 top-10 h-64 w-64 rounded-full bg-brand-100/70 blur-3xl" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">
@@ -247,7 +247,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="bg-white">
+        <section className="section-surface">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <h2 className="section-title">What neighbors are saying</h2>
@@ -265,7 +265,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="bg-brand-700">
+        <section className="section-ink">
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between">
             <Reveal>
               <div>

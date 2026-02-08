@@ -54,6 +54,22 @@ body {
   @apply font-display text-3xl md:text-4xl text-ink leading-tight;
 }
 
+.section-surface {
+  @apply bg-white;
+}
+
+.section-muted {
+  @apply bg-slate-50;
+}
+
+.section-tint {
+  @apply bg-brand-50/60;
+}
+
+.section-ink {
+  @apply bg-brand-700 text-white;
+}
+
 .card {
   @apply bg-white rounded-2xl shadow-soft border border-slate-100;
 }

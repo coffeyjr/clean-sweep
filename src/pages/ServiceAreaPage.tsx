@@ -7,7 +7,7 @@ export const ServiceAreaPage = () => {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-white">
+        <section className="relative overflow-hidden section-tint">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
@@ -20,7 +20,7 @@ export const ServiceAreaPage = () => {
           </div>
         </section>
 
-        <section className="relative overflow-hidden bg-white">
+        <section className="relative overflow-hidden section-surface">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,_rgba(1,54,98,0.08),_transparent_55%)]" />
           <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-brand-50 blur-3xl" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">

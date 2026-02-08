@@ -58,7 +58,8 @@ export const ServicesPage = () => {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-16">
+        <section className="section-surface">
+          <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="grid gap-6 md:grid-cols-2">
             {[
               {
@@ -136,9 +137,10 @@ export const ServicesPage = () => {
               </Reveal>
             ))}
           </div>
+          </div>
         </section>
 
-        <section className="bg-white">
+        <section className="section-muted">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
