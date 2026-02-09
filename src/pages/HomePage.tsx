@@ -64,7 +64,7 @@ export const HomePage = () => {
                     label: 'Homes cleaned monthly'
                   },
                   {
-                    stat: '4.9★',
+                    stat: '4.9 ★',
                     label: 'Average customer rating'
                   },
                   {
