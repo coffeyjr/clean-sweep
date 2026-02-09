@@ -57,19 +57,31 @@ export const HomePage = () => {
                   View Services
                 </Link>
               </div>
-              <div className="mt-8 flex flex-wrap gap-6 text-sm text-slate-600">
-                <div>
-                  <p className="text-2xl font-semibold text-ink">250+</p>
-                  <p>Homes cleaned monthly</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-semibold text-ink">4.9★</p>
-                  <p>Average customer rating</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-semibold text-ink">48hr</p>
-                  <p>Fast booking turnaround</p>
-                </div>
+              <div className="mt-8 grid gap-4 text-sm text-slate-600 sm:grid-cols-3">
+                {[
+                  {
+                    stat: '250+',
+                    label: 'Homes cleaned monthly'
+                  },
+                  {
+                    stat: '4.9★',
+                    label: 'Average customer rating'
+                  },
+                  {
+                    stat: '48hr',
+                    label: 'Fast booking turnaround'
+                  }
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex items-center gap-3"
+                  >
+                    <div>
+                      <p className="text-3xl font-semibold text-ink">{item.stat}</p>
+                      <p>{item.label}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </Reveal>
             <Reveal delay={120}>

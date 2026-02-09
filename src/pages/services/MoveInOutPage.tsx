@@ -80,7 +80,7 @@ export const MoveInOutPage = () => {
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                        <item.icon className="h-4 w-4" />
+                        <item.icon className="h-3.5 w-3.5" />
                       </span>
                       <span>{item.text}</span>
                     </li>
@@ -102,7 +102,7 @@ export const MoveInOutPage = () => {
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                        <item.icon className="h-4 w-4" />
+                        <item.icon className="h-3.5 w-3.5" />
                       </span>
                       <span>{item.text}</span>
                     </li>
@@ -152,7 +152,7 @@ export const MoveInOutPage = () => {
                     {block.items.map((item) => (
                       <li key={item.text} className="flex items-center gap-3">
                         <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <item.icon className="h-4 w-4" />
+                          <item.icon className="h-3.5 w-3.5" />
                         </span>
                         <span>{item.text}</span>
                       </li>

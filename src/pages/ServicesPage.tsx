@@ -5,7 +5,6 @@ import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
 import {
   BedIcon,
-  BathroomIcon,
   CabinetIcon,
   DeskIcon,
   DoorIcon,
@@ -89,7 +88,7 @@ export const ServicesPage = () => {
                 title: 'Standard Clean',
                 desc: 'Weekly or bi-weekly upkeep with kitchens, baths, and living areas covered.',
                 items: [
-                  { text: 'Kitchen + bathroom wipe-down', icon: KitchenIcon },
+                  { text: 'Kitchen + bathroom wipe-down', icon: RestroomIcon },
                   { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
                   { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
                   { text: 'Beds made and tidy reset', icon: BedIcon }
@@ -179,7 +178,7 @@ export const ServicesPage = () => {
                     ].map((item) => (
                       <li key={item.text} className="flex items-center gap-3">
                         <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <item.icon className="h-4 w-4" />
+                          <item.icon className="h-3.5 w-3.5" />
                         </span>
                         <span>{item.text}</span>
                       </li>
@@ -285,14 +284,14 @@ export const ServicesPage = () => {
                 <p className="text-xs uppercase tracking-wide text-slate-500">What&apos;s Included</p>
                 <ul className="mt-3 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Kitchen and bathroom wipe-down', icon: KitchenIcon },
+                    { text: 'Kitchen and bathroom wipe-down', icon: RestroomIcon },
                     { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
                     { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
                     { text: 'Trash removal and tidy reset', icon: TrashIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                        <item.icon className="h-4 w-4" />
+                        <item.icon className="h-3.5 w-3.5" />
                       </span>
                       <span>{item.text}</span>
                     </li>

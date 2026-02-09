@@ -70,7 +70,7 @@ export const FaqPage = () => {
                     >
                       <span className="flex items-center gap-3">
                         <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <QuestionIcon className="h-4 w-4" />
+                          <QuestionIcon className="h-3.5 w-3.5" />
                         </span>
                         <span className="text-base font-semibold text-ink">{item.q}</span>
                       </span>

@@ -119,6 +119,17 @@ body {
   color: var(--color-bg-light);
 }
 
+svg[data-prefix='far'],
+svg[data-prefix='fas'] {
+  transform: scale(0.9);
+  transform-origin: center;
+}
+
+svg[aria-hidden='true'] {
+  transform: scale(0.95);
+  transform-origin: center;
+}
+
 .section-divider {
   @apply border-t border-brand-100;
 }

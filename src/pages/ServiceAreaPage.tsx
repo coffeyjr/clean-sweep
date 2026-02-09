@@ -72,7 +72,7 @@ export const ServiceAreaPage = () => {
                           className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-soft"
                         >
                           <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                            <MapPinIcon className="h-4 w-4" />
+                            <MapPinIcon className="h-3.5 w-3.5" />
                           </span>
                           {city}
                         </div>
