@@ -4,17 +4,18 @@ import { PublicFooter } from '../../components/PublicFooter';
 import { Reveal } from '../../components/Reveal';
 import {
   CalendarIcon,
+  BathroomIcon,
+  BedIcon,
   FridgeIcon,
-  HomeIcon,
+  KitchenIcon,
+  VacuumIcon,
+  WindowIcon,
   LaundryIcon,
   LeafIcon,
-  MopIcon,
   NoteIcon,
+  HomeIcon,
   SparkleIcon,
-  SprayIcon,
-  TargetIcon,
-  UsersIcon,
-  WindowIcon
+  UsersIcon
 } from '../../components/ListIcons';
 
 export const StandardCleanPage = () => {
@@ -76,10 +77,10 @@ export const StandardCleanPage = () => {
                 <h2 className="text-lg font-semibold text-ink">What&apos;s included</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Kitchen + bathroom wipe-down', icon: SprayIcon },
-                    { text: 'Floors vacuumed and mopped', icon: MopIcon },
+                    { text: 'Kitchen + bathroom wipe-down', icon: KitchenIcon },
+                    { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
                     { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
-                    { text: 'Beds made and tidy reset', icon: HomeIcon }
+                    { text: 'Beds made and tidy reset', icon: BedIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -101,7 +102,7 @@ export const StandardCleanPage = () => {
                   {[
                     { text: 'Recurring maintenance schedules', icon: CalendarIcon },
                     { text: 'Busy households and families', icon: UsersIcon },
-                    { text: 'Homes that stay fairly tidy week-to-week', icon: TargetIcon }
+                    { text: 'Homes that stay fairly tidy week-to-week', icon: HomeIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -124,9 +125,9 @@ export const StandardCleanPage = () => {
                 {
                   title: 'Room checklist',
                   items: [
-                    { text: 'Kitchen surfaces + sink', icon: SprayIcon },
-                    { text: 'Bathrooms cleaned + mirrors', icon: SparkleIcon },
-                    { text: 'Floors vacuumed/mopped', icon: MopIcon }
+                    { text: 'Kitchen surfaces + sink', icon: KitchenIcon },
+                    { text: 'Bathrooms cleaned + mirrors', icon: BathroomIcon },
+                    { text: 'Floors vacuumed/mopped', icon: VacuumIcon }
                   ]
                 },
                 {

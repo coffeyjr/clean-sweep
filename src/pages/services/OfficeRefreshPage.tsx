@@ -3,13 +3,13 @@ import { PublicHeader } from '../../components/PublicHeader';
 import { PublicFooter } from '../../components/PublicFooter';
 import { Reveal } from '../../components/Reveal';
 import {
-  BuildingIcon,
   CalendarIcon,
-  MopIcon,
-  SparkleIcon,
-  SprayIcon,
+  CounterIcon,
+  DeskIcon,
+  RestroomIcon,
   TrashIcon,
   UsersIcon,
+  VacuumIcon,
   WindowIcon
 } from '../../components/ListIcons';
 
@@ -71,9 +71,9 @@ export const OfficeRefreshPage = () => {
                 <h2 className="text-lg font-semibold text-ink">What&apos;s included</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Desks, counters, and common areas wiped', icon: BuildingIcon },
-                    { text: 'Restrooms cleaned and restocked', icon: SprayIcon },
-                    { text: 'Floors vacuumed and mopped', icon: MopIcon },
+                    { text: 'Desks, counters, and common areas wiped', icon: DeskIcon },
+                    { text: 'Restrooms cleaned and restocked', icon: RestroomIcon },
+                    { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
                     { text: 'Trash removal and tidy reset', icon: TrashIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
@@ -94,7 +94,7 @@ export const OfficeRefreshPage = () => {
                 <h2 className="text-lg font-semibold text-ink">Ideal for</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Small offices or studio spaces', icon: BuildingIcon },
+                    { text: 'Small offices or studio spaces', icon: DeskIcon },
                     { text: 'Weekly or bi-weekly upkeep', icon: CalendarIcon },
                     { text: 'Client-facing work environments', icon: UsersIcon }
                   ].map((item) => (
@@ -119,9 +119,9 @@ export const OfficeRefreshPage = () => {
                 {
                   title: 'Office checklist',
                   items: [
-                    { text: 'Common areas + break rooms', icon: BuildingIcon },
-                    { text: 'Restrooms + supplies', icon: SprayIcon },
-                    { text: 'Floors and entry', icon: MopIcon }
+                    { text: 'Common areas + break rooms', icon: CounterIcon },
+                    { text: 'Restrooms + supplies', icon: RestroomIcon },
+                    { text: 'Floors and entry', icon: VacuumIcon }
                   ]
                 },
                 {
@@ -136,7 +136,7 @@ export const OfficeRefreshPage = () => {
                   title: 'Best timing',
                   items: [
                     { text: 'Weekly upkeep', icon: CalendarIcon },
-                    { text: 'Pre-visit tidy', icon: SparkleIcon },
+                    { text: 'Pre-visit tidy', icon: CounterIcon },
                     { text: 'Monthly refresh', icon: CalendarIcon }
                   ]
                 }

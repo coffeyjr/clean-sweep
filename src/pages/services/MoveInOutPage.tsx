@@ -3,15 +3,16 @@ import { PublicHeader } from '../../components/PublicHeader';
 import { PublicFooter } from '../../components/PublicFooter';
 import { Reveal } from '../../components/Reveal';
 import {
-  BroomIcon,
   CalendarIcon,
+  CabinetIcon,
+  DoorIcon,
   FridgeIcon,
   HomeIcon,
-  KeyIcon,
   MopIcon,
   TruckIcon,
   UsersIcon,
-  WindowIcon
+  WindowIcon,
+  TrimIcon
 } from '../../components/ListIcons';
 
 export const MoveInOutPage = () => {
@@ -72,9 +73,9 @@ export const MoveInOutPage = () => {
                 <h2 className="text-lg font-semibold text-ink">What&apos;s included</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Cabinets and drawers wiped out', icon: KeyIcon },
+                    { text: 'Cabinets and drawers wiped out', icon: CabinetIcon },
                     { text: 'Inside fridge + oven upon request', icon: FridgeIcon },
-                    { text: 'Walls, doors, and baseboards wiped', icon: BroomIcon },
+                    { text: 'Walls, doors, and baseboards wiped', icon: DoorIcon },
                     { text: 'Floors scrubbed for handoff', icon: MopIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
@@ -120,8 +121,8 @@ export const MoveInOutPage = () => {
                 {
                   title: 'Turnover checklist',
                   items: [
-                    { text: 'Cabinets, drawers, shelves', icon: KeyIcon },
-                    { text: 'Baseboards + doors', icon: BroomIcon },
+                    { text: 'Cabinets, drawers, shelves', icon: CabinetIcon },
+                    { text: 'Baseboards + doors', icon: TrimIcon },
                     { text: 'Floors and fixtures', icon: MopIcon }
                   ]
                 },
@@ -130,7 +131,7 @@ export const MoveInOutPage = () => {
                   items: [
                     { text: 'Inside appliances', icon: FridgeIcon },
                     { text: 'Interior windows', icon: WindowIcon },
-                    { text: 'Garage sweep-out', icon: BroomIcon }
+                    { text: 'Garage sweep-out', icon: MopIcon }
                   ]
                 },
                 {

@@ -35,6 +35,94 @@ export const FridgeIcon = ({ className }: IconProps) => (
   </svg>
 );
 
+export const KitchenIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="4" y="11" width="16" height="8" rx="2" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M6.5 11V7.5h11V11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <rect x="7.5" y="13" width="5" height="3" rx="1" stroke="currentColor" strokeWidth="1.4" />
+    <path d="M14.5 13h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+);
+
+export const BathroomIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M6.5 9.5h9a4 4 0 014 4v3.5H6.5z" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M6 7h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M9 7V5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="15.5" cy="15" r="1.1" fill="currentColor" />
+  </svg>
+);
+
+export const VacuumIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="8" cy="18" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M6 15l3-6h6l3 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M16 14h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+
+export const DustIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M5.5 15.5l5-5 3.5 3.5-5 5H5.5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M14.5 7.5l3 3M16.5 5.5l3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    <circle cx="6.5" cy="9" r="0.9" fill="currentColor" />
+    <circle cx="5" cy="11.5" r="0.7" fill="currentColor" />
+  </svg>
+);
+
+export const BedIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="4" y="11" width="16" height="6" rx="2" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M6 11V8.5h6V11" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M4 17v3M20 17v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+
+export const TrimIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="4" y="6" width="16" height="10" rx="2" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M4 16h16v3H4z" stroke="currentColor" strokeWidth="1.6" />
+  </svg>
+);
+
+export const CabinetIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="5" y="4.5" width="14" height="15" rx="2" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M12 4.5V19.5" stroke="currentColor" strokeWidth="1.6" />
+    <circle cx="9.5" cy="12" r="0.8" fill="currentColor" />
+    <circle cx="14.5" cy="12" r="0.8" fill="currentColor" />
+  </svg>
+);
+
+export const DoorIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="7" y="4.5" width="10" height="15" rx="1.5" stroke="currentColor" strokeWidth="1.6" />
+    <circle cx="14.5" cy="12" r="0.9" fill="currentColor" />
+  </svg>
+);
+
+export const DeskIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="5" y="8" width="14" height="4" rx="1" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M7 12v6M17 12v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+
+export const CounterIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="4" y="7" width="16" height="4" rx="1" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M6 11v7M18 11v7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+
+export const RestroomIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="5.5" y="5" width="7" height="4.5" rx="2" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M5.5 10.5h11v3.2c0 2.6-2.1 4.8-4.8 4.8H10" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M16.5 12.5h1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+);
+
 export const LaundryIcon = ({ className }: IconProps) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <rect x="5" y="4.5" width="14" height="15" rx="2" stroke="currentColor" strokeWidth="1.8" />

@@ -3,12 +3,14 @@ import { PublicHeader } from '../../components/PublicHeader';
 import { PublicFooter } from '../../components/PublicFooter';
 import { Reveal } from '../../components/Reveal';
 import {
-  BroomIcon,
   CalendarIcon,
+  CabinetIcon,
+  DustIcon,
   FridgeIcon,
   SparkleIcon,
+  HomeIcon,
   StarIcon,
-  TargetIcon,
+  TrimIcon,
   WindowIcon
 } from '../../components/ListIcons';
 
@@ -70,7 +72,7 @@ export const DeepCleanPage = () => {
                 <h2 className="text-lg font-semibold text-ink">What&apos;s included</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Baseboards + trim detailing', icon: BroomIcon },
+                    { text: 'Baseboards + trim detailing', icon: TrimIcon },
                     { text: 'Inside appliance wipe-down', icon: FridgeIcon },
                     { text: 'Blinds, vents, and fixtures cleaned', icon: WindowIcon },
                     { text: 'Extra attention to buildup areas', icon: StarIcon }
@@ -94,8 +96,8 @@ export const DeepCleanPage = () => {
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
                     { text: 'Seasonal or quarterly refreshes', icon: CalendarIcon },
-                    { text: 'First-time cleans and resets', icon: StarIcon },
-                    { text: 'Homes needing extra detail work', icon: TargetIcon }
+                    { text: 'First-time cleans and resets', icon: SparkleIcon },
+                    { text: 'Homes needing extra detail work', icon: HomeIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -118,8 +120,8 @@ export const DeepCleanPage = () => {
                 {
                   title: 'Detail focus',
                   items: [
-                    { text: 'Baseboards, doors, trim', icon: BroomIcon },
-                    { text: 'Fixtures and vents', icon: SparkleIcon },
+                    { text: 'Baseboards, doors, trim', icon: TrimIcon },
+                    { text: 'Fixtures and vents', icon: DustIcon },
                     { text: 'Corners and buildup zones', icon: StarIcon }
                   ]
                 },
@@ -128,7 +130,7 @@ export const DeepCleanPage = () => {
                   items: [
                     { text: 'Inside appliances', icon: FridgeIcon },
                     { text: 'Interior windows', icon: WindowIcon },
-                    { text: 'Cabinet interiors', icon: BroomIcon }
+                    { text: 'Cabinet interiors', icon: CabinetIcon }
                   ]
                 },
                 {

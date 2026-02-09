@@ -4,18 +4,23 @@ import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
 import {
-  BroomIcon,
+  BedIcon,
+  BathroomIcon,
+  CabinetIcon,
+  DeskIcon,
+  DoorIcon,
+  KitchenIcon,
   ChecklistIcon,
+  RestroomIcon,
   ClockIcon,
   FridgeIcon,
-  HomeIcon,
   MopIcon,
   SparkleIcon,
-  SprayIcon,
   StarIcon,
   TrashIcon,
-  UsersIcon,
-  WindowIcon
+  VacuumIcon,
+  WindowIcon,
+  TrimIcon
 } from '../components/ListIcons';
 
 export const ServicesPage = () => {
@@ -84,10 +89,10 @@ export const ServicesPage = () => {
                 title: 'Standard Clean',
                 desc: 'Weekly or bi-weekly upkeep with kitchens, baths, and living areas covered.',
                 items: [
-                  { text: 'Kitchen + bathroom wipe-down', icon: SprayIcon },
-                  { text: 'Floors vacuumed and mopped', icon: MopIcon },
+                  { text: 'Kitchen + bathroom wipe-down', icon: KitchenIcon },
+                  { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
                   { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
-                  { text: 'Beds made and tidy reset', icon: HomeIcon }
+                  { text: 'Beds made and tidy reset', icon: BedIcon }
                 ],
                 link: '/services/standard-clean'
               },
@@ -95,7 +100,7 @@ export const ServicesPage = () => {
                 title: 'Deep Clean',
                 desc: 'Detail-oriented reset with baseboards, fixtures, and inside appliances.',
                 items: [
-                  { text: 'Baseboards + trim detailing', icon: BroomIcon },
+                  { text: 'Baseboards + trim detailing', icon: TrimIcon },
                   { text: 'Inside appliance wipe-down', icon: FridgeIcon },
                   { text: 'Blinds, vents, and fixtures cleaned', icon: WindowIcon },
                   { text: 'Extra attention to buildup areas', icon: StarIcon }
@@ -106,9 +111,9 @@ export const ServicesPage = () => {
                 title: 'Move In/Out',
                 desc: 'Make transitions seamless with a top-to-bottom handoff-ready clean.',
                 items: [
-                  { text: 'Cabinets and drawers wiped out', icon: BroomIcon },
+                  { text: 'Cabinets and drawers wiped out', icon: CabinetIcon },
                   { text: 'Inside fridge + oven upon request', icon: FridgeIcon },
-                  { text: 'Walls, doors, and baseboards wiped', icon: SparkleIcon },
+                  { text: 'Walls, doors, and baseboards wiped', icon: DoorIcon },
                   { text: 'Floors scrubbed for handoff', icon: MopIcon }
                 ],
                 link: '/services/move-in-out'
@@ -117,9 +122,9 @@ export const ServicesPage = () => {
                 title: 'Office Refresh',
                 desc: 'Light commercial cleaning for offices, studios, and small workspaces.',
                 items: [
-                  { text: 'Desks, counters, and common areas wiped', icon: UsersIcon },
-                  { text: 'Restrooms cleaned and restocked', icon: SprayIcon },
-                  { text: 'Floors vacuumed and mopped', icon: MopIcon },
+                  { text: 'Desks, counters, and common areas wiped', icon: DeskIcon },
+                  { text: 'Restrooms cleaned and restocked', icon: RestroomIcon },
+                  { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
                   { text: 'Trash removal and tidy reset', icon: TrashIcon }
                 ],
                 link: '/services/office-refresh'
@@ -280,8 +285,8 @@ export const ServicesPage = () => {
                 <p className="text-xs uppercase tracking-wide text-slate-500">What&apos;s Included</p>
                 <ul className="mt-3 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Kitchen and bathroom wipe-down', icon: SprayIcon },
-                    { text: 'Floors vacuumed and mopped', icon: MopIcon },
+                    { text: 'Kitchen and bathroom wipe-down', icon: KitchenIcon },
+                    { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
                     { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
                     { text: 'Trash removal and tidy reset', icon: TrashIcon }
                   ].map((item) => (
