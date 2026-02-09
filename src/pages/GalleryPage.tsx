@@ -61,12 +61,17 @@ export const GalleryPage = () => {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-tint">
+        <section className="relative overflow-hidden section-tint section-pattern-lines section-noise">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-brand-600">Gallery</p>
-              <h1 className="font-display text-4xl text-ink md:text-5xl">Recent cleanings</h1>
+              <div className="inline-flex items-center gap-3">
+                <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
+                  Gallery
+                </span>
+                <span className="h-[1px] w-16 bg-brand-200" />
+              </div>
+              <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Recent cleanings</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
                 A few fresh finishes from homes we&apos;ve cared for lately. Tap any photo to zoom.
               </p>
@@ -74,14 +79,14 @@ export const GalleryPage = () => {
           </div>
         </section>
 
-        <section className="section-surface">
+        <section className="section-surface section-pattern-dots section-noise">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
               {galleryPhotos.map((photo, index) => (
                 <Reveal key={photo.src} delay={80}>
                   <button
                     type="button"
-                    className="group mb-6 w-full overflow-hidden rounded-2xl border border-slate-100 bg-slate-900 shadow-soft transition hover:shadow-xl hover:ring-4 hover:ring-brand-500/80"
+                    className="group mb-6 w-full overflow-hidden rounded-2xl border border-slate-100 bg-slate-900 shadow-soft transition hover:ring-4 hover:ring-brand-500/80"
                     onClick={() => openGallery(index)}
                   >
                     <div className="relative w-full overflow-hidden bg-slate-900">

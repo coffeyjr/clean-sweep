@@ -32,7 +32,7 @@ export const HomePage = () => {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section id="top" className="relative overflow-hidden">
+        <section id="top" className="relative overflow-hidden section-layer section-noise">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
           <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-[1.2fr_0.8fr] md:items-start">
             <Reveal>
@@ -85,7 +85,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="relative overflow-hidden section-tint">
+        <section className="relative overflow-hidden section-tint section-pattern-dots section-noise">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(134,170,96,0.18),_transparent_60%)]" />
           <div className="absolute -right-24 top-6 h-48 w-48 rounded-full bg-brand-50 blur-3xl" />
           <div className="relative mx-auto max-w-6xl px-6 py-12">
@@ -181,7 +181,7 @@ export const HomePage = () => {
                   }
                 ].map((item, index) => (
                   <Reveal key={item.title} delay={index * 80}>
-                    <div className="group flex items-center gap-3 rounded-2xl border border-brand-100 bg-white/80 px-4 py-4 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-200">
+                    <div className="group flex items-center gap-3 rounded-2xl border border-brand-100 bg-white/80 px-4 py-4 shadow-soft">
                       <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
                         {item.icon}
                       </span>
@@ -197,7 +197,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="relative overflow-hidden section-muted">
+        <section className="relative overflow-hidden section-muted section-pattern-lines section-noise">
           <div className="absolute inset-0 bg-[linear-gradient(120deg,_rgba(1,54,98,0.05)_0%,_transparent_35%,_rgba(134,170,96,0.08)_70%)]" />
           <div className="absolute -left-20 top-10 h-64 w-64 rounded-full bg-brand-100/70 blur-3xl" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">
@@ -233,7 +233,7 @@ export const HomePage = () => {
                 }
               ].map((item, index) => (
                 <Reveal key={item.step} delay={index * 90}>
-                  <div className="relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 shadow-soft transition hover:-translate-y-1 hover:shadow-xl">
+                  <div className="relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 shadow-soft">
                     <div className="absolute right-0 top-0 text-7xl font-semibold text-brand-200/50">
                       {item.step}
                     </div>
@@ -247,10 +247,16 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="section-surface">
+        <section className="section-surface section-pattern-dots section-noise">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <Reveal>
-              <h2 className="section-title">What neighbors are saying</h2>
+              <div className="inline-flex items-center gap-3">
+                <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
+                  Reviews
+                </span>
+                <span className="h-[1px] w-16 bg-brand-200" />
+              </div>
+              <h2 className="section-title mt-3">What neighbors are saying</h2>
             </Reveal>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               {testimonials.map((item, index) => (
@@ -265,7 +271,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="section-ink">
+        <section className="section-band section-noise">
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between">
             <Reveal>
               <div>

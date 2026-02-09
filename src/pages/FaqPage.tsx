@@ -37,12 +37,17 @@ export const FaqPage = () => {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-tint">
+        <section className="relative overflow-hidden section-tint section-pattern-lines section-noise">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-brand-600">FAQ</p>
-              <h1 className="font-display text-4xl text-ink md:text-5xl">Answers to common questions</h1>
+              <div className="inline-flex items-center gap-3">
+                <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
+                  FAQ
+                </span>
+                <span className="h-[1px] w-16 bg-brand-200" />
+              </div>
+              <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Answers to common questions</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
                 Everything you need to know about scheduling, supplies, and what to expect.
               </p>
@@ -50,7 +55,7 @@ export const FaqPage = () => {
           </div>
         </section>
 
-        <section className="section-surface">
+        <section className="section-surface section-pattern-dots section-noise">
           <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="space-y-4">
             {faqs.map((item, index) => {

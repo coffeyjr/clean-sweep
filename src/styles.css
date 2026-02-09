@@ -37,10 +37,6 @@ body {
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 40px rgba(1, 54, 98, 0.12);
-}
 
 @media (prefers-reduced-motion: reduce) {
 .reveal,
@@ -73,6 +69,76 @@ body {
 
 .section-ink {
   @apply bg-brand-700 text-white;
+}
+
+.section-pattern-dots {
+  background-image: radial-gradient(rgba(1, 54, 98, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.section-pattern-lines {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(1, 54, 98, 0.05),
+    rgba(1, 54, 98, 0.05) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+
+.section-noise {
+  position: relative;
+}
+
+.section-noise::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23013662' fill-opacity='0.035'%3E%3Ccircle cx='1' cy='1' r='1'/%3E%3Ccircle cx='21' cy='19' r='1'/%3E%3Ccircle cx='41' cy='37' r='1'/%3E%3Ccircle cx='61' cy='55' r='1'/%3E%3Ccircle cx='81' cy='73' r='1'/%3E%3Ccircle cx='101' cy='91' r='1'/%3E%3Ccircle cx='121' cy='109' r='1'/%3E%3Ccircle cx='141' cy='127' r='1'/%3E%3Ccircle cx='161' cy='145' r='1'/%3E%3Ccircle cx='11' cy='9' r='1'/%3E%3Ccircle cx='31' cy='27' r='1'/%3E%3Ccircle cx='51' cy='45' r='1'/%3E%3Ccircle cx='71' cy='63' r='1'/%3E%3Ccircle cx='91' cy='81' r='1'/%3E%3Ccircle cx='111' cy='99' r='1'/%3E%3Ccircle cx='131' cy='117' r='1'/%3E%3Ccircle cx='151' cy='135' r='1'/%3E%3Ccircle cx='171' cy='153' r='1'/%3E%3C/g%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.section-layer {
+  position: relative;
+  isolation: isolate;
+}
+
+.section-layer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7));
+  z-index: 0;
+  pointer-events: none;
+}
+
+.section-layer > * {
+  position: relative;
+  z-index: 1;
+}
+
+.section-band {
+  @apply bg-slate-900 text-white;
+}
+
+.section-band .section-title,
+.section-band p {
+  @apply text-white;
+}
+
+.section-divider {
+  @apply border-t border-brand-100;
+}
+
+.accent-card {
+  @apply rounded-3xl border-2 border-brand-200 bg-white shadow-soft;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 30px rgba(15, 23, 42, 0.08);
+}
+
+.edge-card {
+  @apply rounded-3xl border-2 border-slate-200 bg-white shadow-soft;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 30px rgba(15, 23, 42, 0.08);
 }
 
 .card {

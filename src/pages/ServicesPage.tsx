@@ -37,12 +37,17 @@ export const ServicesPage = () => {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden">
+        <section className="relative overflow-hidden section-tint section-pattern-lines section-noise">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-brand-600">Services</p>
-              <h1 className="font-display text-4xl text-ink md:text-5xl">Cleaning built around your schedule</h1>
+              <div className="inline-flex items-center gap-3">
+                <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
+                  Services
+                </span>
+                <span className="h-[1px] w-16 bg-brand-200" />
+              </div>
+              <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Cleaning built around your schedule</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
                 From recurring upkeep to deep resets and move-out refreshes, we tailor each visit to your home.
               </p>
@@ -58,7 +63,7 @@ export const ServicesPage = () => {
           </div>
         </section>
 
-        <section className="section-surface">
+        <section className="section-surface section-pattern-dots section-noise">
           <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="grid gap-6 md:grid-cols-2">
             {[
@@ -108,7 +113,7 @@ export const ServicesPage = () => {
               }
             ].map((item, index) => (
               <Reveal key={item.title} delay={index * 80}>
-                <div className="card p-6">
+                <div className="edge-card p-6">
                   <h2 className="text-lg font-semibold text-ink">{item.title}</h2>
                   <p className="mt-3 text-sm text-slate-600">{item.desc}</p>
                   <div className="mt-4 text-xs uppercase tracking-[0.25em] text-brand-600">Included</div>
@@ -140,12 +145,18 @@ export const ServicesPage = () => {
           </div>
         </section>
 
-        <section className="section-muted">
+        <section className="section-muted section-pattern-lines section-noise">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <Reveal>
-              <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
-                <div className="rounded-3xl border border-slate-100 bg-slate-50 p-6">
-                  <h3 className="text-xl font-semibold text-ink">What to expect</h3>
+              <div className="grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-start">
+                <div className="edge-card p-8">
+                  <div className="inline-flex items-center gap-3">
+                    <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
+                      Process
+                    </span>
+                    <span className="h-[1px] w-12 bg-brand-200" />
+                  </div>
+                  <h3 className="mt-4 text-xl font-semibold text-ink">What to expect</h3>
                   <p className="mt-3 text-sm text-slate-600">
                     We arrive with eco-friendly supplies and a clear checklist. You&apos;ll receive confirmation and
                     follow-up after your cleaning is complete.
@@ -156,8 +167,14 @@ export const ServicesPage = () => {
                     <li>Notes captured for future visits</li>
                   </ul>
                 </div>
-                <div className="rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-brand-50 p-6">
-                  <h3 className="text-xl font-semibold text-ink">Need a custom plan?</h3>
+                <div className="accent-card p-8 md:-mt-10">
+                  <div className="inline-flex items-center gap-3">
+                    <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
+                      Custom
+                    </span>
+                    <span className="h-[1px] w-12 bg-brand-200" />
+                  </div>
+                  <h3 className="mt-4 text-xl font-semibold text-ink">Need a custom plan?</h3>
                   <p className="mt-3 text-sm text-slate-600">
                     Share your priorities and we&apos;ll tailor a checklist that fits your home.
                   </p>
