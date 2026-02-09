@@ -32,8 +32,7 @@ export const HomePage = () => {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section id="top" className="relative overflow-hidden section-layer section-noise">
-          <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
+        <section id="top" className="relative overflow-hidden section-surface">
           <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-[1.2fr_0.8fr] md:items-start">
             <Reveal>
               <p className="mb-4 inline-flex items-center rounded-full border border-brand-100 bg-white/80 px-4 py-1 text-xs font-semibold text-brand-700">
@@ -85,11 +84,9 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="relative overflow-hidden section-tint section-pattern-dots section-noise">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(134,170,96,0.18),_transparent_60%)]" />
-          <div className="absolute -right-24 top-6 h-48 w-48 rounded-full bg-brand-50 blur-3xl" />
+        <section className="relative overflow-hidden section-muted">
           <div className="relative mx-auto max-w-6xl px-6 py-12">
-            <div className="rounded-[28px] border border-brand-100 bg-gradient-to-r from-white via-brand-50/50 to-white p-6 shadow-soft">
+            <div className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-soft">
               <div className="grid gap-4 md:grid-cols-2">
                 {[
                   {
@@ -197,9 +194,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="relative overflow-hidden section-muted section-pattern-lines section-noise">
-          <div className="absolute inset-0 bg-[linear-gradient(120deg,_rgba(1,54,98,0.05)_0%,_transparent_35%,_rgba(134,170,96,0.08)_70%)]" />
-          <div className="absolute -left-20 top-10 h-64 w-64 rounded-full bg-brand-100/70 blur-3xl" />
+        <section className="relative overflow-hidden section-surface">
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
@@ -247,7 +242,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="section-surface section-pattern-dots section-noise">
+        <section className="section-muted">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <div className="inline-flex items-center gap-3">
@@ -271,7 +266,7 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="section-band section-noise">
+        <section className="section-band">
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between">
             <Reveal>
               <div>

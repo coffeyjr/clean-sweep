@@ -4,6 +4,11 @@
 
 :root {
   color-scheme: light;
+  --color-primary: #013662;
+  --color-secondary: #86aa60;
+  --color-text: #333333;
+  --color-bg-light: #ffffff;
+  --color-bg-alt: #f7f7f7;
 }
 
 ::selection {
@@ -17,6 +22,8 @@ html {
 
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg-light);
 }
 
 .reveal {
@@ -56,34 +63,28 @@ body {
 }
 
 .section-surface {
-  @apply bg-white;
+  background: var(--color-bg-light);
 }
 
 .section-muted {
-  @apply bg-slate-50;
+  background: var(--color-bg-alt);
 }
 
 .section-tint {
-  @apply bg-brand-50/60;
+  background: var(--color-bg-alt);
 }
 
 .section-ink {
-  @apply bg-brand-700 text-white;
+  background: var(--color-primary);
+  color: var(--color-bg-light);
 }
 
 .section-pattern-dots {
-  background-image: radial-gradient(rgba(1, 54, 98, 0.08) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background-image: none;
 }
 
 .section-pattern-lines {
-  background-image: repeating-linear-gradient(
-    135deg,
-    rgba(1, 54, 98, 0.05),
-    rgba(1, 54, 98, 0.05) 1px,
-    transparent 1px,
-    transparent 12px
-  );
+  background-image: none;
 }
 
 .section-noise {
@@ -91,12 +92,7 @@ body {
 }
 
 .section-noise::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23013662' fill-opacity='0.035'%3E%3Ccircle cx='1' cy='1' r='1'/%3E%3Ccircle cx='21' cy='19' r='1'/%3E%3Ccircle cx='41' cy='37' r='1'/%3E%3Ccircle cx='61' cy='55' r='1'/%3E%3Ccircle cx='81' cy='73' r='1'/%3E%3Ccircle cx='101' cy='91' r='1'/%3E%3Ccircle cx='121' cy='109' r='1'/%3E%3Ccircle cx='141' cy='127' r='1'/%3E%3Ccircle cx='161' cy='145' r='1'/%3E%3Ccircle cx='11' cy='9' r='1'/%3E%3Ccircle cx='31' cy='27' r='1'/%3E%3Ccircle cx='51' cy='45' r='1'/%3E%3Ccircle cx='71' cy='63' r='1'/%3E%3Ccircle cx='91' cy='81' r='1'/%3E%3Ccircle cx='111' cy='99' r='1'/%3E%3Ccircle cx='131' cy='117' r='1'/%3E%3Ccircle cx='151' cy='135' r='1'/%3E%3Ccircle cx='171' cy='153' r='1'/%3E%3C/g%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-  pointer-events: none;
+  content: none;
 }
 
 .section-layer {
@@ -105,12 +101,7 @@ body {
 }
 
 .section-layer::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(0deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7));
-  z-index: 0;
-  pointer-events: none;
+  content: none;
 }
 
 .section-layer > * {
@@ -119,12 +110,13 @@ body {
 }
 
 .section-band {
-  @apply bg-slate-900 text-white;
+  background: var(--color-primary);
+  color: var(--color-bg-light);
 }
 
 .section-band .section-title,
 .section-band p {
-  @apply text-white;
+  color: var(--color-bg-light);
 }
 
 .section-divider {

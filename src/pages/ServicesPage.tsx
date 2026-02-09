@@ -3,6 +3,20 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
+import {
+  BroomIcon,
+  ChecklistIcon,
+  ClockIcon,
+  FridgeIcon,
+  HomeIcon,
+  MopIcon,
+  SparkleIcon,
+  SprayIcon,
+  StarIcon,
+  TrashIcon,
+  UsersIcon,
+  WindowIcon
+} from '../components/ListIcons';
 
 export const ServicesPage = () => {
   const [showQuote, setShowQuote] = useState(false);
@@ -37,8 +51,7 @@ export const ServicesPage = () => {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-tint section-pattern-lines section-noise">
-          <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
+        <section className="relative overflow-hidden section-surface">
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <div className="inline-flex items-center gap-3">
@@ -63,7 +76,7 @@ export const ServicesPage = () => {
           </div>
         </section>
 
-        <section className="section-surface section-pattern-dots section-noise">
+        <section className="section-muted">
           <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="grid gap-6 md:grid-cols-2">
             {[
@@ -71,10 +84,10 @@ export const ServicesPage = () => {
                 title: 'Standard Clean',
                 desc: 'Weekly or bi-weekly upkeep with kitchens, baths, and living areas covered.',
                 items: [
-                  'Kitchen + bathroom wipe-down',
-                  'Floors vacuumed and mopped',
-                  'Dusting on reachable surfaces',
-                  'Beds made and tidy reset'
+                  { text: 'Kitchen + bathroom wipe-down', icon: SprayIcon },
+                  { text: 'Floors vacuumed and mopped', icon: MopIcon },
+                  { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
+                  { text: 'Beds made and tidy reset', icon: HomeIcon }
                 ],
                 link: '/services/standard-clean'
               },
@@ -82,10 +95,10 @@ export const ServicesPage = () => {
                 title: 'Deep Clean',
                 desc: 'Detail-oriented reset with baseboards, fixtures, and inside appliances.',
                 items: [
-                  'Baseboards + trim detailing',
-                  'Inside appliance wipe-down',
-                  'Blinds, vents, and fixtures cleaned',
-                  'Extra attention to buildup areas'
+                  { text: 'Baseboards + trim detailing', icon: BroomIcon },
+                  { text: 'Inside appliance wipe-down', icon: FridgeIcon },
+                  { text: 'Blinds, vents, and fixtures cleaned', icon: WindowIcon },
+                  { text: 'Extra attention to buildup areas', icon: StarIcon }
                 ],
                 link: '/services/deep-clean'
               },
@@ -93,10 +106,10 @@ export const ServicesPage = () => {
                 title: 'Move In/Out',
                 desc: 'Make transitions seamless with a top-to-bottom handoff-ready clean.',
                 items: [
-                  'Cabinets and drawers wiped out',
-                  'Inside fridge + oven upon request',
-                  'Walls, doors, and baseboards wiped',
-                  'Floors scrubbed for handoff'
+                  { text: 'Cabinets and drawers wiped out', icon: BroomIcon },
+                  { text: 'Inside fridge + oven upon request', icon: FridgeIcon },
+                  { text: 'Walls, doors, and baseboards wiped', icon: SparkleIcon },
+                  { text: 'Floors scrubbed for handoff', icon: MopIcon }
                 ],
                 link: '/services/move-in-out'
               },
@@ -104,10 +117,10 @@ export const ServicesPage = () => {
                 title: 'Office Refresh',
                 desc: 'Light commercial cleaning for offices, studios, and small workspaces.',
                 items: [
-                  'Desks, counters, and common areas wiped',
-                  'Restrooms cleaned and restocked',
-                  'Floors vacuumed and mopped',
-                  'Trash removal and tidy reset'
+                  { text: 'Desks, counters, and common areas wiped', icon: UsersIcon },
+                  { text: 'Restrooms cleaned and restocked', icon: SprayIcon },
+                  { text: 'Floors vacuumed and mopped', icon: MopIcon },
+                  { text: 'Trash removal and tidy reset', icon: TrashIcon }
                 ],
                 link: '/services/office-refresh'
               }
@@ -119,19 +132,11 @@ export const ServicesPage = () => {
                   <div className="mt-4 text-xs uppercase tracking-[0.25em] text-brand-600">Included</div>
                   <ul className="mt-3 space-y-2 text-sm text-slate-600">
                     {item.items.map((detail) => (
-                      <li key={detail} className="flex items-start gap-2">
-                        <span className="mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path
-                              d="M6.5 12.5L10 16L17.5 8.5"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
+                      <li key={detail.text} className="flex items-center gap-2">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                          <detail.icon className="h-3 w-3" />
                         </span>
-                        <span>{detail}</span>
+                        <span>{detail.text}</span>
                       </li>
                     ))}
                   </ul>
@@ -145,10 +150,10 @@ export const ServicesPage = () => {
           </div>
         </section>
 
-        <section className="section-muted section-pattern-lines section-noise">
+        <section className="section-surface">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <Reveal>
-              <div className="grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-start">
+              <div className="grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-stretch">
                 <div className="edge-card p-8">
                   <div className="inline-flex items-center gap-3">
                     <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
@@ -162,12 +167,21 @@ export const ServicesPage = () => {
                     follow-up after your cleaning is complete.
                   </p>
                   <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                    <li>Arrival within your confirmed window</li>
-                    <li>Respectful care for pets and belongings</li>
-                    <li>Notes captured for future visits</li>
+                    {[
+                      { text: 'Arrival within your confirmed window', icon: ClockIcon },
+                      { text: 'Respectful care for pets and belongings', icon: SparkleIcon },
+                      { text: 'Notes captured for future visits', icon: ChecklistIcon }
+                    ].map((item) => (
+                      <li key={item.text} className="flex items-center gap-3">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                          <item.icon className="h-4 w-4" />
+                        </span>
+                        <span>{item.text}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
-                <div className="accent-card p-8 md:-mt-10">
+                <div className="accent-card p-8">
                   <div className="inline-flex items-center gap-3">
                     <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
                       Custom
@@ -264,11 +278,20 @@ export const ServicesPage = () => {
             <div className="mt-6 grid gap-4">
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">What&apos;s Included</p>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
-                  <li>Kitchen and bathroom wipe-down</li>
-                  <li>Floors vacuumed and mopped</li>
-                  <li>Dusting on reachable surfaces</li>
-                  <li>Trash removal and tidy reset</li>
+                <ul className="mt-3 space-y-2 text-sm text-slate-600">
+                  {[
+                    { text: 'Kitchen and bathroom wipe-down', icon: SprayIcon },
+                    { text: 'Floors vacuumed and mopped', icon: MopIcon },
+                    { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
+                    { text: 'Trash removal and tidy reset', icon: TrashIcon }
+                  ].map((item) => (
+                    <li key={item.text} className="flex items-center gap-3">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                        <item.icon className="h-4 w-4" />
+                      </span>
+                      <span>{item.text}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
               <div className="rounded-xl border border-slate-200 bg-white p-4">

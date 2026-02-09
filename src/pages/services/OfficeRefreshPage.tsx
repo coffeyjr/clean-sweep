@@ -2,14 +2,23 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from '../../components/PublicHeader';
 import { PublicFooter } from '../../components/PublicFooter';
 import { Reveal } from '../../components/Reveal';
+import {
+  BuildingIcon,
+  CalendarIcon,
+  MopIcon,
+  SparkleIcon,
+  SprayIcon,
+  TrashIcon,
+  UsersIcon,
+  WindowIcon
+} from '../../components/ListIcons';
 
 export const OfficeRefreshPage = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-tint section-pattern-lines section-noise">
-          <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
+        <section className="relative overflow-hidden section-surface">
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <div className="inline-flex items-center gap-3">
@@ -34,7 +43,7 @@ export const OfficeRefreshPage = () => {
           </div>
         </section>
 
-        <section className="section-surface section-pattern-dots section-noise">
+        <section className="section-muted">
           <div className="mx-auto max-w-6xl px-6 py-12">
             <div className="grid gap-4 md:grid-cols-3">
               {[
@@ -44,7 +53,7 @@ export const OfficeRefreshPage = () => {
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-3xl border border-brand-100 bg-gradient-to-br from-white via-brand-50/60 to-white p-5 shadow-soft"
+                  className="rounded-3xl border-2 border-brand-200 bg-white p-5 shadow-soft"
                 >
                   <p className="text-xs uppercase tracking-[0.3em] text-brand-600">{item.label}</p>
                   <p className="mt-3 text-2xl font-semibold text-ink">{item.value}</p>
@@ -54,17 +63,26 @@ export const OfficeRefreshPage = () => {
           </div>
         </section>
 
-        <section className="section-muted section-pattern-lines section-noise">
+        <section className="section-surface">
           <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
             <Reveal>
               <div className="card p-6">
                 <h2 className="text-lg font-semibold text-ink">What&apos;s included</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                  <li>Desks, counters, and common areas wiped</li>
-                  <li>Restrooms cleaned and restocked</li>
-                  <li>Floors vacuumed and mopped</li>
-                  <li>Trash removal and tidy reset</li>
+                  {[
+                    { text: 'Desks, counters, and common areas wiped', icon: BuildingIcon },
+                    { text: 'Restrooms cleaned and restocked', icon: SprayIcon },
+                    { text: 'Floors vacuumed and mopped', icon: MopIcon },
+                    { text: 'Trash removal and tidy reset', icon: TrashIcon }
+                  ].map((item) => (
+                    <li key={item.text} className="flex items-center gap-3">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                        <item.icon className="h-4 w-4" />
+                      </span>
+                      <span>{item.text}</span>
+                    </li>
+                  ))}
                 </ul>
                 <p className="mt-4 text-sm text-slate-600">
                   Keep your workspace polished and ready for clients and teams.
@@ -75,9 +93,18 @@ export const OfficeRefreshPage = () => {
               <div className="card p-6">
                 <h2 className="text-lg font-semibold text-ink">Ideal for</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                  <li>Small offices or studio spaces</li>
-                  <li>Weekly or bi-weekly upkeep</li>
-                  <li>Client-facing work environments</li>
+                  {[
+                    { text: 'Small offices or studio spaces', icon: BuildingIcon },
+                    { text: 'Weekly or bi-weekly upkeep', icon: CalendarIcon },
+                    { text: 'Client-facing work environments', icon: UsersIcon }
+                  ].map((item) => (
+                    <li key={item.text} className="flex items-center gap-3">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                        <item.icon className="h-4 w-4" />
+                      </span>
+                      <span>{item.text}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </Reveal>
@@ -85,21 +112,33 @@ export const OfficeRefreshPage = () => {
           </div>
         </section>
 
-        <section className="section-surface section-pattern-dots section-noise">
+        <section className="section-muted">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="grid gap-6 md:grid-cols-3">
               {[
                 {
                   title: 'Office checklist',
-                  items: ['Common areas + break rooms', 'Restrooms + supplies', 'Floors and entry']
+                  items: [
+                    { text: 'Common areas + break rooms', icon: BuildingIcon },
+                    { text: 'Restrooms + supplies', icon: SprayIcon },
+                    { text: 'Floors and entry', icon: MopIcon }
+                  ]
                 },
                 {
                   title: 'Add-on options',
-                  items: ['Interior glass', 'Conference room reset', 'After-hours scheduling']
+                  items: [
+                    { text: 'Interior glass', icon: WindowIcon },
+                    { text: 'Conference room reset', icon: UsersIcon },
+                    { text: 'After-hours scheduling', icon: CalendarIcon }
+                  ]
                 },
                 {
                   title: 'Best timing',
-                  items: ['Weekly upkeep', 'Pre-visit tidy', 'Monthly refresh']
+                  items: [
+                    { text: 'Weekly upkeep', icon: CalendarIcon },
+                    { text: 'Pre-visit tidy', icon: SparkleIcon },
+                    { text: 'Monthly refresh', icon: CalendarIcon }
+                  ]
                 }
               ].map((block) => (
                 <div
@@ -109,7 +148,12 @@ export const OfficeRefreshPage = () => {
                   <p className="text-xs uppercase tracking-[0.3em] text-brand-600">{block.title}</p>
                   <ul className="mt-4 space-y-2 text-sm text-slate-600">
                     {block.items.map((item) => (
-                      <li key={item}>{item}</li>
+                      <li key={item.text} className="flex items-center gap-3">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                          <item.icon className="h-4 w-4" />
+                        </span>
+                        <span>{item.text}</span>
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -118,7 +162,7 @@ export const OfficeRefreshPage = () => {
           </div>
         </section>
 
-        <section className="section-surface section-pattern-lines section-noise">
+        <section className="section-surface">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="accent-card p-8 md:-mt-8">
               <h3 className="text-xl font-semibold text-ink">Pricing guidance</h3>

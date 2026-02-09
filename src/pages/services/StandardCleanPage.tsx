@@ -2,14 +2,27 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from '../../components/PublicHeader';
 import { PublicFooter } from '../../components/PublicFooter';
 import { Reveal } from '../../components/Reveal';
+import {
+  CalendarIcon,
+  FridgeIcon,
+  HomeIcon,
+  LaundryIcon,
+  LeafIcon,
+  MopIcon,
+  NoteIcon,
+  SparkleIcon,
+  SprayIcon,
+  TargetIcon,
+  UsersIcon,
+  WindowIcon
+} from '../../components/ListIcons';
 
 export const StandardCleanPage = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-tint section-pattern-lines section-noise">
-          <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
+        <section className="relative overflow-hidden section-surface">
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <div className="inline-flex items-center gap-3">
@@ -35,7 +48,7 @@ export const StandardCleanPage = () => {
           </div>
         </section>
 
-        <section className="section-surface section-pattern-dots section-noise">
+        <section className="section-muted">
           <div className="mx-auto max-w-6xl px-6 py-12">
             <div className="grid gap-4 md:grid-cols-3">
               {[
@@ -45,7 +58,7 @@ export const StandardCleanPage = () => {
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-3xl border border-brand-100 bg-gradient-to-br from-white via-brand-50/60 to-white p-5 shadow-soft"
+                  className="rounded-3xl border-2 border-brand-200 bg-white p-5 shadow-soft"
                 >
                   <p className="text-xs uppercase tracking-[0.3em] text-brand-600">{item.label}</p>
                   <p className="mt-3 text-2xl font-semibold text-ink">{item.value}</p>
@@ -55,17 +68,26 @@ export const StandardCleanPage = () => {
           </div>
         </section>
 
-        <section className="section-muted section-pattern-lines section-noise">
+        <section className="section-surface">
           <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
             <Reveal>
               <div className="card p-6">
                 <h2 className="text-lg font-semibold text-ink">What&apos;s included</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                  <li>Kitchen + bathroom wipe-down</li>
-                  <li>Floors vacuumed and mopped</li>
-                  <li>Dusting on reachable surfaces</li>
-                  <li>Beds made and tidy reset</li>
+                  {[
+                    { text: 'Kitchen + bathroom wipe-down', icon: SprayIcon },
+                    { text: 'Floors vacuumed and mopped', icon: MopIcon },
+                    { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
+                    { text: 'Beds made and tidy reset', icon: HomeIcon }
+                  ].map((item) => (
+                    <li key={item.text} className="flex items-center gap-3">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                        <item.icon className="h-4 w-4" />
+                      </span>
+                      <span>{item.text}</span>
+                    </li>
+                  ))}
                 </ul>
                 <p className="mt-4 text-sm text-slate-600">
                   We focus on consistency, so your home stays fresh between visits with no surprises.
@@ -76,9 +98,18 @@ export const StandardCleanPage = () => {
               <div className="card p-6">
                 <h2 className="text-lg font-semibold text-ink">Ideal for</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                  <li>Recurring maintenance schedules</li>
-                  <li>Busy households and families</li>
-                  <li>Homes that stay fairly tidy week-to-week</li>
+                  {[
+                    { text: 'Recurring maintenance schedules', icon: CalendarIcon },
+                    { text: 'Busy households and families', icon: UsersIcon },
+                    { text: 'Homes that stay fairly tidy week-to-week', icon: TargetIcon }
+                  ].map((item) => (
+                    <li key={item.text} className="flex items-center gap-3">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                        <item.icon className="h-4 w-4" />
+                      </span>
+                      <span>{item.text}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </Reveal>
@@ -86,21 +117,33 @@ export const StandardCleanPage = () => {
           </div>
         </section>
 
-        <section className="section-surface section-pattern-dots section-noise">
+        <section className="section-muted">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="grid gap-6 md:grid-cols-3">
               {[
                 {
                   title: 'Room checklist',
-                  items: ['Kitchen surfaces + sink', 'Bathrooms cleaned + mirrors', 'Floors vacuumed/mopped']
+                  items: [
+                    { text: 'Kitchen surfaces + sink', icon: SprayIcon },
+                    { text: 'Bathrooms cleaned + mirrors', icon: SparkleIcon },
+                    { text: 'Floors vacuumed/mopped', icon: MopIcon }
+                  ]
                 },
                 {
                   title: 'Add-on options',
-                  items: ['Inside fridge or oven', 'Laundry folding', 'Interior windows']
+                  items: [
+                    { text: 'Inside fridge or oven', icon: FridgeIcon },
+                    { text: 'Laundry folding', icon: LaundryIcon },
+                    { text: 'Interior windows', icon: WindowIcon }
+                  ]
                 },
                 {
                   title: 'Good to know',
-                  items: ['Eco-friendly supplies', 'We follow your notes', 'Flexible scheduling']
+                  items: [
+                    { text: 'Eco-friendly supplies', icon: LeafIcon },
+                    { text: 'We follow your notes', icon: NoteIcon },
+                    { text: 'Flexible scheduling', icon: CalendarIcon }
+                  ]
                 }
               ].map((block) => (
                 <div
@@ -110,7 +153,12 @@ export const StandardCleanPage = () => {
                   <p className="text-xs uppercase tracking-[0.3em] text-brand-600">{block.title}</p>
                   <ul className="mt-4 space-y-2 text-sm text-slate-600">
                     {block.items.map((item) => (
-                      <li key={item}>{item}</li>
+                      <li key={item.text} className="flex items-center gap-3">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                          <item.icon className="h-4 w-4" />
+                        </span>
+                        <span>{item.text}</span>
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -119,7 +167,7 @@ export const StandardCleanPage = () => {
           </div>
         </section>
 
-        <section className="section-surface section-pattern-lines section-noise">
+        <section className="section-surface">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="accent-card p-8 md:-mt-8">
               <h3 className="text-xl font-semibold text-ink">Pricing guidance</h3>

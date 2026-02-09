@@ -61,8 +61,7 @@ export const GalleryPage = () => {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-tint section-pattern-lines section-noise">
-          <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100" />
+        <section className="relative overflow-hidden section-surface">
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <div className="inline-flex items-center gap-3">
@@ -79,7 +78,7 @@ export const GalleryPage = () => {
           </div>
         </section>
 
-        <section className="section-surface section-pattern-dots section-noise">
+        <section className="section-muted">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
               {galleryPhotos.map((photo, index) => (
