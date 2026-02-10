@@ -27,15 +27,46 @@ export const ServicesPage = () => {
   const [quoteService, setQuoteService] = useState('Standard Clean');
   const [quoteBeds, setQuoteBeds] = useState('2');
   const [quoteBaths, setQuoteBaths] = useState('1');
+  const [quoteSqft, setQuoteSqft] = useState('1500');
+  const [quoteHasPets, setQuoteHasPets] = useState('no');
+  const [quotePetCount, setQuotePetCount] = useState('0');
 
   const quote = (() => {
     const perBed = 25;
     const perBath = 50;
+    const sqftRateByService: Record<string, number> = {
+      'Standard Clean': 0.15,
+      'Deep Clean': 0.2,
+      'Move In/Out': 0.22
+    };
+    const baseFeeByService: Record<string, number> = {
+      'Standard Clean': 120,
+      'Deep Clean': 180,
+      'Move In/Out': 200
+    };
+    const perSqft = sqftRateByService[quoteService] ?? 0.15;
+    const baseFee = baseFeeByService[quoteService] ?? 0;
+    const petBaseFee = 50;
+    const petIncludedCount = 2;
+    const petExtraFee = 10;
     const bedsValue = Number(quoteBeds);
     const bathsValue = Number(quoteBaths);
+    const sqftValue = Number(quoteSqft);
+    const petCountValue = Number(quotePetCount);
     const safeBeds = Number.isNaN(bedsValue) ? 0 : bedsValue;
     const safeBaths = Number.isNaN(bathsValue) ? 0 : bathsValue;
-    const estimate = safeBeds * perBed + safeBaths * perBath;
+    const safeSqft = Number.isNaN(sqftValue) ? 0 : sqftValue;
+    const safePetCount = Number.isNaN(petCountValue) ? 0 : petCountValue;
+    const petFee =
+      quoteHasPets === 'yes'
+        ? petBaseFee + Math.max(0, safePetCount - petIncludedCount) * petExtraFee
+        : 0;
+    const estimate =
+      baseFee +
+      safeBeds * perBed +
+      safeBaths * perBath +
+      safeSqft * perSqft +
+      petFee;
     const low = estimate * 0.9;
     const high = estimate * 1.1;
     return { estimate, low, high };
@@ -205,7 +236,7 @@ export const ServicesPage = () => {
               <div>
                 <h3 className="text-xl font-semibold text-ink">Instant quote estimate</h3>
                 <p className="mt-1 text-sm text-slate-600">
-                  Quick estimate based on $25 per bedroom and $50 per bathroom. Final pricing confirmed after onsite review.
+                  Quick estimate based on service type, beds, baths, square footage, and pets. Final pricing confirmed after onsite evaluation.
                 </p>
               </div>
               <button
@@ -230,6 +261,16 @@ export const ServicesPage = () => {
                 </select>
               </div>
               <div>
+                <label className="label">Square footage</label>
+                <input
+                  className="input"
+                  type="number"
+                  min="0"
+                  value={quoteSqft}
+                  onChange={(event) => setQuoteSqft(event.target.value)}
+                />
+              </div>
+              <div>
                 <label className="label">Bedrooms</label>
                 <input
                   className="input"
@@ -250,12 +291,37 @@ export const ServicesPage = () => {
                   onChange={(event) => setQuoteBaths(event.target.value)}
                 />
               </div>
+              <div>
+                <label className="label">Pets</label>
+                <select
+                  className="input select-input"
+                  value={quoteHasPets}
+                  onChange={(event) => setQuoteHasPets(event.target.value)}
+                >
+                  <option value="no">No pets</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </div>
+              <div>
+                <label className="label">Pet count</label>
+                <input
+                  className="input"
+                  type="number"
+                  min="0"
+                  value={quotePetCount}
+                  onChange={(event) => setQuotePetCount(event.target.value)}
+                  disabled={quoteHasPets !== 'yes'}
+                />
+                <p className="mt-1 text-xs text-slate-500">
+                  $50 for up to 2 pets + $10 each additional.
+                </p>
+              </div>
               <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 md:col-span-2">
                 <p className="text-sm text-brand-700">Estimated range</p>
                 <p className="mt-2 text-2xl font-semibold text-ink">
                   ${Math.round(quote.low)} – ${Math.round(quote.high)}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">Per bed/bath estimate</p>
+                <p className="mt-1 text-xs text-slate-500">Estimate updates as you fill in details</p>
               </div>
             </div>
 
@@ -292,7 +358,9 @@ export const ServicesPage = () => {
               <Link
                 to={`/book?service=${encodeURIComponent(quoteService)}&beds=${encodeURIComponent(
                   quoteBeds
-                )}&baths=${encodeURIComponent(quoteBaths)}&estimate=${encodeURIComponent(
+                )}&baths=${encodeURIComponent(quoteBaths)}&sqft=${encodeURIComponent(
+                  quoteSqft
+                )}&estimate=${encodeURIComponent(
                   Math.round(quote.estimate).toString()
                 )}`}
                 className="button"
