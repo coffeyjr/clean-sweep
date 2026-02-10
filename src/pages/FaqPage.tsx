@@ -11,7 +11,7 @@ const faqs = [
   },
   {
     q: 'Do you offer recurring cleanings?',
-    a: 'Yes. You can choose weekly, bi-weekly, monthly, bi-monthly, or quarterly service when you book.'
+    a: 'Yes. You can choose weekly, bi-weekly, monthly, bi-monthly, or quarterly service when you request.'
   },
   {
     q: 'How do I reschedule or cancel?',
@@ -30,8 +30,8 @@ const faqs = [
     a: 'We bring eco-friendly products, microfiber cloths, and HEPA vacuums. Let us know if you prefer specific products.'
   },
   {
-    q: 'How far out can I book?',
-    a: 'We book Monday through Friday, 8:00 AM to 5:00 PM. New requests require at least 3 days (72 hours) notice, and recurring schedules can be set up to 8 weeks ahead.'
+    q: 'How far out can I request?',
+    a: 'We schedule Monday through Friday, 8:00 AM to 5:00 PM. New requests require at least 3 days (72 hours) notice, and recurring schedules can be set up to 8 weeks ahead.'
   }
 ];
 

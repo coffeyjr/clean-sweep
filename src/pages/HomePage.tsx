@@ -69,7 +69,7 @@ export const HomePage = () => {
                   },
                   {
                     stat: '72hr',
-                    label: 'Minimum booking notice'
+                    label: 'Minimum request notice'
                   }
                 ].map((item) => (
                   <div
@@ -213,7 +213,7 @@ export const HomePage = () => {
                 <div>
                   <h2 className="section-title">How it works</h2>
                   <p className="mt-3 text-slate-600">
-                    A simple, three-step process designed to be quick and stress-free.
+                    A simple, three-step process designed to be clear, quick, and stress-free.
                   </p>
                 </div>
                 <Link to="/book" className="button-outline">
@@ -225,18 +225,18 @@ export const HomePage = () => {
               {[
                 {
                   step: '01',
-                  title: 'Book online',
-                  copy: 'Choose your service, date, and preferences in minutes.'
+                  title: 'Request online',
+                  copy: 'Share your details, service type, and preferred time window in minutes.'
                 },
                 {
                   step: '02',
-                  title: 'We confirm',
-                  copy: 'We follow up within one business day to finalize details.'
+                  title: 'Onsite evaluation',
+                  copy: 'We schedule a quick visit to confirm scope and final pricing.'
                 },
                 {
                   step: '03',
-                  title: 'Enjoy a reset',
-                  copy: 'Arrive to a polished, refreshed home you can feel.'
+                  title: 'Confirm & relax',
+                  copy: 'Approve the final price and enjoy a polished, refreshed home.'
                 }
               ].map((item, index) => (
                 <Reveal key={item.step} delay={index * 90}>
@@ -282,10 +282,10 @@ export const HomePage = () => {
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between">
             <Reveal>
               <div>
-                <h2 className="font-display text-3xl text-white">Ready for a cleaner space?</h2>
-                <p className="mt-3 text-brand-100">
-                  Book online in minutes. We will follow up within one business day to confirm your appointment.
-                </p>
+              <h2 className="font-display text-3xl text-white">Ready for a cleaner space?</h2>
+              <p className="mt-3 text-brand-100">
+                  Request online in minutes. We will follow up within one business day to confirm your appointment.
+              </p>
               </div>
             </Reveal>
             <Reveal delay={120}>
