@@ -8,7 +8,7 @@ import { Reveal } from '../../components/Reveal';
 import { DatePicker } from '../../components/DatePicker';
 
 const serviceOptions = ['Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
-const timeWindows = ['8:00 AM - 11:00 AM', '11:00 AM - 2:00 PM', '2:00 PM - 5:00 PM'];
+const timeWindows = ['8:00 AM - 12:00 PM', '1:00 PM - 5:00 PM'];
 const statusOptions: BookingStatus[] = ['new', 'confirmed', 'completed', 'cancelled'];
 const recurrenceOptions = [
   { label: 'One-time cleaning', value: '' },
@@ -27,6 +27,11 @@ const initialState = {
   city: '',
   state: '',
   zip: '',
+  has_pets: '',
+  pet_dogs: '',
+  pet_cats: '',
+  pet_other: '',
+  pet_other_details: '',
   square_feet: '',
   service_type: '',
   bedrooms: '',
@@ -49,7 +54,10 @@ export const NewBookingPage = () => {
   const [form, setForm] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const minDate = useMemo(() => new Date(), []);
+  const minDate = useMemo(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
+  }, []);
 
   const updateField = (field: keyof FormState, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -67,6 +75,27 @@ export const NewBookingPage = () => {
     if (!form.date) nextErrors.date = 'Choose a date.';
     if (!form.time_window) nextErrors.time_window = 'Choose a time window.';
     if (!form.service_type) nextErrors.service_type = 'Select a service.';
+    if (form.has_pets === 'yes') {
+      const dogCount = form.pet_dogs.trim() ? Number(form.pet_dogs) : 0;
+      const catCount = form.pet_cats.trim() ? Number(form.pet_cats) : 0;
+      const otherCount = form.pet_other.trim() ? Number(form.pet_other) : 0;
+      const hasAny = dogCount + catCount + otherCount > 0;
+      if (Number.isNaN(dogCount) || dogCount < 0) {
+        nextErrors.pet_dogs = 'Enter a valid number.';
+      }
+      if (Number.isNaN(catCount) || catCount < 0) {
+        nextErrors.pet_cats = 'Enter a valid number.';
+      }
+      if (Number.isNaN(otherCount) || otherCount < 0) {
+        nextErrors.pet_other = 'Enter a valid number.';
+      }
+      if (!hasAny) {
+        nextErrors.pet_dogs = 'Enter at least one pet.';
+      }
+      if (otherCount > 0 && !form.pet_other_details.trim()) {
+        nextErrors.pet_other_details = 'Describe the other pets.';
+      }
+    }
     return nextErrors;
   };
 
@@ -87,6 +116,24 @@ export const NewBookingPage = () => {
     const value = Number(form.bathrooms);
     return Number.isNaN(value) ? null : value;
   }, [form.bathrooms]);
+
+  const formattedPetDogs = useMemo(() => {
+    if (!form.pet_dogs) return null;
+    const value = Number(form.pet_dogs);
+    return Number.isNaN(value) ? null : value;
+  }, [form.pet_dogs]);
+
+  const formattedPetCats = useMemo(() => {
+    if (!form.pet_cats) return null;
+    const value = Number(form.pet_cats);
+    return Number.isNaN(value) ? null : value;
+  }, [form.pet_cats]);
+
+  const formattedPetOther = useMemo(() => {
+    if (!form.pet_other) return null;
+    const value = Number(form.pet_other);
+    return Number.isNaN(value) ? null : value;
+  }, [form.pet_other]);
 
   const formattedEstimatedPrice = useMemo(() => {
     if (!form.estimated_price) return null;
@@ -127,6 +174,11 @@ export const NewBookingPage = () => {
       service_type: form.service_type,
       bedrooms: formattedBedrooms,
       bathrooms: formattedBathrooms,
+      has_pets: form.has_pets ? form.has_pets === 'yes' : null,
+      pet_dogs: form.has_pets === 'yes' ? formattedPetDogs : null,
+      pet_cats: form.has_pets === 'yes' ? formattedPetCats : null,
+      pet_other: form.has_pets === 'yes' ? formattedPetOther : null,
+      pet_other_details: form.has_pets === 'yes' ? form.pet_other_details.trim() || null : null,
       date: form.date,
       time_window: form.time_window,
       notes: form.notes || null,
@@ -256,7 +308,12 @@ export const NewBookingPage = () => {
             </div>
             <div>
               <label className="label">Preferred date *</label>
-              <DatePicker value={form.date} minDate={minDate} onChange={(value) => updateField('date', value)} />
+              <DatePicker
+                value={form.date}
+                minDate={minDate}
+                disableWeekends
+                onChange={(value) => updateField('date', value)}
+              />
               {errors.date && <p className="mt-1 text-xs text-rose-500">{errors.date}</p>}
             </div>
           </div>
@@ -356,7 +413,7 @@ export const NewBookingPage = () => {
               />
             </div>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-3">
             <div>
               <label className="label">Bathrooms (optional)</label>
               <input
@@ -367,6 +424,81 @@ export const NewBookingPage = () => {
                 value={form.bathrooms}
                 onChange={(event) => updateField('bathrooms', event.target.value)}
               />
+            </div>
+            <div>
+              <label className="label">Pets</label>
+              <select
+                className="input select-input"
+                value={form.has_pets}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  updateField('has_pets', value);
+                  if (value !== 'yes') {
+                    updateField('pet_dogs', '');
+                    updateField('pet_cats', '');
+                    updateField('pet_other', '');
+                    updateField('pet_other_details', '');
+                  }
+                }}
+              >
+                <option value="">Unknown</option>
+                <option value="no">No pets</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div>
+              <label className="label">Pets in the home</label>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="text-xs font-semibold text-slate-600">Dogs</label>
+                  <input
+                    className="input mt-2"
+                    type="number"
+                    min="0"
+                    value={form.pet_dogs}
+                    onChange={(event) => updateField('pet_dogs', event.target.value)}
+                    disabled={form.has_pets !== 'yes'}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-600">Cats</label>
+                  <input
+                    className="input mt-2"
+                    type="number"
+                    min="0"
+                    value={form.pet_cats}
+                    onChange={(event) => updateField('pet_cats', event.target.value)}
+                    disabled={form.has_pets !== 'yes'}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-600">Other</label>
+                  <input
+                    className="input mt-2"
+                    type="number"
+                    min="0"
+                    value={form.pet_other}
+                    onChange={(event) => updateField('pet_other', event.target.value)}
+                    disabled={form.has_pets !== 'yes'}
+                  />
+                </div>
+              </div>
+              <div className="mt-3">
+                <label className="text-xs font-semibold text-slate-600">Other details</label>
+                <input
+                  className="input mt-2"
+                  value={form.pet_other_details}
+                  onChange={(event) => updateField('pet_other_details', event.target.value)}
+                  disabled={form.has_pets !== 'yes' || !form.pet_other.trim() || Number(form.pet_other) < 1}
+                  placeholder="Ex: birds, reptiles, etc."
+                />
+              </div>
+              {errors.pet_dogs && <p className="mt-1 text-xs text-rose-500">{errors.pet_dogs}</p>}
+              {errors.pet_cats && <p className="mt-1 text-xs text-rose-500">{errors.pet_cats}</p>}
+              {errors.pet_other && <p className="mt-1 text-xs text-rose-500">{errors.pet_other}</p>}
+              {errors.pet_other_details && (
+                <p className="mt-1 text-xs text-rose-500">{errors.pet_other_details}</p>
+              )}
             </div>
           </div>
           <div>

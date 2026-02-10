@@ -50,13 +50,18 @@ type WebhookPayload = {
   event?: 'INSERT' | 'UPDATE';
   id?: string;
   old_status?: string;
+  action?: 'request-approval';
+  booking_id?: string;
 };
 
 serve(async (req) => {
   try {
     const payload = (await req.json()) as WebhookPayload;
     const record = payload.record ?? {};
-    const bookingId = (record.id as string | undefined) ?? payload.id;
+    const bookingId =
+      (payload.booking_id as string | undefined) ??
+      (record.id as string | undefined) ??
+      payload.id;
     const eventType = payload.type ?? payload.event ?? 'INSERT';
 
     if (!bookingId) {
@@ -79,6 +84,21 @@ serve(async (req) => {
       });
     }
 
+    const petsLabel =
+      booking.has_pets === null || booking.has_pets === undefined
+        ? '—'
+        : booking.has_pets
+        ? [
+            booking.pet_dogs ? `Dogs: ${booking.pet_dogs}` : null,
+            booking.pet_cats ? `Cats: ${booking.pet_cats}` : null,
+            booking.pet_other
+              ? `Other: ${booking.pet_other}${booking.pet_other_details ? ` (${booking.pet_other_details})` : ''}`
+              : null
+          ]
+            .filter(Boolean)
+            .join(', ')
+        : 'No';
+
     const baseDetails = `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;">
         <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
@@ -90,6 +110,7 @@ serve(async (req) => {
           <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Service</div>
           <div style="margin-top:6px;font-size:14px;color:#0b1f17;font-weight:600;">${booking.service_type}</div>
           <div style="margin-top:4px;font-size:12px;color:#6b7280;">Beds: ${booking.bedrooms ?? '—'} | Baths: ${booking.bathrooms ?? '—'} | Sq ft: ${booking.square_feet ?? '—'}</div>
+          <div style="margin-top:4px;font-size:12px;color:#6b7280;">Pets: ${petsLabel}</div>
         </div>
         <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
           <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Location</div>
@@ -108,6 +129,7 @@ serve(async (req) => {
     `;
 
     const manageLink = booking.manage_token && siteUrl ? `${siteUrl}/manage?token=${booking.manage_token}` : '';
+    const canManage = Boolean(manageLink) && booking.status !== 'completed';
 
     const logoUrl = siteUrl ? `${siteUrl}/clean-sweep-logo-512.png` : '';
     const emailShell = (title: string, body: string) => `
@@ -125,7 +147,7 @@ serve(async (req) => {
           <div style="padding:26px;">
             <h2 style="margin:0 0 10px;font-size:20px;color:#013662;">${title}</h2>
             ${body}
-            ${manageLink ? `<p style="margin-top:18px;"><a href="${manageLink}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">Manage your booking</a></p>` : ''}
+            ${canManage ? `<p style="margin-top:18px;"><a href="${manageLink}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">Manage your booking</a></p>` : ''}
           </div>
           <div style="padding:14px 26px;background:#f8fafc;font-size:12px;color:#6b7280;">
             Clean Sweep | (423) 470-1429 | sgosnell81317@gmail.com
@@ -134,12 +156,42 @@ serve(async (req) => {
       </div>
     `;
 
+    if (payload.action === 'request-approval') {
+      if (!booking.final_price) {
+        return new Response(JSON.stringify({ ok: false, error: 'Final price not set yet.' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      await sendEmail({
+        to: booking.email,
+        subject: 'Please approve your final price',
+        html: emailShell(
+          'Final price ready for approval',
+          `
+            <p style="margin:0 0 12px;color:#374151;font-size:14px;">
+              Your onsite evaluation is complete. Please review and approve your final price to confirm the booking.
+            </p>
+            <div style="margin:0 0 16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:14px;">
+              <strong>Final price:</strong> $${booking.final_price}
+            </div>
+            ${baseDetails}
+          `
+        )
+      });
+
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
     if (eventType === 'INSERT') {
       const subject = 'We received your booking request';
       const html = emailShell(
         'Thanks for booking with Clean Sweep',
         `
-          <p style="margin:0 0 16px;color:#374151;font-size:14px;">We received your request and will confirm availability shortly.</p>
+          <p style="margin:0 0 10px;color:#374151;font-size:14px;">We received your request and will confirm availability shortly.</p>
+          <p style="margin:0 0 16px;color:#6b7280;font-size:13px;">Your estimate is preliminary. Final pricing is confirmed after the onsite evaluation.</p>
           ${baseDetails}
           <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
             <strong>Booking ID:</strong> ${booking.id}
@@ -171,27 +223,70 @@ serve(async (req) => {
         (payload.old_record?.status as string | undefined) ??
         (payload.old_status as string | undefined);
       const current = booking.status as string;
+      const previousFinalPrice = payload.old_record?.final_price as number | null | undefined;
+      const currentFinalPrice = booking.final_price as number | null | undefined;
 
-      if (previous && previous !== current) {
-        const subject = current === 'confirmed' ? 'Your cleaning is confirmed' : `Your booking is now ${current}`;
-        const statusMessage =
-          current === 'confirmed'
-            ? 'Great news — your appointment is confirmed! We’ll see you soon.'
-            : `Your booking status changed from <strong>${previous}</strong> to <strong>${current}</strong>.`;
+      if (!previousFinalPrice && currentFinalPrice && current !== 'confirmed') {
         await sendEmail({
           to: booking.email,
-          subject,
+          subject: 'Please approve your final price',
           html: emailShell(
-            'Booking status updated',
+            'Final price ready for approval',
             `
-              <p style="margin:0 0 16px;color:#374151;font-size:14px;">${statusMessage}</p>
-              ${baseDetails}
-              <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
-                <strong>Booking ID:</strong> ${booking.id}
+              <p style="margin:0 0 12px;color:#374151;font-size:14px;">
+                Your onsite evaluation is complete. Please review and approve your final price to confirm the booking.
+              </p>
+              <div style="margin:0 0 16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:14px;">
+                <strong>Final price:</strong> $${currentFinalPrice}
               </div>
+              ${baseDetails}
             `
           )
         });
+      }
+
+      if (previous && previous !== current) {
+        if (current === 'completed') {
+          await sendEmail({
+            to: booking.email,
+            subject: 'Thank you for choosing Clean Sweep',
+            html: emailShell(
+              'Thank you for your cleaning!',
+              `
+                <p style="margin:0 0 12px;color:#374151;font-size:14px;">
+                  It was a pleasure caring for your home today. We&apos;re grateful you trusted Clean Sweep.
+                </p>
+                <p style="margin:0 0 16px;color:#374151;font-size:14px;">
+                  If you have a moment, we&apos;d love a review on Google or Facebook to help neighbors find us.
+                </p>
+                ${baseDetails}
+                <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
+                  <strong>Booking ID:</strong> ${booking.id}
+                </div>
+              `
+            )
+          });
+        } else {
+          const subject = current === 'confirmed' ? 'Your cleaning is confirmed' : `Your booking is now ${current}`;
+          const statusMessage =
+            current === 'confirmed'
+              ? 'Great news — your appointment is confirmed! We’ll see you soon.'
+              : `Your booking status changed from <strong>${previous}</strong> to <strong>${current}</strong>.`;
+          await sendEmail({
+            to: booking.email,
+            subject,
+            html: emailShell(
+              'Booking status updated',
+              `
+                <p style="margin:0 0 16px;color:#374151;font-size:14px;">${statusMessage}</p>
+                ${baseDetails}
+                <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
+                  <strong>Booking ID:</strong> ${booking.id}
+                </div>
+              `
+            )
+          });
+        }
       }
     }
 

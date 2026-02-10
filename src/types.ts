@@ -14,6 +14,11 @@ export type Booking = {
   service_type: string;
   bedrooms: number | null;
   bathrooms: number | null;
+  has_pets?: boolean | null;
+  pet_dogs?: number | null;
+  pet_cats?: number | null;
+  pet_other?: number | null;
+  pet_other_details?: string | null;
   date: string;
   time_window: string;
   notes: string | null;
@@ -29,4 +34,6 @@ export type Booking = {
   recurrence_end_date?: string | null;
   estimated_price?: number | null;
   final_price?: number | null;
+  final_price_approved?: boolean | null;
+  final_price_approved_at?: string | null;
 };

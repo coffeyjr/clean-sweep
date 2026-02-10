@@ -27,26 +27,16 @@ export const ServicesPage = () => {
   const [quoteService, setQuoteService] = useState('Standard Clean');
   const [quoteBeds, setQuoteBeds] = useState('2');
   const [quoteBaths, setQuoteBaths] = useState('1');
-  const [quoteSqft, setQuoteSqft] = useState('1500');
 
   const quote = (() => {
-    const baseMap: Record<string, number> = {
-      'Standard Clean': 120,
-      'Deep Clean': 180,
-      'Move In/Out': 220
-    };
-    const base = baseMap[quoteService] ?? 140;
     const perBed = 25;
-    const perBath = 30;
-    const perSqft = 0.06;
+    const perBath = 50;
     const bedsValue = Number(quoteBeds);
     const bathsValue = Number(quoteBaths);
-    const sqftValue = Number(quoteSqft);
     const safeBeds = Number.isNaN(bedsValue) ? 0 : bedsValue;
     const safeBaths = Number.isNaN(bathsValue) ? 0 : bathsValue;
-    const safeSqft = Number.isNaN(sqftValue) ? 0 : sqftValue;
-    const estimate = base + safeBeds * perBed + safeBaths * perBath + safeSqft * perSqft;
-    const low = Math.max(estimate * 0.9, 80);
+    const estimate = safeBeds * perBed + safeBaths * perBath;
+    const low = estimate * 0.9;
     const high = estimate * 1.1;
     return { estimate, low, high };
   })();
@@ -215,7 +205,7 @@ export const ServicesPage = () => {
               <div>
                 <h3 className="text-xl font-semibold text-ink">Instant quote estimate</h3>
                 <p className="mt-1 text-sm text-slate-600">
-                  Quick estimate based on service type + bedrooms/bathrooms. Final pricing confirmed after review.
+                  Quick estimate based on $25 per bedroom and $50 per bathroom. Final pricing confirmed after onsite review.
                 </p>
               </div>
               <button
@@ -260,22 +250,12 @@ export const ServicesPage = () => {
                   onChange={(event) => setQuoteBaths(event.target.value)}
                 />
               </div>
-              <div>
-                <label className="label">Square footage</label>
-                <input
-                  className="input"
-                  type="number"
-                  min="0"
-                  value={quoteSqft}
-                  onChange={(event) => setQuoteSqft(event.target.value)}
-                />
-              </div>
               <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 md:col-span-2">
                 <p className="text-sm text-brand-700">Estimated range</p>
                 <p className="mt-2 text-2xl font-semibold text-ink">
                   ${Math.round(quote.low)} – ${Math.round(quote.high)}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">Base + per bed/bath estimate</p>
+                <p className="mt-1 text-xs text-slate-500">Per bed/bath estimate</p>
               </div>
             </div>
 
@@ -302,7 +282,7 @@ export const ServicesPage = () => {
                 <p className="text-xs uppercase tracking-wide text-slate-500">Good to Know</p>
                 <p className="mt-3 text-sm text-slate-600">
                   Final pricing may vary based on home condition, pets, and special requests. We&apos;ll confirm your
-                  exact quote before service.
+                  exact quote after the onsite evaluation.
                 </p>
                 <p className="mt-4 text-sm text-brand-700">Call or text (423) 470-1429 for a custom quote.</p>
               </div>
@@ -312,9 +292,9 @@ export const ServicesPage = () => {
               <Link
                 to={`/book?service=${encodeURIComponent(quoteService)}&beds=${encodeURIComponent(
                   quoteBeds
-                )}&baths=${encodeURIComponent(quoteBaths)}&sqft=${encodeURIComponent(
-                  quoteSqft
-                )}&estimate=${encodeURIComponent(Math.round(quote.estimate).toString())}`}
+                )}&baths=${encodeURIComponent(quoteBaths)}&estimate=${encodeURIComponent(
+                  Math.round(quote.estimate).toString()
+                )}`}
                 className="button"
                 onClick={() => setShowQuote(false)}
               >

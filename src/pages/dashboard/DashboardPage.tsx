@@ -187,6 +187,7 @@ export const DashboardPage = () => {
                   <th className="px-6 py-3 font-medium">Service</th>
                   <th className="px-6 py-3 font-medium">Sq ft</th>
                   <th className="px-6 py-3 font-medium">Beds/Baths</th>
+                  <th className="px-6 py-3 font-medium">Pets</th>
                   <th className="px-6 py-3 font-medium">Date</th>
                   <th className="px-6 py-3 font-medium">Time window</th>
                   <th className="px-6 py-3 font-medium">Recurring</th>
@@ -198,13 +199,13 @@ export const DashboardPage = () => {
               <tbody className="divide-y divide-slate-100 bg-white">
                 {loading ? (
                   <tr>
-                    <td colSpan={11} className="px-6 py-6 text-center text-slate-500">
+                    <td colSpan={12} className="px-6 py-6 text-center text-slate-500">
                       Loading bookings...
                     </td>
                   </tr>
                 ) : bookings.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="px-6 py-6 text-center text-slate-500">
+                    <td colSpan={12} className="px-6 py-6 text-center text-slate-500">
                       No bookings found.
                     </td>
                   </tr>
@@ -227,6 +228,21 @@ export const DashboardPage = () => {
                       <td className="px-6 py-4 text-slate-600">{booking.square_feet ?? '—'}</td>
                       <td className="px-6 py-4 text-slate-600">
                         {booking.bedrooms ?? '—'} / {booking.bathrooms ?? '—'}
+                      </td>
+                      <td className="px-6 py-4 text-slate-600">
+                        {booking.has_pets === null || booking.has_pets === undefined
+                          ? '—'
+                          : booking.has_pets
+                          ? [
+                              booking.pet_dogs ? `Dogs: ${booking.pet_dogs}` : null,
+                              booking.pet_cats ? `Cats: ${booking.pet_cats}` : null,
+                              booking.pet_other
+                                ? `Other: ${booking.pet_other}${booking.pet_other_details ? ` (${booking.pet_other_details})` : ''}`
+                                : null
+                            ]
+                              .filter(Boolean)
+                              .join(', ')
+                          : 'No'}
                       </td>
                       <td className="px-6 py-4 text-slate-600">{formatShortDate(booking.date)}</td>
                       <td className="px-6 py-4 text-slate-600">{booking.time_window}</td>

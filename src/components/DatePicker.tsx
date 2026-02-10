@@ -15,9 +15,10 @@ type DatePickerProps = {
   value: string;
   onChange: (value: string) => void;
   minDate?: Date;
+  disableWeekends?: boolean;
 };
 
-export const DatePicker = ({ value, onChange, minDate }: DatePickerProps) => {
+export const DatePicker = ({ value, onChange, minDate, disableWeekends }: DatePickerProps) => {
   const today = startOfDay(new Date());
   const min = minDate ? startOfDay(minDate) : today;
   const selectedDate = value ? new Date(`${value}T00:00:00`) : null;
@@ -83,6 +84,13 @@ export const DatePicker = ({ value, onChange, minDate }: DatePickerProps) => {
     );
   };
 
+  const isWeekend = (day: number) => {
+    if (!disableWeekends) return false;
+    const date = new Date(viewDate.getFullYear(), viewDate.getMonth(), day);
+    const dayOfWeek = date.getDay();
+    return dayOfWeek === 0 || dayOfWeek === 6;
+  };
+
   return (
     <div className="date-picker-wrapper" ref={containerRef}>
       <div className="flex items-center gap-2">
@@ -122,7 +130,7 @@ export const DatePicker = ({ value, onChange, minDate }: DatePickerProps) => {
               ))}
               {Array.from({ length: days }).map((_, index) => {
                 const day = index + 1;
-                const disabled = isBeforeMin(day);
+                const disabled = isBeforeMin(day) || isWeekend(day);
                 const selected = isSelected(day);
                 return (
                   <button

@@ -68,8 +68,8 @@ export const HomePage = () => {
                     label: 'Average customer rating'
                   },
                   {
-                    stat: '48hr',
-                    label: 'Fast booking turnaround'
+                    stat: '72hr',
+                    label: 'Minimum booking notice'
                   }
                 ].map((item) => (
                   <div

@@ -8,8 +8,9 @@ import { supabase } from '../lib/supabaseClient';
 import { Reveal } from '../components/Reveal';
 import { formatLongDateTime } from '../lib/dateFormat';
 import { formatPhone } from '../lib/formatPhone';
+import { SignaturePad } from '../components/SignaturePad';
 
-const timeWindows = ['8:00 AM - 11:00 AM', '11:00 AM - 2:00 PM', '2:00 PM - 5:00 PM'];
+const timeWindows = ['8:00 AM - 12:00 PM', '1:00 PM - 5:00 PM'];
 
 type BookingSnapshot = {
   id: string;
@@ -21,6 +22,9 @@ type BookingSnapshot = {
   time_window: string;
   notes: string | null;
   status: string;
+  final_price?: number | null;
+  final_price_approved?: boolean | null;
+  final_price_approved_at?: string | null;
 };
 
 export const ManageBookingPage = () => {
@@ -32,7 +36,14 @@ export const ManageBookingPage = () => {
   const [timeWindow, setTimeWindow] = useState('');
   const [additionalNotes, setAdditionalNotes] = useState('');
   const [bookedWindows, setBookedWindows] = useState<string[]>([]);
-  const minDate = useMemo(() => new Date(Date.now() + 24 * 60 * 60 * 1000), []);
+  const [approvalAccepted, setApprovalAccepted] = useState(false);
+  const [approvalSignature, setApprovalSignature] = useState('');
+  const [approvalError, setApprovalError] = useState('');
+  const [approving, setApproving] = useState(false);
+  const minDate = useMemo(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -112,6 +123,41 @@ export const ManageBookingPage = () => {
     setBooking((prev) => (prev ? { ...prev, status: 'cancelled' } : prev));
   };
 
+  const handleApprove = async () => {
+    if (!booking) return;
+    setApprovalError('');
+    if (!approvalAccepted) {
+      setApprovalError('Please accept the agreement to proceed.');
+      return;
+    }
+    if (!approvalSignature) {
+      setApprovalError('Please add your signature to approve.');
+      return;
+    }
+
+    setApproving(true);
+    const { data, error } = await supabase.functions.invoke('manage-booking', {
+      body: { action: 'approve', token, signature_image: approvalSignature }
+    });
+    if (error || !data?.ok) {
+      setApprovalError(data?.error ?? error?.message ?? 'Unable to approve final price.');
+      setApproving(false);
+      return;
+    }
+    toast.success('Final price approved. Your booking is confirmed!');
+    setBooking((prev) =>
+      prev
+        ? {
+            ...prev,
+            status: 'confirmed',
+            final_price_approved: true,
+            final_price_approved_at: data.booking?.final_price_approved_at ?? new Date().toISOString()
+          }
+        : prev
+    );
+    setApproving(false);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
@@ -146,7 +192,10 @@ export const ManageBookingPage = () => {
                     <div className="grid gap-4 md:grid-cols-2">
                       <div>
                         <label className="label">New date</label>
-                        <DatePicker value={date} minDate={minDate} onChange={setDate} />
+                        <DatePicker value={date} minDate={minDate} disableWeekends onChange={setDate} />
+                        <p className="mt-2 text-xs text-slate-500">
+                          Weekdays only. Select a date at least 3 days (72 hours) out.
+                        </p>
                       </div>
                       <div>
                         <label className="label">New time window</label>
@@ -188,6 +237,43 @@ export const ManageBookingPage = () => {
                         Cancel booking
                       </button>
                     </div>
+                    {booking.final_price ? (
+                      <div className="rounded-xl border border-brand-100 bg-brand-50 p-5 text-sm text-brand-700">
+                        <p className="text-xs uppercase tracking-[0.25em] text-brand-600">Final price approval</p>
+                        <p className="mt-2 text-2xl font-semibold text-ink">${booking.final_price}</p>
+                        {booking.final_price_approved ? (
+                          <p className="mt-2 text-xs text-slate-600">
+                            Approved {booking.final_price_approved_at ? `on ${new Date(booking.final_price_approved_at).toLocaleDateString()}` : ''}.
+                          </p>
+                        ) : (
+                          <>
+                            <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 text-xs text-slate-600">
+                              By approving, you agree to the final price and service agreement.
+                            </div>
+                            <label className="mt-3 flex items-center gap-2 text-xs text-slate-700">
+                              <input
+                                type="checkbox"
+                                checked={approvalAccepted}
+                                onChange={(event) => setApprovalAccepted(event.target.checked)}
+                              />
+                              I agree to the final price and service agreement.
+                            </label>
+                            <div className="mt-4">
+                              <label className="label">Signature</label>
+                              <SignaturePad onChange={(value) => setApprovalSignature(value ?? '')} />
+                            </div>
+                            {approvalError && <p className="mt-2 text-xs text-rose-500">{approvalError}</p>}
+                            <button className="button mt-4" onClick={handleApprove} disabled={approving}>
+                              {approving ? 'Approving...' : 'Approve final price'}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                        Final price will appear here after the onsite evaluation.
+                      </div>
+                    )}
                   </>
                 )}
               </div>

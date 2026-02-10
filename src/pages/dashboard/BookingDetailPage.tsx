@@ -19,6 +19,7 @@ export const BookingDetailPage = () => {
   const [showDelete, setShowDelete] = useState(false);
   const [showManageLink, setShowManageLink] = useState(false);
   const [finalPrice, setFinalPrice] = useState('');
+  const [sendingApproval, setSendingApproval] = useState(false);
 
   const loadBooking = async () => {
     if (!id) return;
@@ -80,6 +81,25 @@ export const BookingDetailPage = () => {
     }
     toast.success('Final price updated.');
     setBooking({ ...booking, final_price: value });
+  };
+
+  const handleSendApproval = async () => {
+    if (!booking) return;
+    if (!booking.final_price) {
+      toast.error('Set a final price first.');
+      return;
+    }
+    setSendingApproval(true);
+    const { data, error } = await supabase.functions.invoke('send-booking-email', {
+      body: { action: 'request-approval', booking_id: booking.id }
+    });
+    if (error || !data?.ok) {
+      toast.error(data?.error ?? error?.message ?? 'Unable to send approval email.');
+      setSendingApproval(false);
+      return;
+    }
+    toast.success('Approval email sent.');
+    setSendingApproval(false);
   };
 
   const manageLink = booking?.manage_token
@@ -148,6 +168,22 @@ export const BookingDetailPage = () => {
                   Beds: {booking.bedrooms ?? '—'} | Baths: {booking.bathrooms ?? '—'} | Sq ft:{' '}
                   {booking.square_feet ?? '—'}
                 </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Pets:{' '}
+                  {booking.has_pets === null || booking.has_pets === undefined
+                    ? '—'
+                    : booking.has_pets
+                    ? [
+                        booking.pet_dogs ? `Dogs: ${booking.pet_dogs}` : null,
+                        booking.pet_cats ? `Cats: ${booking.pet_cats}` : null,
+                        booking.pet_other
+                          ? `Other: ${booking.pet_other}${booking.pet_other_details ? ` (${booking.pet_other_details})` : ''}`
+                          : null
+                      ]
+                        .filter(Boolean)
+                        .join(', ')
+                    : 'No'}
+                </p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Location</p>
@@ -174,6 +210,12 @@ export const BookingDetailPage = () => {
                   <p className="mt-1 text-sm text-slate-600">
                     Final: {booking.final_price ? `$${booking.final_price}` : 'Not set'}
                   </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Approval:{' '}
+                    {booking.final_price_approved
+                      ? `Approved${booking.final_price_approved_at ? ` (${new Date(booking.final_price_approved_at).toLocaleDateString()})` : ''}`
+                      : 'Pending'}
+                  </p>
                   <div className="mt-3 flex items-center gap-2">
                     <input
                       className="input h-9 w-28 py-1.5"
@@ -187,14 +229,21 @@ export const BookingDetailPage = () => {
                     <button className="button-outline h-9 px-3" onClick={handleFinalPriceSave}>
                       Save
                     </button>
+                    <button
+                      className="button h-9 px-3"
+                      onClick={handleSendApproval}
+                      disabled={sendingApproval || !booking.final_price || booking.final_price_approved}
+                    >
+                      {sendingApproval ? 'Sending...' : 'Send approval email'}
+                    </button>
                   </div>
                 </div>
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                   <p className="text-xs uppercase tracking-wide text-slate-500">Manage link</p>
                   <p className="mt-2 text-sm text-ink">
-                    {booking.manage_token_expires_at
-                      ? `Expires ${new Date(booking.manage_token_expires_at).toLocaleString()}`
-                      : 'Not set'}
+                    {booking.status === 'completed'
+                      ? 'Expired (completed)'
+                      : 'Expires after completion'}
                   </p>
                 </div>
               </div>

@@ -17,9 +17,10 @@ export const ServiceAreaPage = () => {
                 </span>
                 <span className="h-[1px] w-20 bg-brand-200" />
               </div>
-              <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Greene County, TN and beyond</h1>
+              <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Greene County, TN and nearby areas</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
-                We focus locally so your appointments get faster confirmations and consistent care.
+                We focus locally so your appointments get faster confirmations and consistent care. Washington County
+                requests are welcome while we expand coverage.
               </p>
             </Reveal>
           </div>

@@ -9,16 +9,16 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey, {
 });
 
 type RequestBody = {
-  action: 'get' | 'update' | 'cancel';
+  action: 'get' | 'update' | 'cancel' | 'approve';
   token: string;
   date?: string;
   time_window?: string;
   additional_notes?: string;
+  signature_image?: string;
 };
 
-const isExpired = (expiresAt?: string | null) => {
-  if (!expiresAt) return true;
-  return new Date(expiresAt).getTime() < Date.now();
+const isExpired = (booking: { status?: string | null }) => {
+  return booking.status === 'completed';
 };
 
 const corsHeaders = {
@@ -52,7 +52,7 @@ serve(async (req) => {
       });
     }
 
-    if (isExpired(booking.manage_token_expires_at)) {
+    if (isExpired(booking)) {
       return new Response(JSON.stringify({ ok: false, error: 'This link has expired.' }), {
         status: 410,
         headers: { 'Content-Type': 'application/json', ...corsHeaders }
@@ -72,7 +72,10 @@ serve(async (req) => {
             date: booking.date,
             time_window: booking.time_window,
             notes: booking.notes,
-            status: booking.status
+            status: booking.status,
+            final_price: booking.final_price,
+            final_price_approved: booking.final_price_approved,
+            final_price_approved_at: booking.final_price_approved_at
           }
         }),
         { headers: { 'Content-Type': 'application/json', ...corsHeaders } }
@@ -134,6 +137,54 @@ serve(async (req) => {
             time_window: body.time_window,
             notes: combinedNotes,
             status: booking.status
+          }
+        }),
+        { headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+      );
+    }
+
+    if (body.action === 'approve') {
+      if (!booking.final_price) {
+        return new Response(JSON.stringify({ ok: false, error: 'Final price not set yet.' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
+        });
+      }
+      if (!body.signature_image) {
+        return new Response(JSON.stringify({ ok: false, error: 'Signature required.' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
+        });
+      }
+
+      const { error: updateError } = await supabase
+        .from('bookings')
+        .update({
+          status: 'confirmed',
+          agreement_accepted: true,
+          signature: null,
+          signature_image: body.signature_image,
+          final_price_approved: true,
+          final_price_approved_at: new Date().toISOString()
+        })
+        .eq('id', booking.id);
+
+      if (updateError) {
+        return new Response(JSON.stringify({ ok: false, error: updateError.message }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
+        });
+      }
+
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          booking: {
+            id: booking.id,
+            status: 'confirmed',
+            final_price: booking.final_price,
+            final_price_approved: true,
+            final_price_approved_at: new Date().toISOString()
           }
         }),
         { headers: { 'Content-Type': 'application/json', ...corsHeaders } }

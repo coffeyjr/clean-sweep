@@ -15,11 +15,15 @@ const faqs = [
   },
   {
     q: 'How do I reschedule or cancel?',
-    a: 'Your confirmation email includes a Manage Booking link where you can reschedule, add notes, or cancel.'
+    a: 'Your confirmation email includes a Manage Booking link where you can reschedule, add notes, or cancel. We ask for at least 24 hours notice for cancellations.'
   },
   {
     q: 'Will I get a confirmation?',
     a: 'Yes. You will receive a booking confirmation email right away, plus updates if the status changes.'
+  },
+  {
+    q: 'What payment methods do you accept?',
+    a: 'Most clients pay by cash or check at the time of service.'
   },
   {
     q: 'What supplies do you bring?',
@@ -27,7 +31,7 @@ const faqs = [
   },
   {
     q: 'How far out can I book?',
-    a: 'We accept bookings in advance and keep recurring schedules filled up to 8 weeks ahead.'
+    a: 'We book Monday through Friday, 8:00 AM to 5:00 PM. New requests require at least 3 days (72 hours) notice, and recurring schedules can be set up to 8 weeks ahead.'
   }
 ];
 
