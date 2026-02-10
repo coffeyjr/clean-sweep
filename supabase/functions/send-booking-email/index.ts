@@ -252,7 +252,13 @@ serve(async (req) => {
       const previousFinalPrice = payload.old_record?.final_price as number | null | undefined;
       const currentFinalPrice = booking.final_price as number | null | undefined;
 
-      if (!previousFinalPrice && currentFinalPrice && current !== 'confirmed') {
+      if (
+        !previousFinalPrice &&
+        currentFinalPrice &&
+        current !== 'confirmed' &&
+        current !== 'completed' &&
+        !booking.final_price_approved
+      ) {
         await sendEmail({
           to: booking.email,
           subject: 'Please approve your final price',
