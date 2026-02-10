@@ -54,7 +54,15 @@ type WebhookPayload = {
   booking_id?: string;
 };
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
+};
+
 serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
   try {
     const payload = (await req.json()) as WebhookPayload;
     const record = payload.record ?? {};
@@ -67,7 +75,7 @@ serve(async (req) => {
     if (!bookingId) {
       return new Response(JSON.stringify({ ok: false, error: 'Missing booking id' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
     }
 
@@ -80,7 +88,7 @@ serve(async (req) => {
     if (error || !booking) {
       return new Response(JSON.stringify({ ok: false, error: error?.message ?? 'Booking not found' }), {
         status: 404,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
     }
 
@@ -132,7 +140,7 @@ serve(async (req) => {
     const canManage = Boolean(manageLink) && booking.status !== 'completed';
 
     const logoUrl = siteUrl ? `${siteUrl}/clean-sweep-logo-512.png` : '';
-    const emailShell = (title: string, body: string) => `
+    const emailShell = (title: string, body: string, buttonLabel = 'Manage your appointment') => `
       <div style="background:#f3f6f9;padding:24px 0;font-family:'Plus Jakarta Sans', Arial, Helvetica, sans-serif;color:#0b1f17;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e5e7eb;">
           <div style="padding:22px 26px;background:#013662;color:#ffffff;">
@@ -147,7 +155,7 @@ serve(async (req) => {
           <div style="padding:26px;">
             <h2 style="margin:0 0 10px;font-size:20px;color:#013662;">${title}</h2>
             ${body}
-            ${canManage ? `<p style="margin-top:18px;"><a href="${manageLink}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">Manage your booking</a></p>` : ''}
+            ${canManage ? `<p style="margin-top:18px;"><a href="${manageLink}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">${buttonLabel}</a></p>` : ''}
           </div>
           <div style="padding:14px 26px;background:#f8fafc;font-size:12px;color:#6b7280;">
             Clean Sweep | (423) 470-1429 | sgosnell81317@gmail.com
@@ -160,7 +168,7 @@ serve(async (req) => {
       if (!booking.final_price) {
         return new Response(JSON.stringify({ ok: false, error: 'Final price not set yet.' }), {
           status: 400,
-          headers: { 'Content-Type': 'application/json' }
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
         });
       }
       await sendEmail({
@@ -176,21 +184,22 @@ serve(async (req) => {
               <strong>Final price:</strong> $${booking.final_price}
             </div>
             ${baseDetails}
-          `
+          `,
+          'Review & sign to confirm'
         )
       });
 
       return new Response(JSON.stringify({ ok: true }), {
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
     }
 
     if (eventType === 'INSERT') {
-      const subject = 'We received your booking request';
+      const subject = 'We received your cleaning request';
       const html = emailShell(
-        'Thanks for booking with Clean Sweep',
+        'Thanks for your request',
         `
-          <p style="margin:0 0 10px;color:#374151;font-size:14px;">We received your request and will confirm availability shortly.</p>
+          <p style="margin:0 0 10px;color:#374151;font-size:14px;">We’ve received your request and will schedule an onsite evaluation to confirm the final price and timing. We’ll follow up within one business day.</p>
           <p style="margin:0 0 16px;color:#6b7280;font-size:13px;">Your estimate is preliminary. Final pricing is confirmed after the onsite evaluation.</p>
           ${baseDetails}
           <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
@@ -240,7 +249,8 @@ serve(async (req) => {
                 <strong>Final price:</strong> $${currentFinalPrice}
               </div>
               ${baseDetails}
-            `
+            `,
+            'Review & sign to confirm'
           )
         });
       }
@@ -251,13 +261,13 @@ serve(async (req) => {
             to: booking.email,
             subject: 'Thank you for choosing Clean Sweep',
             html: emailShell(
-              'Thank you for your cleaning!',
+              'Thanks for having us',
               `
                 <p style="margin:0 0 12px;color:#374151;font-size:14px;">
-                  It was a pleasure caring for your home today. We&apos;re grateful you trusted Clean Sweep.
+                  We appreciate the opportunity to care for your home.
                 </p>
                 <p style="margin:0 0 16px;color:#374151;font-size:14px;">
-                  If you have a moment, we&apos;d love a review on Google or Facebook to help neighbors find us.
+                  If you have a moment, a review on Google or Facebook helps us tremendously.
                 </p>
                 ${baseDetails}
                 <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
@@ -270,13 +280,13 @@ serve(async (req) => {
           const subject = current === 'confirmed' ? 'Your cleaning is confirmed' : `Your booking is now ${current}`;
           const statusMessage =
             current === 'confirmed'
-              ? 'Great news — your appointment is confirmed! We’ll see you soon.'
+              ? 'Your final price has been approved and your appointment is confirmed. We’ll see you soon!'
               : `Your booking status changed from <strong>${previous}</strong> to <strong>${current}</strong>.`;
           await sendEmail({
             to: booking.email,
             subject,
             html: emailShell(
-              'Booking status updated',
+              current === 'confirmed' ? 'You’re confirmed' : 'Booking status updated',
               `
                 <p style="margin:0 0 16px;color:#374151;font-size:14px;">${statusMessage}</p>
                 ${baseDetails}
@@ -291,13 +301,13 @@ serve(async (req) => {
     }
 
     return new Response(JSON.stringify({ ok: true }), {
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json', ...corsHeaders }
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     return new Response(JSON.stringify({ ok: false, error: message }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json', ...corsHeaders }
     });
   }
 });
