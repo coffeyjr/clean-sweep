@@ -64,7 +64,7 @@ export const DashboardPage = () => {
 
     if (error) {
       console.error(error);
-      toast.error('Unable to load bookings.');
+      toast.error('Unable to load requests.');
       setLoading(false);
       return;
     }
@@ -88,12 +88,12 @@ export const DashboardPage = () => {
       <main className="mx-auto max-w-7xl px-6 py-10">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="font-display text-3xl text-ink">Bookings</h1>
-            <p className="text-sm text-slate-600">{filteredCount} matching bookings</p>
+            <h1 className="font-display text-3xl text-ink">Requests</h1>
+            <p className="text-sm text-slate-600">{filteredCount} matching requests</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link to="/dashboard/new" className="button">
-              New booking
+              New request
             </Link>
             <button
               className="button-outline"
@@ -101,9 +101,9 @@ export const DashboardPage = () => {
                 setGenerating(true);
                 const { data, error } = await supabase.functions.invoke('generate-recurring-bookings', { body: {} });
                 if (error || !data?.ok) {
-                  toast.error(data?.error ?? error?.message ?? 'Failed to generate recurring bookings.');
+                  toast.error(data?.error ?? error?.message ?? 'Failed to generate recurring requests.');
                 } else {
-                  toast.success(`Generated ${data.created ?? 0} bookings.`);
+                  toast.success(`Generated ${data.created ?? 0} requests.`);
                   loadBookings();
                 }
                 setGenerating(false);
@@ -179,9 +179,9 @@ export const DashboardPage = () => {
         <Reveal delay={120}>
         <section className="mt-6 space-y-3">
           {loading ? (
-            <div className="card p-6 text-center text-slate-500">Loading bookings...</div>
+            <div className="card p-6 text-center text-slate-500">Loading requests...</div>
           ) : bookings.length === 0 ? (
-            <div className="card p-6 text-center text-slate-500">No bookings found.</div>
+            <div className="card p-6 text-center text-slate-500">No requests found.</div>
           ) : (
             bookings.map((booking) => {
               const estimateRange = booking.estimated_price

@@ -205,7 +205,7 @@ export const NewBookingPage = () => {
       return;
     }
 
-    toast.success('Booking created.');
+    toast.success('Request created.');
     navigate('/dashboard');
   };
 
@@ -213,8 +213,8 @@ export const NewBookingPage = () => {
     <div className="min-h-screen bg-slate-50">
       <DashboardHeader />
       <main className="mx-auto max-w-4xl px-6 py-10">
-        <h1 className="font-display text-3xl text-ink">Create booking</h1>
-        <p className="mt-2 text-sm text-slate-600">Use this form to add a booking on behalf of a client.</p>
+        <h1 className="font-display text-3xl text-ink">Create request</h1>
+        <p className="mt-2 text-sm text-slate-600">Use this form to add a request on behalf of a client.</p>
         <Reveal>
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="grid gap-4 md:grid-cols-2">
@@ -531,7 +531,7 @@ export const NewBookingPage = () => {
           </div>
           <div className="flex gap-3">
             <button className="button" type="submit" disabled={submitting}>
-              {submitting ? 'Saving...' : 'Create booking'}
+              {submitting ? 'Saving...' : 'Create request'}
             </button>
             <button className="button-outline" type="button" onClick={() => navigate('/dashboard')}>
               Cancel

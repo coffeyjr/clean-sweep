@@ -27,7 +27,7 @@ export const BookingDetailPage = () => {
     const { data, error } = await supabase.from('bookings').select('*').eq('id', id).single();
     if (error) {
       console.error(error);
-      toast.error('Unable to load booking.');
+      toast.error('Unable to load request.');
       setLoading(false);
       return;
     }
@@ -60,10 +60,10 @@ export const BookingDetailPage = () => {
     const { error } = await supabase.from('bookings').delete().eq('id', booking.id);
     if (error) {
       console.error(error);
-      toast.error('Unable to delete booking.');
+      toast.error('Unable to delete request.');
       return;
     }
-    toast.success('Booking deleted.');
+    toast.success('Request deleted.');
     navigate('/dashboard');
   };
 
@@ -126,12 +126,12 @@ export const BookingDetailPage = () => {
       <main className="mx-auto max-w-4xl px-6 py-10">
         <div className="mb-6">
           <Link to="/dashboard" className="text-sm text-brand-700">
-            ← Back to bookings
+            ← Back to requests
           </Link>
         </div>
 
         {loading || !booking ? (
-          <div className="card p-8 text-center text-slate-500">Loading booking...</div>
+          <div className="card p-8 text-center text-slate-500">Loading request...</div>
         ) : (
           <Reveal>
             <div className="card p-8 space-y-6">
@@ -139,7 +139,7 @@ export const BookingDetailPage = () => {
                 <div>
                   <h1 className="font-display text-3xl text-ink">{booking.full_name}</h1>
                   <p className="text-sm text-slate-600">
-                    Booking ID: <span className="font-semibold text-ink">{booking.id}</span>
+                    Request ID: <span className="font-semibold text-ink">{booking.id}</span>
                   </p>
                 </div>
                 <div>
@@ -216,7 +216,7 @@ export const BookingDetailPage = () => {
                   {approvalPending
                     ? 'Final price is ready for approval.'
                     : booking.status === 'confirmed'
-                    ? 'Booking is confirmed.'
+                      ? 'Request is confirmed.'
                     : booking.status === 'completed'
                     ? 'Cleaning completed.'
                     : 'Request received.'}
@@ -228,7 +228,7 @@ export const BookingDetailPage = () => {
                   {formatLongDateTime(booking.date, booking.time_window)}
                 </p>
                 <p className="mt-1 text-sm text-slate-600">
-                  {booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time cleaning'}
+                  {booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time request'}
                 </p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
@@ -365,7 +365,7 @@ export const BookingDetailPage = () => {
                   View manage link
                 </button>
                 <button className="button-outline" onClick={() => setShowDelete(true)}>
-                  Delete booking
+                  Delete request
                 </button>
               </div>
             </div>
@@ -378,9 +378,9 @@ export const BookingDetailPage = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
           <Reveal>
             <div className="card max-w-md p-6">
-            <h2 className="text-lg font-semibold text-ink">Delete booking?</h2>
+            <h2 className="text-lg font-semibold text-ink">Delete request?</h2>
             <p className="mt-2 text-sm text-slate-600">
-              This action cannot be undone. The booking will be permanently removed.
+              This action cannot be undone. The request will be permanently removed.
             </p>
             <div className="mt-6 flex gap-3">
               <button className="button-outline" onClick={() => setShowDelete(false)}>
@@ -399,7 +399,7 @@ export const BookingDetailPage = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
           <Reveal>
             <div className="card max-w-md p-6">
-              <h2 className="text-lg font-semibold text-ink">Manage booking link</h2>
+              <h2 className="text-lg font-semibold text-ink">Manage request link</h2>
               <p className="mt-2 text-sm text-slate-600">
                 Share this with the customer so they can reschedule or cancel.
               </p>
