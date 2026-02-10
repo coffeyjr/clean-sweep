@@ -37,7 +37,7 @@ export const DeepCleanPage = () => {
               </p>
               <div className="mt-6 flex flex-wrap gap-4">
                 <Link to="/book?service=Deep%20Clean" className="button">
-                  Book now
+                  Request now
                 </Link>
                 <Link to="/services" className="button-outline">
                   Back to services
@@ -182,7 +182,7 @@ export const DeepCleanPage = () => {
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link to="/book?service=Deep%20Clean" className="button">
-                  Start booking
+                  Request a cleaning
                 </Link>
                 <Link to="/services" className="button-outline">
                   Compare services

@@ -60,7 +60,7 @@ export const ServicesPage = () => {
               </p>
               <div className="mt-6 flex flex-wrap gap-4">
                 <Link to="/book" className="button">
-                  Book now
+                  Request now
                 </Link>
                 <button className="button-outline" onClick={() => setShowQuote(true)}>
                   Get pricing estimate
@@ -187,7 +187,7 @@ export const ServicesPage = () => {
                     Share your priorities and we&apos;ll tailor a checklist that fits your home.
                   </p>
                   <Link to="/book" className="button mt-5 w-full">
-                    Request a booking
+                    Request a cleaning
                   </Link>
                   <p className="mt-4 text-xs text-slate-500">Or call/text (423) 470-1429.</p>
                 </div>
@@ -298,7 +298,7 @@ export const ServicesPage = () => {
                 className="button"
                 onClick={() => setShowQuote(false)}
               >
-                Book this cleaning
+                Request this cleaning
               </Link>
               <button className="button-outline" onClick={() => setShowQuote(false)}>
                 Close

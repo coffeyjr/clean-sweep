@@ -51,7 +51,7 @@ export const HomePage = () => {
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link to="/book" className="button">
-                  Book a Cleaning
+                  Request a Cleaning
                 </Link>
                 <Link to="/services" className="button-outline">
                   View Services
@@ -217,7 +217,7 @@ export const HomePage = () => {
                   </p>
                 </div>
                 <Link to="/book" className="button-outline">
-                  Book now
+                  Request now
                 </Link>
               </div>
             </Reveal>
@@ -293,7 +293,7 @@ export const HomePage = () => {
                 to="/book"
                 className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
               >
-                Book your cleaning
+                Request your cleaning
               </Link>
             </Reveal>
           </div>

@@ -433,9 +433,9 @@ export const BookingPage = () => {
                 <Link to="/" className="button">
                   Done
                 </Link>
-                <button className="button-outline" onClick={() => setConfirmation(null)}>
-                  Book another cleaning
-                </button>
+              <button className="button-outline" onClick={() => setConfirmation(null)}>
+                  Request another cleaning
+              </button>
               </div>
             </div>
             </div>
@@ -453,7 +453,7 @@ export const BookingPage = () => {
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <Reveal>
             <div>
-            <h1 className="font-display text-3xl text-ink">Book your cleaning</h1>
+            <h1 className="font-display text-3xl text-ink">Request your cleaning</h1>
             <p className="mt-3 text-slate-600">
               Complete the form and we will confirm availability within one business day.
             </p>
@@ -477,7 +477,7 @@ export const BookingPage = () => {
                 Final pricing confirmed after onsite evaluation.
               </p>
             </div>
-            <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+            <form id="booking-form" className="mt-8 space-y-6" onSubmit={handleSubmit}>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className="label">Full name *</label>
@@ -755,7 +755,7 @@ export const BookingPage = () => {
                   />
                 </div>
               </div>
-              <button className="button w-full" type="submit" disabled={submitting}>
+              <button className="button w-full hidden lg:inline-flex" type="submit" disabled={submitting}>
                 {submitting ? 'Submitting...' : 'Submit booking request'}
               </button>
             </form>
@@ -773,6 +773,14 @@ export const BookingPage = () => {
               <div className="mt-6 rounded-xl bg-brand-50 p-4 text-sm text-brand-700">
                 Payment is typically by cash or check at the time of service.
               </div>
+              <button
+                className="button mt-6 w-full lg:hidden"
+                type="submit"
+                form="booking-form"
+                disabled={submitting}
+              >
+                {submitting ? 'Submitting...' : 'Submit booking request'}
+              </button>
               <div className="mt-6 rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700">
                 <p className="text-xs uppercase tracking-[0.25em] text-brand-600">Estimated price</p>
                 {estimate.estimate > 0 ? (

@@ -38,7 +38,7 @@ export const MoveInOutPage = () => {
               </p>
               <div className="mt-6 flex flex-wrap gap-4">
                 <Link to="/book?service=Move%20In%2FOut" className="button">
-                  Book now
+                  Request now
                 </Link>
                 <Link to="/services" className="button-outline">
                   Back to services
@@ -183,7 +183,7 @@ export const MoveInOutPage = () => {
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link to="/book?service=Move%20In%2FOut" className="button">
-                  Start booking
+                  Request a cleaning
                 </Link>
                 <Link to="/services" className="button-outline">
                   Compare services
