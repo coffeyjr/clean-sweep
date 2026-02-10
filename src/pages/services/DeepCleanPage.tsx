@@ -11,7 +11,10 @@ import {
   HomeIcon,
   StarIcon,
   TrimIcon,
-  WindowIcon
+  WindowIcon,
+  CheckIcon,
+  PlusIcon,
+  InfoIcon
 } from '../../components/ListIcons';
 
 export const DeepCleanPage = () => {
@@ -30,10 +33,10 @@ export const DeepCleanPage = () => {
               </div>
               <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">A detailed reset for every room</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
-                Best for seasonal resets, first-time visits, or when you want extra detail in hard-to-reach places.
+                Best for seasonal resets or first-time visits when you want every room detailed beyond routine upkeep.
               </p>
               <div className="mt-6 flex flex-wrap gap-4">
-                <Link to="/book" className="button">
+                <Link to="/book?service=Deep%20Clean" className="button">
                   Book now
                 </Link>
                 <Link to="/services" className="button-outline">
@@ -73,9 +76,9 @@ export const DeepCleanPage = () => {
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
                     { text: 'Baseboards + trim detailing', icon: TrimIcon },
-                    { text: 'Inside appliance wipe-down', icon: FridgeIcon },
+                    { text: 'Inside appliance wipe-downs', icon: FridgeIcon },
                     { text: 'Blinds, vents, and fixtures cleaned', icon: WindowIcon },
-                    { text: 'Extra attention to buildup areas', icon: StarIcon }
+                    { text: 'Extra focus on buildup and grout', icon: StarIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -96,7 +99,7 @@ export const DeepCleanPage = () => {
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
                     { text: 'Seasonal or quarterly refreshes', icon: CalendarIcon },
-                    { text: 'First-time cleans and resets', icon: SparkleIcon },
+                    { text: 'First-time cleans or resets', icon: SparkleIcon },
                     { text: 'Homes needing extra detail work', icon: HomeIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
@@ -121,8 +124,8 @@ export const DeepCleanPage = () => {
                   title: 'Detail focus',
                   items: [
                     { text: 'Baseboards, doors, trim', icon: TrimIcon },
-                    { text: 'Fixtures and vents', icon: DustIcon },
-                    { text: 'Corners and buildup zones', icon: StarIcon }
+                    { text: 'Fixtures, vents, and fans', icon: DustIcon },
+                    { text: 'Corners, grout, and buildup zones', icon: StarIcon }
                   ]
                 },
                 {
@@ -134,14 +137,20 @@ export const DeepCleanPage = () => {
                   ]
                 },
                 {
-                  title: 'Best timing',
+                  title: 'Good to know',
                   items: [
                     { text: 'Seasonal resets', icon: CalendarIcon },
                     { text: 'First-time cleans', icon: StarIcon },
                     { text: 'Before special events', icon: CalendarIcon }
                   ]
                 }
-              ].map((block) => (
+              ].map((block) => {
+                const ItemIcon = block.title.includes('Add-on')
+                  ? PlusIcon
+                  : block.title.includes('Good to know')
+                    ? InfoIcon
+                    : CheckIcon;
+                return (
                 <div
                   key={block.title}
                   className="rounded-3xl border border-slate-100 bg-white p-6 shadow-soft"
@@ -151,14 +160,15 @@ export const DeepCleanPage = () => {
                     {block.items.map((item) => (
                       <li key={item.text} className="flex items-center gap-3">
                         <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <item.icon className="h-3.5 w-3.5" />
+                          <ItemIcon className="h-3.5 w-3.5" />
                         </span>
                         <span>{item.text}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
-              ))}
+              );
+              })}
             </div>
           </div>
         </section>
@@ -168,10 +178,10 @@ export const DeepCleanPage = () => {
             <div className="accent-card p-8 md:-mt-8">
               <h3 className="text-xl font-semibold text-ink">Pricing guidance</h3>
               <p className="mt-3 text-sm text-slate-600">
-                Deep cleans are priced by size and condition. We confirm scope before arrival.
+                Deep cleans are priced by size and level of detail. We confirm scope before arrival.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/book" className="button">
+                <Link to="/book?service=Deep%20Clean" className="button">
                   Start booking
                 </Link>
                 <Link to="/services" className="button-outline">

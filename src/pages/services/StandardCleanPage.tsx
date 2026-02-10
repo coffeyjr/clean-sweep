@@ -7,6 +7,8 @@ import {
   BedIcon,
   FridgeIcon,
   KitchenIcon,
+  CheckIcon,
+  PlusIcon,
   RestroomIcon,
   VacuumIcon,
   WindowIcon,
@@ -15,7 +17,8 @@ import {
   NoteIcon,
   HomeIcon,
   SparkleIcon,
-  UsersIcon
+  UsersIcon,
+  InfoIcon
 } from '../../components/ListIcons';
 
 export const StandardCleanPage = () => {
@@ -34,11 +37,11 @@ export const StandardCleanPage = () => {
               </div>
               <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Reliable upkeep for busy schedules</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
-                Perfect for weekly or bi-weekly maintenance. Keep kitchens, baths, and living spaces consistently
-                refreshed.
+                Designed for routine upkeep. We keep kitchens, baths, and living areas consistently refreshed between
+                visits.
               </p>
               <div className="mt-6 flex flex-wrap gap-4">
-                <Link to="/book" className="button">
+                <Link to="/book?service=Standard%20Clean" className="button">
                   Book now
                 </Link>
                 <Link to="/services" className="button-outline">
@@ -77,10 +80,10 @@ export const StandardCleanPage = () => {
                 <h2 className="text-lg font-semibold text-ink">What&apos;s included</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Kitchen + bathroom wipe-down', icon: RestroomIcon },
+                    { text: 'Kitchen + bathroom wipe-downs', icon: RestroomIcon },
                     { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
-                    { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
-                    { text: 'Beds made and tidy reset', icon: BedIcon }
+                    { text: 'Light dusting on reachable surfaces', icon: SparkleIcon },
+                    { text: 'Beds made + common areas reset', icon: BedIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -91,7 +94,7 @@ export const StandardCleanPage = () => {
                   ))}
                 </ul>
                 <p className="mt-4 text-sm text-slate-600">
-                  We focus on consistency, so your home stays fresh between visits with no surprises.
+                  Consistency is the priority so your home stays tidy and ready between visits.
                 </p>
               </div>
             </Reveal>
@@ -100,9 +103,9 @@ export const StandardCleanPage = () => {
                 <h2 className="text-lg font-semibold text-ink">Ideal for</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Recurring maintenance schedules', icon: CalendarIcon },
+                    { text: 'Weekly or bi-weekly maintenance', icon: CalendarIcon },
                     { text: 'Busy households and families', icon: UsersIcon },
-                    { text: 'Homes that stay fairly tidy week-to-week', icon: HomeIcon }
+                    { text: 'Homes that stay tidy between visits', icon: HomeIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -125,9 +128,9 @@ export const StandardCleanPage = () => {
                 {
                   title: 'Room checklist',
                   items: [
-                    { text: 'Kitchen surfaces + sink', icon: KitchenIcon },
+                    { text: 'Kitchen counters + sink', icon: KitchenIcon },
                     { text: 'Bathrooms cleaned + mirrors', icon: RestroomIcon },
-                    { text: 'Floors vacuumed/mopped', icon: VacuumIcon }
+                    { text: 'Living areas dusted + reset', icon: SparkleIcon }
                   ]
                 },
                 {
@@ -146,7 +149,13 @@ export const StandardCleanPage = () => {
                     { text: 'Flexible scheduling', icon: CalendarIcon }
                   ]
                 }
-              ].map((block) => (
+              ].map((block) => {
+                const ItemIcon = block.title.includes('Add-on')
+                  ? PlusIcon
+                  : block.title.includes('Good to know')
+                    ? InfoIcon
+                    : CheckIcon;
+                return (
                 <div
                   key={block.title}
                   className="rounded-3xl border border-slate-100 bg-white p-6 shadow-soft"
@@ -156,14 +165,15 @@ export const StandardCleanPage = () => {
                     {block.items.map((item) => (
                       <li key={item.text} className="flex items-center gap-3">
                         <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <item.icon className="h-3.5 w-3.5" />
+                          <ItemIcon className="h-3.5 w-3.5" />
                         </span>
                         <span>{item.text}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
-              ))}
+              );
+              })}
             </div>
           </div>
         </section>
@@ -173,10 +183,10 @@ export const StandardCleanPage = () => {
             <div className="accent-card p-8 md:-mt-8">
               <h3 className="text-xl font-semibold text-ink">Pricing guidance</h3>
               <p className="mt-3 text-sm text-slate-600">
-                Final pricing depends on size, condition, and add-ons. We confirm everything before your visit.
+                Standard cleans are priced by home size and frequency. We confirm everything before your visit.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/book" className="button">
+                <Link to="/book?service=Standard%20Clean" className="button">
                   Start booking
                 </Link>
                 <Link to="/services" className="button-outline">

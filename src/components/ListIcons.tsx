@@ -29,6 +29,7 @@ import {
   faCheckCircle as faCheckCircleRegular,
   faClock as faClockRegular,
   faHouse as faHouseRegular,
+  faLightbulb as faLightbulbRegular,
   faNoteSticky as faNoteStickyRegular,
   faPlusSquare as faPlusSquareRegular,
   faQuestionCircle as faQuestionCircleRegular,
@@ -206,7 +207,7 @@ export const PlusIcon = ({ className }: IconProps) => (
 );
 
 export const InfoIcon = ({ className }: IconProps) => (
-  <FontAwesomeIcon icon={faInfoCircle} className={className} aria-hidden="true" />
+  <FontAwesomeIcon icon={faLightbulbRegular} className={className} aria-hidden="true" />
 );
 
 export const ClockIcon = ({ className }: IconProps) => (

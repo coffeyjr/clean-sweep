@@ -12,7 +12,10 @@ import {
   TruckIcon,
   UsersIcon,
   WindowIcon,
-  TrimIcon
+  TrimIcon,
+  CheckIcon,
+  PlusIcon,
+  InfoIcon
 } from '../../components/ListIcons';
 
 export const MoveInOutPage = () => {
@@ -31,10 +34,10 @@ export const MoveInOutPage = () => {
               </div>
               <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">A handoff-ready clean for transitions</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
-                Ideal for move-ins, move-outs, or prepping a home for new residents and real estate showings.
+                Ideal for move-ins, move-outs, and turnovers when a home must be handoff-ready.
               </p>
               <div className="mt-6 flex flex-wrap gap-4">
-                <Link to="/book" className="button">
+                <Link to="/book?service=Move%20In%2FOut" className="button">
                   Book now
                 </Link>
                 <Link to="/services" className="button-outline">
@@ -75,8 +78,8 @@ export const MoveInOutPage = () => {
                   {[
                     { text: 'Cabinets and drawers wiped out', icon: CabinetIcon },
                     { text: 'Inside fridge + oven upon request', icon: FridgeIcon },
-                    { text: 'Walls, doors, and baseboards wiped', icon: DoorIcon },
-                    { text: 'Floors scrubbed for handoff', icon: MopIcon }
+                    { text: 'Walls, doors, and baseboards spot-cleaned', icon: DoorIcon },
+                    { text: 'Floors scrubbed + edges detailed', icon: MopIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -98,7 +101,7 @@ export const MoveInOutPage = () => {
                   {[
                     { text: 'Move-in or move-out appointments', icon: TruckIcon },
                     { text: 'Rental turnovers or real estate listings', icon: UsersIcon },
-                    { text: 'Prepping a home for new occupants', icon: HomeIcon }
+                    { text: 'Preparing for walk-throughs', icon: HomeIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -135,14 +138,20 @@ export const MoveInOutPage = () => {
                   ]
                 },
                 {
-                  title: 'Best timing',
+                  title: 'Good to know',
                   items: [
                     { text: 'Before a move-out walk-through', icon: CalendarIcon },
                     { text: 'Between tenants', icon: UsersIcon },
                     { text: 'Pre-listing prep', icon: HomeIcon }
                   ]
                 }
-              ].map((block) => (
+              ].map((block) => {
+                const ItemIcon = block.title.includes('Add-on')
+                  ? PlusIcon
+                  : block.title.includes('Good to know')
+                    ? InfoIcon
+                    : CheckIcon;
+                return (
                 <div
                   key={block.title}
                   className="rounded-3xl border border-slate-100 bg-white p-6 shadow-soft"
@@ -152,14 +161,15 @@ export const MoveInOutPage = () => {
                     {block.items.map((item) => (
                       <li key={item.text} className="flex items-center gap-3">
                         <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <item.icon className="h-3.5 w-3.5" />
+                          <ItemIcon className="h-3.5 w-3.5" />
                         </span>
                         <span>{item.text}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
-              ))}
+              );
+              })}
             </div>
           </div>
         </section>
@@ -169,10 +179,10 @@ export const MoveInOutPage = () => {
             <div className="accent-card p-8 md:-mt-8">
               <h3 className="text-xl font-semibold text-ink">Pricing guidance</h3>
               <p className="mt-3 text-sm text-slate-600">
-                Move-in/out cleanings vary by size and scope. We&apos;ll confirm details before scheduling.
+                Move-in/out cleanings vary by size and condition. We&apos;ll confirm details before scheduling.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/book" className="button">
+                <Link to="/book?service=Move%20In%2FOut" className="button">
                   Start booking
                 </Link>
                 <Link to="/services" className="button-outline">

@@ -10,7 +10,10 @@ import {
   TrashIcon,
   UsersIcon,
   VacuumIcon,
-  WindowIcon
+  WindowIcon,
+  CheckIcon,
+  PlusIcon,
+  InfoIcon
 } from '../../components/ListIcons';
 
 export const OfficeRefreshPage = () => {
@@ -29,10 +32,10 @@ export const OfficeRefreshPage = () => {
               </div>
               <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Polished workspaces that feel professional</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
-                Light commercial cleaning for offices, studios, and small workspaces that need dependable upkeep.
+                Light commercial cleaning that keeps shared spaces, restrooms, and entryways client-ready.
               </p>
               <div className="mt-6 flex flex-wrap gap-4">
-                <Link to="/book" className="button">
+                <Link to="/book?service=Office%20Refresh" className="button">
                   Book now
                 </Link>
                 <Link to="/services" className="button-outline">
@@ -74,7 +77,7 @@ export const OfficeRefreshPage = () => {
                     { text: 'Desks, counters, and common areas wiped', icon: DeskIcon },
                     { text: 'Restrooms cleaned and restocked', icon: RestroomIcon },
                     { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
-                    { text: 'Trash removal and tidy reset', icon: TrashIcon }
+                    { text: 'Trash + recycling reset', icon: TrashIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -121,7 +124,7 @@ export const OfficeRefreshPage = () => {
                   items: [
                     { text: 'Common areas + break rooms', icon: CounterIcon },
                     { text: 'Restrooms + supplies', icon: RestroomIcon },
-                    { text: 'Floors and entry', icon: VacuumIcon }
+                    { text: 'Entryways + hallways', icon: VacuumIcon }
                   ]
                 },
                 {
@@ -133,14 +136,20 @@ export const OfficeRefreshPage = () => {
                   ]
                 },
                 {
-                  title: 'Best timing',
+                  title: 'Good to know',
                   items: [
                     { text: 'Weekly upkeep', icon: CalendarIcon },
                     { text: 'Pre-visit tidy', icon: CounterIcon },
                     { text: 'Monthly refresh', icon: CalendarIcon }
                   ]
                 }
-              ].map((block) => (
+              ].map((block) => {
+                const ItemIcon = block.title.includes('Add-on')
+                  ? PlusIcon
+                  : block.title.includes('Good to know')
+                    ? InfoIcon
+                    : CheckIcon;
+                return (
                 <div
                   key={block.title}
                   className="rounded-3xl border border-slate-100 bg-white p-6 shadow-soft"
@@ -150,14 +159,15 @@ export const OfficeRefreshPage = () => {
                     {block.items.map((item) => (
                       <li key={item.text} className="flex items-center gap-3">
                         <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <item.icon className="h-3.5 w-3.5" />
+                          <ItemIcon className="h-3.5 w-3.5" />
                         </span>
                         <span>{item.text}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
-              ))}
+              );
+              })}
             </div>
           </div>
         </section>
@@ -170,7 +180,7 @@ export const OfficeRefreshPage = () => {
                 Office refresh pricing depends on square footage and frequency. We&apos;ll confirm scope up front.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/book" className="button">
+                <Link to="/book?service=Office%20Refresh" className="button">
                   Start booking
                 </Link>
                 <Link to="/services" className="button-outline">
