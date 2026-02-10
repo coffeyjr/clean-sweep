@@ -40,6 +40,16 @@ export const ManageBookingPage = () => {
   const [approvalSignature, setApprovalSignature] = useState('');
   const [approvalError, setApprovalError] = useState('');
   const [approving, setApproving] = useState(false);
+  const approvalPending =
+    Boolean(booking?.final_price) &&
+    !booking?.final_price_approved &&
+    booking?.status !== 'cancelled' &&
+    booking?.status !== 'completed';
+  const approvalStepLabel = approvalPending
+    ? 'Awaiting approval'
+    : booking?.status === 'confirmed'
+    ? 'Confirmed'
+    : 'Awaiting approval';
   const minDate = useMemo(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
@@ -178,6 +188,8 @@ export const ManageBookingPage = () => {
                       className={`badge ${
                         booking.status === 'new'
                           ? 'bg-blue-100 text-blue-700'
+                          : approvalPending
+                          ? 'bg-amber-100 text-amber-700'
                           : booking.status === 'confirmed'
                           ? 'bg-amber-100 text-amber-700'
                           : booking.status === 'completed'
@@ -185,7 +197,7 @@ export const ManageBookingPage = () => {
                           : 'bg-rose-100 text-rose-700'
                       }`}
                     >
-                      {booking.status}
+                      {approvalPending ? 'awaiting approval' : booking.status}
                     </span>
                   </div>
                   <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-3">
@@ -198,12 +210,12 @@ export const ManageBookingPage = () => {
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
-                        booking.status === 'confirmed'
+                        approvalPending || booking.status === 'confirmed'
                           ? 'bg-amber-50 text-amber-700'
                           : 'bg-slate-100 text-slate-500'
                       }`}
                     >
-                      Confirmed
+                      {approvalStepLabel}
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
@@ -215,6 +227,15 @@ export const ManageBookingPage = () => {
                       Completed
                     </div>
                   </div>
+                  <p className="mt-3 text-xs text-slate-500">
+                    {approvalPending
+                      ? 'Your final price is ready. Please review and sign to confirm.'
+                      : booking.status === 'confirmed'
+                      ? 'Your booking is confirmed.'
+                      : booking.status === 'completed'
+                      ? 'Thanks for choosing Clean Sweep!'
+                      : 'Request received. We will follow up shortly.'}
+                  </p>
                 </div>
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-600">
                   <p>

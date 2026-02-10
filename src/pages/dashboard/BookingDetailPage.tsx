@@ -109,6 +109,16 @@ export const BookingDetailPage = () => {
     booking?.estimated_price != null
       ? `${Math.round(booking.estimated_price * 0.9)}–${Math.round(booking.estimated_price * 1.1)}`
       : null;
+  const approvalPending =
+    Boolean(booking?.final_price) &&
+    !booking?.final_price_approved &&
+    booking?.status !== 'cancelled' &&
+    booking?.status !== 'completed';
+  const approvalStepLabel = approvalPending
+    ? 'Awaiting approval'
+    : booking?.status === 'confirmed'
+    ? 'Confirmed'
+    : 'Awaiting approval';
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -155,6 +165,62 @@ export const BookingDetailPage = () => {
                 <p className="mt-2 text-sm text-ink">{booking.full_name}</p>
                 <p className="mt-1 text-sm text-slate-600">{booking.email}</p>
                 <p className="mt-1 text-sm text-slate-600">{formatPhone(booking.phone)}</p>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-white p-4 text-sm text-slate-600 md:col-span-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
+                  <span
+                    className={`badge ${
+                      booking.status === 'new'
+                        ? 'bg-blue-100 text-blue-700'
+                        : approvalPending
+                        ? 'bg-amber-100 text-amber-700'
+                        : booking.status === 'confirmed'
+                        ? 'bg-amber-100 text-amber-700'
+                        : booking.status === 'completed'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-rose-100 text-rose-700'
+                    }`}
+                  >
+                    {approvalPending ? 'awaiting approval' : booking.status}
+                  </span>
+                </div>
+                <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-3">
+                  <div
+                    className={`rounded-full px-3 py-1 text-center ${
+                      booking.status === 'new' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    Request received
+                  </div>
+                  <div
+                    className={`rounded-full px-3 py-1 text-center ${
+                      approvalPending || booking.status === 'confirmed'
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    {approvalStepLabel}
+                  </div>
+                  <div
+                    className={`rounded-full px-3 py-1 text-center ${
+                      booking.status === 'completed'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    Completed
+                  </div>
+                </div>
+                <p className="mt-3 text-xs text-slate-500">
+                  {approvalPending
+                    ? 'Final price is ready for approval.'
+                    : booking.status === 'confirmed'
+                    ? 'Booking is confirmed.'
+                    : booking.status === 'completed'
+                    ? 'Cleaning completed.'
+                    : 'Request received.'}
+                </p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Appointment</p>
