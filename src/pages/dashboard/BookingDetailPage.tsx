@@ -192,21 +192,40 @@ export const BookingDetailPage = () => {
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Location</p>
                 <p className="mt-2 text-sm text-ink">
-                  {booking.address}
-                  <br />
-                  {booking.city}, {booking.state} {booking.zip}
+                  <a
+                    className="text-brand-700 hover:text-brand-800 underline-offset-2 hover:underline"
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      `${booking.address}, ${booking.city}, ${booking.state} ${booking.zip}`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {booking.address}
+                    <br />
+                    {booking.city}, {booking.state} {booking.zip}
+                  </a>
                 </p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Notes</p>
                 <p className="mt-2 text-sm text-slate-600">{booking.notes || 'None'}</p>
               </div>
-              <div className="grid gap-4 md:col-span-2 md:grid-cols-3">
-                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Agreement</p>
-                  <p className="mt-2 text-sm text-ink">{booking.agreement_accepted ? 'Accepted' : 'Not accepted'}</p>
+              <div className="grid gap-4 md:col-span-2 md:grid-cols-[1fr_2fr]">
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                    <p className="text-xs uppercase tracking-wide text-slate-500">Agreement</p>
+                    <p className="mt-2 text-sm text-ink">{booking.agreement_accepted ? 'Accepted' : 'Not accepted'}</p>
+                  </div>
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                    <p className="text-xs uppercase tracking-wide text-slate-500">Manage link</p>
+                    <p className="mt-2 text-sm text-ink">
+                      {booking.status === 'completed'
+                        ? 'Expired (completed)'
+                        : 'Expires after completion'}
+                    </p>
+                  </div>
                 </div>
-                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                   <p className="text-xs uppercase tracking-wide text-slate-500">Pricing</p>
                   <div className="mt-3 grid gap-4 md:grid-cols-3">
                     <div>
@@ -251,14 +270,6 @@ export const BookingDetailPage = () => {
                       {sendingApproval ? 'Sending...' : 'Send approval email'}
                     </button>
                   </div>
-                </div>
-                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Manage link</p>
-                  <p className="mt-2 text-sm text-ink">
-                    {booking.status === 'completed'
-                      ? 'Expired (completed)'
-                      : 'Expires after completion'}
-                  </p>
                 </div>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">

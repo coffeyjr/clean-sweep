@@ -171,6 +171,51 @@ export const ManageBookingPage = () => {
               <p className="mt-4 text-rose-500">This link is invalid or has expired.</p>
             ) : (
               <div className="mt-6 space-y-6">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
+                    <span
+                      className={`badge ${
+                        booking.status === 'new'
+                          ? 'bg-blue-100 text-blue-700'
+                          : booking.status === 'confirmed'
+                          ? 'bg-amber-100 text-amber-700'
+                          : booking.status === 'completed'
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-rose-100 text-rose-700'
+                      }`}
+                    >
+                      {booking.status}
+                    </span>
+                  </div>
+                  <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-3">
+                    <div
+                      className={`rounded-full px-3 py-1 text-center ${
+                        booking.status === 'new' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      Request received
+                    </div>
+                    <div
+                      className={`rounded-full px-3 py-1 text-center ${
+                        booking.status === 'confirmed'
+                          ? 'bg-amber-50 text-amber-700'
+                          : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      Confirmed
+                    </div>
+                    <div
+                      className={`rounded-full px-3 py-1 text-center ${
+                        booking.status === 'completed'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      Completed
+                    </div>
+                  </div>
+                </div>
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-600">
                   <p>
                     <strong>Current appointment:</strong> {formatLongDateTime(booking.date, booking.time_window)}

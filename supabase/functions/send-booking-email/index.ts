@@ -7,6 +7,8 @@ const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY') ?? '';
 const ownerEmail = Deno.env.get('OWNER_EMAIL') ?? '';
 const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'onboarding@resend.dev';
 const siteUrl = Deno.env.get('SITE_URL') ?? '';
+const googleReviewUrl = Deno.env.get('GOOGLE_REVIEW_URL') ?? '';
+const facebookReviewUrl = Deno.env.get('FACEBOOK_REVIEW_URL') ?? '';
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey, {
   auth: { persistSession: false }
@@ -280,6 +282,17 @@ serve(async (req) => {
 
       if (previous && previous !== current) {
         if (current === 'completed') {
+          const reviewButtons = [
+            googleReviewUrl
+              ? `<a href="${googleReviewUrl}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">Leave a Google review</a>`
+              : '',
+            facebookReviewUrl
+              ? `<a href="${facebookReviewUrl}" style="display:inline-block;background:#1877f2;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">Leave a Facebook review</a>`
+              : ''
+          ]
+            .filter(Boolean)
+            .join(' ');
+
           await sendEmail({
             to: booking.email,
             subject: 'Thank you for choosing Clean Sweep',
@@ -292,10 +305,7 @@ serve(async (req) => {
                 <p style="margin:0 0 16px;color:#374151;font-size:14px;">
                   If you have a moment, a review on Google or Facebook helps us tremendously.
                 </p>
-                ${baseDetails}
-                <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
-                  <strong>Booking ID:</strong> ${booking.id}
-                </div>
+                ${reviewButtons ? `<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">${reviewButtons}</div>` : ''}
               `
             )
           });

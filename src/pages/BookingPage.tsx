@@ -353,9 +353,10 @@ export const BookingPage = () => {
         <main className="mx-auto max-w-4xl flex-1 px-6 py-16">
           <Reveal>
             <div className="card p-8">
-            <h1 className="font-display text-3xl text-ink">Booking confirmed</h1>
+            <h1 className="font-display text-3xl text-ink">Request received</h1>
             <p className="mt-2 text-slate-600">
-              Thanks, {confirmation.full_name}! We&apos;ll confirm your appointment within one business day.
+              Thanks, {confirmation.full_name}! We&apos;ll schedule an onsite evaluation and confirm your appointment
+              within one business day.
             </p>
             <p className="mt-2 text-sm text-slate-500">
               Your estimate is preliminary. Final pricing is confirmed after the onsite evaluation.
@@ -424,9 +425,14 @@ export const BookingPage = () => {
               </div>
             </div>
             <div className="mt-8">
-              <button className="button" onClick={() => setConfirmation(null)}>
-                Book another cleaning
-              </button>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/" className="button">
+                  Done
+                </Link>
+                <button className="button-outline" onClick={() => setConfirmation(null)}>
+                  Book another cleaning
+                </button>
+              </div>
             </div>
             </div>
           </Reveal>
