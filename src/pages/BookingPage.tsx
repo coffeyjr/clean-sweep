@@ -79,6 +79,11 @@ export const BookingPage = () => {
     const baths = searchParams.get('baths');
     const sqft = searchParams.get('sqft');
     const estimate = searchParams.get('estimate');
+    const pets = searchParams.get('pets');
+    const dogs = searchParams.get('dogs');
+    const cats = searchParams.get('cats');
+    const other = searchParams.get('other');
+    const otherDetails = searchParams.get('other_details');
 
     setForm((prev) => ({
       ...prev,
@@ -87,6 +92,11 @@ export const BookingPage = () => {
       bathrooms: baths ?? prev.bathrooms,
       square_feet: sqft ?? prev.square_feet,
       estimated_price: estimate ?? prev.estimated_price,
+      has_pets: pets === 'yes' || pets === 'no' ? pets : prev.has_pets,
+      pet_dogs: dogs ?? prev.pet_dogs,
+      pet_cats: cats ?? prev.pet_cats,
+      pet_other: other ?? prev.pet_other,
+      pet_other_details: otherDetails ?? prev.pet_other_details,
       recurrence_pattern: prev.recurrence_pattern
     }));
   }, [searchParams]);

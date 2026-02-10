@@ -29,7 +29,10 @@ export const ServicesPage = () => {
   const [quoteBaths, setQuoteBaths] = useState('1');
   const [quoteSqft, setQuoteSqft] = useState('1500');
   const [quoteHasPets, setQuoteHasPets] = useState('no');
-  const [quotePetCount, setQuotePetCount] = useState('0');
+  const [quotePetDogs, setQuotePetDogs] = useState('0');
+  const [quotePetCats, setQuotePetCats] = useState('0');
+  const [quotePetOther, setQuotePetOther] = useState('0');
+  const [quotePetOtherDetails, setQuotePetOtherDetails] = useState('');
 
   const quote = (() => {
     const perBed = 25;
@@ -52,7 +55,8 @@ export const ServicesPage = () => {
     const bedsValue = Number(quoteBeds);
     const bathsValue = Number(quoteBaths);
     const sqftValue = Number(quoteSqft);
-    const petCountValue = Number(quotePetCount);
+    const petCountValue =
+      Number(quotePetDogs || 0) + Number(quotePetCats || 0) + Number(quotePetOther || 0);
     const safeBeds = Number.isNaN(bedsValue) ? 0 : bedsValue;
     const safeBaths = Number.isNaN(bathsValue) ? 0 : bathsValue;
     const safeSqft = Number.isNaN(sqftValue) ? 0 : sqftValue;
@@ -292,30 +296,75 @@ export const ServicesPage = () => {
                 />
               </div>
               <div>
-                <label className="label">Pets</label>
+                <label className="label">Do you have pets?</label>
                 <select
                   className="input select-input"
                   value={quoteHasPets}
-                  onChange={(event) => setQuoteHasPets(event.target.value)}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setQuoteHasPets(value);
+                    if (value !== 'yes') {
+                      setQuotePetDogs('0');
+                      setQuotePetCats('0');
+                      setQuotePetOther('0');
+                      setQuotePetOtherDetails('');
+                    }
+                  }}
                 >
                   <option value="no">No pets</option>
                   <option value="yes">Yes</option>
                 </select>
-              </div>
-              <div>
-                <label className="label">Pet count</label>
-                <input
-                  className="input"
-                  type="number"
-                  min="0"
-                  value={quotePetCount}
-                  onChange={(event) => setQuotePetCount(event.target.value)}
-                  disabled={quoteHasPets !== 'yes'}
-                />
                 <p className="mt-1 text-xs text-slate-500">
                   $50 for up to 2 pets + $10 each additional.
                 </p>
               </div>
+              {quoteHasPets === 'yes' ? (
+                <div className="md:col-span-2">
+                  <label className="label">Pets in the home</label>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div>
+                      <label className="text-xs font-semibold text-slate-600">Dogs</label>
+                      <input
+                        className="input mt-2"
+                        type="number"
+                        min="0"
+                        value={quotePetDogs}
+                        onChange={(event) => setQuotePetDogs(event.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-slate-600">Cats</label>
+                      <input
+                        className="input mt-2"
+                        type="number"
+                        min="0"
+                        value={quotePetCats}
+                        onChange={(event) => setQuotePetCats(event.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-slate-600">Other</label>
+                      <input
+                        className="input mt-2"
+                        type="number"
+                        min="0"
+                        value={quotePetOther}
+                        onChange={(event) => setQuotePetOther(event.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <label className="text-xs font-semibold text-slate-600">Other details</label>
+                    <input
+                      className="input mt-2"
+                      value={quotePetOtherDetails}
+                      onChange={(event) => setQuotePetOtherDetails(event.target.value)}
+                      disabled={!quotePetOther.trim() || Number(quotePetOther) < 1}
+                      placeholder="Ex: birds, reptiles, etc."
+                    />
+                  </div>
+                </div>
+              ) : null}
               <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 md:col-span-2">
                 <p className="text-sm text-brand-700">Estimated range</p>
                 <p className="mt-2 text-2xl font-semibold text-ink">
@@ -360,6 +409,12 @@ export const ServicesPage = () => {
                   quoteBeds
                 )}&baths=${encodeURIComponent(quoteBaths)}&sqft=${encodeURIComponent(
                   quoteSqft
+                )}&pets=${encodeURIComponent(quoteHasPets)}&dogs=${encodeURIComponent(
+                  quotePetDogs
+                )}&cats=${encodeURIComponent(quotePetCats)}&other=${encodeURIComponent(
+                  quotePetOther
+                )}&other_details=${encodeURIComponent(
+                  quotePetOtherDetails
                 )}&estimate=${encodeURIComponent(
                   Math.round(quote.estimate).toString()
                 )}`}
