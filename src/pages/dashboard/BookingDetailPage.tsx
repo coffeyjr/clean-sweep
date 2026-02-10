@@ -105,6 +105,10 @@ export const BookingDetailPage = () => {
   const manageLink = booking?.manage_token
     ? `${window.location.origin}/manage?token=${booking.manage_token}`
     : '';
+  const estimateRange =
+    booking?.estimated_price != null
+      ? `${Math.round(booking.estimated_price * 0.9)}–${Math.round(booking.estimated_price * 1.1)}`
+      : null;
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -202,23 +206,33 @@ export const BookingDetailPage = () => {
                   <p className="text-xs uppercase tracking-wide text-slate-500">Agreement</p>
                   <p className="mt-2 text-sm text-ink">{booking.agreement_accepted ? 'Accepted' : 'Not accepted'}</p>
                 </div>
-                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">
                   <p className="text-xs uppercase tracking-wide text-slate-500">Pricing</p>
-                  <p className="mt-2 text-sm text-slate-600">
-                    Estimate: {booking.estimated_price ? `$${booking.estimated_price}` : 'Not set'}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Final: {booking.final_price ? `$${booking.final_price}` : 'Not set'}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Approval:{' '}
-                    {booking.final_price_approved
-                      ? `Approved${booking.final_price_approved_at ? ` (${new Date(booking.final_price_approved_at).toLocaleDateString()})` : ''}`
-                      : 'Pending'}
-                  </p>
-                  <div className="mt-3 flex items-center gap-2">
+                  <div className="mt-3 grid gap-4 md:grid-cols-3">
+                    <div>
+                      <p className="text-xs text-slate-500">Estimate (range)</p>
+                      <p className="mt-1 text-sm text-ink">
+                        {estimateRange ? `$${estimateRange}` : 'Not set'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500">Final</p>
+                      <p className="mt-1 text-sm text-ink">
+                        {booking.final_price ? `$${booking.final_price}` : 'Not set'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500">Approval</p>
+                      <p className="mt-1 text-sm text-ink">
+                        {booking.final_price_approved
+                          ? `Approved${booking.final_price_approved_at ? ` (${new Date(booking.final_price_approved_at).toLocaleDateString()})` : ''}`
+                          : 'Pending'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2">
                     <input
-                      className="input h-9 w-28 py-1.5"
+                      className="input h-10 w-32 py-2"
                       type="number"
                       min="0"
                       step="1"
@@ -226,11 +240,11 @@ export const BookingDetailPage = () => {
                       value={finalPrice}
                       onChange={(event) => setFinalPrice(event.target.value)}
                     />
-                    <button className="button-outline h-9 px-3" onClick={handleFinalPriceSave}>
-                      Save
+                    <button className="button-outline h-10 px-4" onClick={handleFinalPriceSave}>
+                      Save final price
                     </button>
                     <button
-                      className="button h-9 px-3"
+                      className="button h-10 px-4"
                       onClick={handleSendApproval}
                       disabled={sendingApproval || !booking.final_price || booking.final_price_approved}
                     >

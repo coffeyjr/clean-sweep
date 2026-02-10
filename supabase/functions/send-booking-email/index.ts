@@ -140,7 +140,12 @@ serve(async (req) => {
     const canManage = Boolean(manageLink) && booking.status !== 'completed';
 
     const logoUrl = siteUrl ? `${siteUrl}/clean-sweep-logo-512.png` : '';
-    const emailShell = (title: string, body: string, buttonLabel = 'Manage your appointment') => `
+    const emailShell = (
+      title: string,
+      body: string,
+      buttonLabel = 'Manage your appointment',
+      buttonUrl?: string
+    ) => `
       <div style="background:#f3f6f9;padding:24px 0;font-family:'Plus Jakarta Sans', Arial, Helvetica, sans-serif;color:#0b1f17;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e5e7eb;">
           <div style="padding:22px 26px;background:#013662;color:#ffffff;">
@@ -155,7 +160,12 @@ serve(async (req) => {
           <div style="padding:26px;">
             <h2 style="margin:0 0 10px;font-size:20px;color:#013662;">${title}</h2>
             ${body}
-            ${canManage ? `<p style="margin-top:18px;"><a href="${manageLink}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">${buttonLabel}</a></p>` : ''}
+            ${(() => {
+              const href = buttonUrl ?? (canManage ? manageLink : '');
+              return href
+                ? `<p style="margin-top:18px;"><a href="${href}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">${buttonLabel}</a></p>`
+                : '';
+            })()}
           </div>
           <div style="padding:14px 26px;background:#f8fafc;font-size:12px;color:#6b7280;">
             Clean Sweep | (423) 470-1429 | sgosnell81317@gmail.com
@@ -211,6 +221,10 @@ serve(async (req) => {
       await sendEmail({ to: booking.email, subject, html });
 
       if (ownerEmail) {
+        const estimateRange = booking.estimated_price
+          ? `${Math.round(booking.estimated_price * 0.9)}–${Math.round(booking.estimated_price * 1.1)}`
+          : null;
+        const dashboardLink = siteUrl ? `${siteUrl}/dashboard/bookings/${booking.id}` : '';
         await sendEmail({
           to: ownerEmail,
           subject: `New booking request • ${booking.full_name}`,
@@ -219,9 +233,12 @@ serve(async (req) => {
             `
               <p style="margin:0 0 10px;color:#374151;font-size:14px;"><strong>Customer:</strong> ${booking.full_name}</p>
               <p style="margin:0 0 16px;color:#374151;font-size:14px;"><strong>Contact:</strong> ${booking.email} • ${booking.phone}</p>
+              <p style="margin:0 0 16px;color:#374151;font-size:14px;"><strong>Estimated price:</strong> ${booking.estimated_price ? `$${booking.estimated_price}${estimateRange ? ` (range $${estimateRange})` : ''}` : 'Not set'}</p>
               ${baseDetails}
               <p style="margin-top:16px;font-size:14px;color:#374151;"><strong>Status:</strong> ${booking.status}</p>
-            `
+            `,
+            'Open booking details',
+            dashboardLink || undefined
           )
         });
       }
@@ -289,6 +306,7 @@ serve(async (req) => {
               current === 'confirmed' ? 'You’re confirmed' : 'Booking status updated',
               `
                 <p style="margin:0 0 16px;color:#374151;font-size:14px;">${statusMessage}</p>
+                ${current === 'confirmed' && booking.final_price ? `<div style="margin:0 0 16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:14px;"><strong>Final price:</strong> $${booking.final_price}</div>` : ''}
                 ${baseDetails}
                 <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
                   <strong>Booking ID:</strong> ${booking.id}

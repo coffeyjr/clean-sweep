@@ -248,7 +248,10 @@ export const ManageBookingPage = () => {
                         ) : (
                           <>
                             <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 text-xs text-slate-600">
-                              By approving, you agree to the final price and service agreement.
+                              By approving, you authorize Clean Sweep to perform the agreed cleaning during the
+                              scheduled window, understand cancellations require at least 24-hour notice, and agree
+                              to pay the final price shown. If access instructions change, please notify us before
+                              the appointment.
                             </div>
                             <label className="mt-3 flex items-center gap-2 text-xs text-slate-700">
                               <input
@@ -256,7 +259,7 @@ export const ManageBookingPage = () => {
                                 checked={approvalAccepted}
                                 onChange={(event) => setApprovalAccepted(event.target.checked)}
                               />
-                              I agree to the final price and service agreement.
+                              I agree to the final price and service agreement above.
                             </label>
                             <div className="mt-4">
                               <label className="label">Signature</label>
