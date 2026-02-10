@@ -56,6 +56,7 @@ export const BookingPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<Booking | null>(null);
   const [bookedWindows, setBookedWindows] = useState<string[]>([]);
+  const [showMobileEstimate, setShowMobileEstimate] = useState(false);
   const minDate = useMemo(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
@@ -337,6 +338,9 @@ export const BookingPage = () => {
   };
 
   if (confirmation) {
+    const estimateRange = confirmation.estimated_price
+      ? `${Math.round(confirmation.estimated_price * 0.9)}–${Math.round(confirmation.estimated_price * 1.1)}`
+      : null;
     const handleCopy = async () => {
       try {
         await navigator.clipboard.writeText(confirmation.id);
@@ -400,9 +404,9 @@ export const BookingPage = () => {
                         .join(', ')
                     : 'No'}
                 </p>
-                {confirmation.estimated_price ? (
+                {estimateRange ? (
                   <p className="mt-2 text-sm text-brand-700">
-                    Estimated price: ${confirmation.estimated_price}
+                    Estimated price: ${estimateRange}
                   </p>
                 ) : null}
               </div>
@@ -796,6 +800,28 @@ export const BookingPage = () => {
         </div>
       </main>
       <PublicFooter />
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-soft backdrop-blur lg:hidden">
+        <button
+          type="button"
+          className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left"
+          onClick={() => setShowMobileEstimate((prev) => !prev)}
+        >
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.25em] text-slate-500">Estimate</p>
+            <p className="text-sm font-semibold text-ink">
+              {estimate.estimate > 0 ? `$${estimate.low} – $${estimate.high}` : 'Add details to see range'}
+            </p>
+          </div>
+          <span className="text-xl text-brand-700">{showMobileEstimate ? '−' : '+'}</span>
+        </button>
+        {showMobileEstimate ? (
+          <div className="px-5 pb-4 text-xs text-slate-600">
+            <p>Updates live with beds, baths, square footage, and pets.</p>
+            <p className="mt-2">Final pricing confirmed after onsite evaluation.</p>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 };
