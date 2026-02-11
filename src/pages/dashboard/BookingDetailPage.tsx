@@ -320,54 +320,54 @@ export const BookingDetailPage = () => {
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
                 </div>
-                <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-6">
+                <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-500">
                   <div
-                    className={`rounded-full px-3 py-1 text-center ${
+                    className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
                       currentStage === 'request' || stageIndex >= 0
-                        ? 'bg-blue-100 text-blue-800'
+                        ? 'bg-[#022645] text-white'
                         : 'bg-slate-100 text-slate-500'
-                    } ${stageIndex < 0 ? 'opacity-50' : ''} ${currentStage === 'request' ? 'ring-1 ring-blue-200' : ''}`}
+                    } ${stageIndex < 0 ? 'opacity-50' : ''} ${currentStage === 'request' ? 'ring-1 ring-[#022645]/30' : ''}`}
                   >
                     {isStageComplete('request') ? '✓ Request received' : 'Request received'}
                   </div>
                   <div
-                    className={`rounded-full px-3 py-1 text-center ${
+                    className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
                       currentStage === 'onsite' || stageIndex >= 1
-                        ? 'bg-blue-100 text-blue-800'
+                        ? 'bg-[#022645] text-white'
                         : 'bg-slate-100 text-slate-500'
-                    } ${stageIndex < 1 && onsiteRequiredEffective ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-blue-200' : ''}`}
+                    } ${stageIndex < 1 && onsiteRequiredEffective ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-[#022645]/30' : ''}`}
                   >
                     {isStageComplete('onsite') ? '✓ Onsite evaluation' : 'Onsite evaluation'}
                   </div>
                   <div
-                    className={`rounded-full px-3 py-1 text-center ${
+                    className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
                       currentStage === 'awaiting' || stageIndex >= 2
-                        ? 'bg-blue-100 text-blue-800'
+                        ? 'bg-[#022645] text-white'
                         : 'bg-slate-100 text-slate-500'
-                    } ${stageIndex < 2 ? 'opacity-60' : ''} ${currentStage === 'awaiting' ? 'ring-1 ring-blue-200' : ''}`}
+                    } ${stageIndex < 2 ? 'opacity-60' : ''} ${currentStage === 'awaiting' ? 'ring-1 ring-[#022645]/30' : ''}`}
                   >
                     {isStageComplete('awaiting') ? '✓ Awaiting approval' : 'Awaiting approval'}
                   </div>
                   <div
-                    className={`rounded-full px-3 py-1 text-center ${
+                    className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
                       currentStage === 'confirmed' || stageIndex >= 3
-                        ? 'bg-blue-100 text-blue-800'
+                        ? 'bg-[#022645] text-white'
                         : 'bg-slate-100 text-slate-500'
-                    } ${stageIndex < 3 ? 'opacity-60' : ''} ${currentStage === 'confirmed' ? 'ring-1 ring-blue-200' : ''}`}
+                    } ${stageIndex < 3 ? 'opacity-60' : ''} ${currentStage === 'confirmed' ? 'ring-1 ring-[#022645]/30' : ''}`}
                   >
                     {isStageComplete('confirmed') ? '✓ Confirmed' : 'Confirmed'}
                   </div>
                   <div
-                    className={`rounded-full px-3 py-1 text-center ${
+                    className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
                       currentStage === 'in_progress' || stageIndex >= 4
-                        ? 'bg-blue-100 text-blue-800'
+                        ? 'bg-[#022645] text-white'
                         : 'bg-slate-100 text-slate-500'
-                    } ${stageIndex < 4 ? 'opacity-60' : ''} ${currentStage === 'in_progress' ? 'ring-1 ring-blue-200' : ''}`}
+                    } ${stageIndex < 4 ? 'opacity-60' : ''} ${currentStage === 'in_progress' ? 'ring-1 ring-[#022645]/30' : ''}`}
                   >
                     {isStageComplete('in_progress') ? '✓ In progress' : 'In progress'}
                   </div>
                   <div
-                    className={`rounded-full px-3 py-1 text-center ${
+                    className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
                       currentStage === 'completed' || stageIndex >= 5
                         ? 'bg-green-100 text-green-800'
                         : 'bg-slate-100 text-slate-500'
