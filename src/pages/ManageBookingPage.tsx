@@ -245,15 +245,13 @@ export const ManageBookingPage = () => {
                     <div
                       className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
                         !onsiteRequired && !hasOnsiteScheduled
-                          ? 'bg-slate-200 text-slate-600'
+                          ? 'bg-slate-100 text-slate-400 line-through opacity-60'
                           : currentStage === 'onsite' || stageIndex >= 1
                           ? 'bg-[#022645] text-white'
                           : 'bg-slate-100 text-slate-500'
                       } ${stageIndex < 1 && onsiteRequired ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-[#022645]/30' : ''}`}
                     >
-                      {!onsiteRequired && !hasOnsiteScheduled
-                        ? 'Onsite optional'
-                        : isStageComplete('onsite')
+                      {isStageComplete('onsite')
                         ? '✓ Onsite evaluation'
                         : 'Onsite evaluation'}
                     </div>
@@ -329,7 +327,7 @@ export const ManageBookingPage = () => {
                       }.`
                     : onsiteRequired
                     ? 'Request received. We’ll contact you to schedule the onsite evaluation.'
-                    : 'Request received. Onsite evaluation not required.'}
+                    : 'Request received. Onsite evaluation is not required for this request.'}
                   </p>
                 </div>
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-600">

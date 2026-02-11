@@ -330,15 +330,13 @@ export const BookingDetailPage = () => {
                   <div
                     className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
                       !onsiteRequiredEffective && !showOnsite
-                        ? 'bg-slate-200 text-slate-600'
+                        ? 'bg-slate-100 text-slate-400 line-through opacity-60'
                         : currentStage === 'onsite' || stageIndex >= 1
                         ? 'bg-[#022645] text-white'
                         : 'bg-slate-100 text-slate-500'
                     } ${stageIndex < 1 && onsiteRequiredEffective ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-[#022645]/30' : ''}`}
                   >
-                    {!onsiteRequiredEffective && !showOnsite
-                      ? 'Onsite optional'
-                      : isStageComplete('onsite')
+                    {isStageComplete('onsite')
                       ? '✓ Onsite evaluation'
                       : 'Onsite evaluation'}
                   </div>
@@ -475,7 +473,11 @@ export const BookingDetailPage = () => {
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Onsite evaluation</p>
-                {booking.status === 'completed' ? (
+                {!onsiteRequiredEffective ? (
+                  <div className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
+                    Not required for this request.
+                  </div>
+                ) : booking.status === 'completed' ? (
                   <div className="mt-2 text-sm text-ink space-y-1">
                     <p>
                       <span className="text-slate-500">Date:</span>{' '}
