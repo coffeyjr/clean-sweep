@@ -5,10 +5,9 @@ import { DashboardHeader } from '../../components/DashboardHeader';
 import { supabase } from '../../lib/supabaseClient';
 import type { Booking, BookingStatus } from '../../types';
 import { Reveal } from '../../components/Reveal';
+import { DatePicker } from '../../components/DatePicker';
 import { formatLongDateTime } from '../../lib/dateFormat';
 import { formatPhone } from '../../lib/formatPhone';
-
-const statusOptions: BookingStatus[] = ['new', 'confirmed', 'completed', 'cancelled'];
 
 export const BookingDetailPage = () => {
   const { id } = useParams();
@@ -19,7 +18,11 @@ export const BookingDetailPage = () => {
   const [showDelete, setShowDelete] = useState(false);
   const [showManageLink, setShowManageLink] = useState(false);
   const [finalPrice, setFinalPrice] = useState('');
+  const [onsiteEvalDate, setOnsiteEvalDate] = useState('');
+  const [onsiteEvalTimeWindow, setOnsiteEvalTimeWindow] = useState('');
+  const [editingOnsiteEval, setEditingOnsiteEval] = useState(true);
   const [sendingApproval, setSendingApproval] = useState(false);
+  const timeWindows = ['8:00 AM - 12:00 PM', '1:00 PM - 5:00 PM'];
 
   const loadBooking = async () => {
     if (!id) return;
@@ -33,6 +36,9 @@ export const BookingDetailPage = () => {
     }
     setBooking(data as Booking);
     setFinalPrice(data?.final_price ? String(data.final_price) : '');
+    setOnsiteEvalDate(data?.onsite_eval_date ? String(data.onsite_eval_date) : '');
+    setOnsiteEvalTimeWindow(data?.onsite_eval_time_window ? String(data.onsite_eval_time_window) : '');
+    setEditingOnsiteEval(!(data?.onsite_eval_date && data?.onsite_eval_time_window));
     setLoading(false);
   };
 
@@ -42,8 +48,21 @@ export const BookingDetailPage = () => {
 
   const handleStatusUpdate = async (status: BookingStatus) => {
     if (!booking) return;
+    if (status === 'confirmed' && !booking.final_price_approved) {
+      toast.error('Final price must be approved before confirming.');
+      return;
+    }
+    if (status === 'completed' && booking.status !== 'confirmed') {
+      toast.error('Mark as confirmed before completing.');
+      return;
+    }
     setSaving(true);
-    const { error } = await supabase.from('bookings').update({ status }).eq('id', booking.id);
+    const expiresAt =
+      status === 'completed' ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null;
+    const { error } = await supabase
+      .from('bookings')
+      .update({ status, manage_token_expires_at: expiresAt })
+      .eq('id', booking.id);
     if (error) {
       console.error(error);
       toast.error('Unable to update status.');
@@ -51,8 +70,53 @@ export const BookingDetailPage = () => {
       return;
     }
     toast.success('Status updated.');
-    setBooking({ ...booking, status });
+    setBooking({ ...booking, status, manage_token_expires_at: expiresAt });
     setSaving(false);
+  };
+
+  const handleOnsiteEvalSave = async () => {
+    if (!booking) return;
+    if (!onsiteEvalDate) {
+      toast.error('Select an onsite evaluation date.');
+      return;
+    }
+    if (!onsiteEvalTimeWindow) {
+      toast.error('Select an onsite evaluation time window.');
+      return;
+    }
+    if (booking.date && onsiteEvalDate >= booking.date) {
+      toast.error('Onsite evaluation must be scheduled before the cleaning date.');
+      return;
+    }
+    const value = onsiteEvalDate ? onsiteEvalDate : null;
+    const { error } = await supabase
+      .from('bookings')
+      .update({ onsite_eval_date: value, onsite_eval_time_window: onsiteEvalTimeWindow })
+      .eq('id', booking.id);
+    if (error) {
+      toast.error('Unable to update onsite evaluation date.');
+      return;
+    }
+    toast.success('Onsite evaluation date updated.');
+    setBooking({ ...booking, onsite_eval_date: value, onsite_eval_time_window: onsiteEvalTimeWindow });
+    setEditingOnsiteEval(false);
+  };
+
+  const handleOnsiteEvalClear = async () => {
+    if (!booking) return;
+    const { error } = await supabase
+      .from('bookings')
+      .update({ onsite_eval_date: null, onsite_eval_time_window: null })
+      .eq('id', booking.id);
+    if (error) {
+      toast.error('Unable to clear onsite evaluation.');
+      return;
+    }
+    toast.success('Onsite evaluation cleared.');
+    setOnsiteEvalDate('');
+    setOnsiteEvalTimeWindow('');
+    setBooking({ ...booking, onsite_eval_date: null, onsite_eval_time_window: null });
+    setEditingOnsiteEval(false);
   };
 
   const handleDelete = async () => {
@@ -69,6 +133,10 @@ export const BookingDetailPage = () => {
 
   const handleFinalPriceSave = async () => {
     if (!booking) return;
+    if (onsiteRequired) {
+      toast.error('Schedule the onsite evaluation before setting a final price.');
+      return;
+    }
     const value = finalPrice ? Number(finalPrice) : null;
     if (finalPrice && Number.isNaN(value)) {
       toast.error('Enter a valid number.');
@@ -83,10 +151,40 @@ export const BookingDetailPage = () => {
     setBooking({ ...booking, final_price: value });
   };
 
+  const handleFinalPriceReset = async () => {
+    if (!booking) return;
+    const { error } = await supabase
+      .from('bookings')
+      .update({
+        final_price: null,
+        final_price_approved: false,
+        final_price_approved_at: null,
+        approval_requested_at: null
+      })
+      .eq('id', booking.id);
+    if (error) {
+      toast.error('Unable to clear final price.');
+      return;
+    }
+    toast.success('Final price cleared.');
+    setFinalPrice('');
+    setBooking({
+      ...booking,
+      final_price: null,
+      final_price_approved: false,
+      final_price_approved_at: null,
+      approval_requested_at: null
+    });
+  };
+
   const handleSendApproval = async () => {
     if (!booking) return;
     if (!booking.final_price) {
       toast.error('Set a final price first.');
+      return;
+    }
+    if (onsiteRequired) {
+      toast.error('Schedule the onsite evaluation before requesting approval.');
       return;
     }
     setSendingApproval(true);
@@ -97,6 +195,16 @@ export const BookingDetailPage = () => {
       toast.error(data?.error ?? error?.message ?? 'Unable to send approval email.');
       setSendingApproval(false);
       return;
+    }
+    const approvalTimestamp = new Date().toISOString();
+    const { error: updateError } = await supabase
+      .from('bookings')
+      .update({ approval_requested_at: approvalTimestamp })
+      .eq('id', booking.id);
+    if (updateError) {
+      toast.error('Approval email sent, but status could not be updated.');
+    } else {
+      setBooking({ ...booking, approval_requested_at: approvalTimestamp });
     }
     toast.success('Approval email sent.');
     setSendingApproval(false);
@@ -110,15 +218,21 @@ export const BookingDetailPage = () => {
       ? `${Math.round(booking.estimated_price * 0.9)}–${Math.round(booking.estimated_price * 1.1)}`
       : null;
   const approvalPending =
-    Boolean(booking?.final_price) &&
+    Boolean(booking?.approval_requested_at) &&
     !booking?.final_price_approved &&
     booking?.status !== 'cancelled' &&
     booking?.status !== 'completed';
-  const approvalStepLabel = approvalPending
-    ? 'Awaiting approval'
-    : booking?.status === 'confirmed'
-    ? 'Confirmed'
-    : 'Awaiting approval';
+  const showOnsite = Boolean(booking?.onsite_eval_date);
+  const onsiteRequired = !booking?.onsite_eval_date || !booking?.onsite_eval_time_window;
+  const canSetFinalPrice = !onsiteRequired && booking?.status !== 'cancelled';
+  const canSendApproval =
+    Boolean(booking?.final_price) &&
+    !booking?.final_price_approved &&
+    booking?.status !== 'cancelled' &&
+    booking?.status !== 'completed' &&
+    !onsiteRequired;
+  const canConfirm = Boolean(booking?.final_price_approved) && booking?.status !== 'cancelled';
+  const canComplete = booking?.status === 'confirmed';
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -142,65 +256,50 @@ export const BookingDetailPage = () => {
                     Request ID: <span className="font-semibold text-ink">{booking.id}</span>
                   </p>
                 </div>
-                <div>
-                  <label className="label">Status</label>
-                  <select
-                    className="input select-input"
-                    value={booking.status}
-                    onChange={(event) => handleStatusUpdate(event.target.value as BookingStatus)}
-                    disabled={saving}
-                  >
-                    {statusOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <div className="text-xs text-slate-500" />
               </div>
 
             <div className="grid gap-4 text-sm text-slate-700 md:grid-cols-2">
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Contact</p>
-                <p className="mt-2 text-sm text-ink">{booking.full_name}</p>
-                <p className="mt-1 text-sm text-slate-600">{booking.email}</p>
-                <p className="mt-1 text-sm text-slate-600">{formatPhone(booking.phone)}</p>
-              </div>
               <div className="rounded-xl border border-slate-100 bg-white p-4 text-sm text-slate-600 md:col-span-2">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
-                  <span
-                    className={`badge ${
-                      booking.status === 'new'
-                        ? 'bg-blue-100 text-blue-700'
-                        : approvalPending
-                        ? 'bg-amber-100 text-amber-700'
-                        : booking.status === 'confirmed'
-                        ? 'bg-amber-100 text-amber-700'
-                        : booking.status === 'completed'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-rose-100 text-rose-700'
-                    }`}
-                  >
-                    {approvalPending ? 'awaiting approval' : booking.status}
-                  </span>
                 </div>
-                <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-3">
+                <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-5">
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
-                      booking.status === 'new' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'
+                      booking.status === 'new' || approvalPending || booking.status === 'confirmed' || booking.status === 'completed'
+                        ? 'bg-blue-50 text-blue-700'
+                        : 'bg-slate-100 text-slate-500'
                     }`}
                   >
                     Request received
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
-                      approvalPending || booking.status === 'confirmed'
+                      showOnsite ? 'bg-slate-100 text-slate-700' : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    Onsite evaluation
+                  </div>
+                  <div
+                    className={`rounded-full px-3 py-1 text-center ${
+                      approvalPending
+                        ? 'bg-amber-50 text-amber-700'
+                        : booking.status === 'confirmed' || booking.status === 'completed'
+                        ? 'bg-slate-100 text-slate-700'
+                        : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    Awaiting approval
+                  </div>
+                  <div
+                    className={`rounded-full px-3 py-1 text-center ${
+                      booking.status === 'confirmed' || booking.status === 'completed'
                         ? 'bg-amber-50 text-amber-700'
                         : 'bg-slate-100 text-slate-500'
                     }`}
                   >
-                    {approvalStepLabel}
+                    Confirmed
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
@@ -213,14 +312,146 @@ export const BookingDetailPage = () => {
                   </div>
                 </div>
                 <p className="mt-3 text-xs text-slate-500">
-                  {approvalPending
-                    ? 'Final price is ready for approval.'
+                  {booking.status === 'cancelled'
+                    ? 'Cancelled. No further action needed.'
+                    : approvalPending
+                    ? 'Final price ready—waiting on customer signature.'
                     : booking.status === 'confirmed'
-                      ? 'Request is confirmed.'
+                    ? 'Confirmed. Service is scheduled.'
                     : booking.status === 'completed'
-                    ? 'Cleaning completed.'
-                    : 'Request received.'}
+                    ? 'Completed. Service has been delivered.'
+                    : booking.onsite_eval_date
+                    ? `Onsite evaluation scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
+                        booking.onsite_eval_time_window ? ` (${booking.onsite_eval_time_window})` : ''
+                      }.`
+                    : 'Request received. Schedule the onsite evaluation.'}
                 </p>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <button
+                    className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={handleSendApproval}
+                    disabled={sendingApproval || !canSendApproval}
+                    title={
+                      canSendApproval
+                        ? 'Send approval email'
+                        : onsiteRequired
+                        ? 'Schedule the onsite evaluation first.'
+                        : booking?.final_price
+                        ? 'Approval already sent or completed.'
+                        : 'Set a final price first.'
+                    }
+                  >
+                    {sendingApproval ? 'Sending…' : 'Send approval email'}
+                  </button>
+                  <button
+                    className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={() => handleStatusUpdate('confirmed')}
+                    disabled={saving || !canConfirm || booking.status === 'confirmed'}
+                    title={canConfirm ? 'Mark as confirmed' : 'Await customer approval first.'}
+                  >
+                    Mark confirmed
+                  </button>
+                  <button
+                    className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={() => handleStatusUpdate('completed')}
+                    disabled={saving || !canComplete}
+                    title={canComplete ? 'Mark as completed' : 'Confirm first.'}
+                  >
+                    Mark completed
+                  </button>
+                  <button
+                    className="button-outline h-9 px-3 text-rose-600 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={() => handleStatusUpdate('cancelled')}
+                    disabled={saving || booking.status === 'cancelled'}
+                    title="Cancel request"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Onsite evaluation</p>
+                {!editingOnsiteEval ? (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-sm text-ink space-y-1">
+                      <p>
+                        <span className="text-slate-500">Date:</span>{' '}
+                        {booking.onsite_eval_date
+                          ? new Date(booking.onsite_eval_date).toLocaleDateString()
+                          : 'Not scheduled'}
+                      </p>
+                      <p>
+                        <span className="text-slate-500">Time:</span>{' '}
+                        {booking.onsite_eval_time_window ?? 'Not scheduled'}
+                      </p>
+                    </div>
+                    <button
+                      className="button-outline h-9 px-3"
+                      onClick={() => setEditingOnsiteEval(true)}
+                    >
+                      Change
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <div className="w-full max-w-none">
+                      <DatePicker
+                        value={onsiteEvalDate}
+                        maxDate={
+                          booking.date
+                            ? new Date(new Date(`${booking.date}T00:00:00`).getTime() - 24 * 60 * 60 * 1000)
+                            : undefined
+                        }
+                        onChange={(value) => {
+                          setOnsiteEvalDate(value);
+                          if (!value) {
+                            setOnsiteEvalTimeWindow('');
+                          }
+                        }}
+                      />
+                    </div>
+                    <select
+                      className="input select-input w-full"
+                      value={onsiteEvalTimeWindow}
+                      onChange={(event) => setOnsiteEvalTimeWindow(event.target.value)}
+                    >
+                      <option value="">Select time</option>
+                      {timeWindows.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={handleOnsiteEvalSave}
+                      disabled={!onsiteEvalDate || !onsiteEvalTimeWindow}
+                      title={
+                        onsiteEvalDate && onsiteEvalTimeWindow
+                          ? 'Save onsite evaluation'
+                          : 'Select a date and time first.'
+                      }
+                    >
+                      Save
+                    </button>
+                    <button
+                      className="button-outline h-9 px-3"
+                      onClick={handleOnsiteEvalClear}
+                      disabled={!booking.onsite_eval_date && !booking.onsite_eval_time_window}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
+                {onsiteRequired ? (
+                  <p className="mt-2 text-xs text-slate-500">Required before sending approval.</p>
+                ) : null}
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Contact</p>
+                <p className="mt-2 text-sm text-ink">{booking.full_name}</p>
+                <p className="mt-1 text-sm text-slate-600">{booking.email}</p>
+                <p className="mt-1 text-sm text-slate-600">{formatPhone(booking.phone)}</p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Appointment</p>
@@ -286,8 +517,10 @@ export const BookingDetailPage = () => {
                     <p className="text-xs uppercase tracking-wide text-slate-500">Manage link</p>
                     <p className="mt-2 text-sm text-ink">
                       {booking.status === 'completed'
-                        ? 'Expired (completed)'
-                        : 'Expires after completion'}
+                        ? booking.manage_token_expires_at
+                          ? `Expires ${new Date(booking.manage_token_expires_at).toLocaleString()}`
+                          : 'Expires 24 hours after completion'
+                        : 'Expires 24 hours after completion'}
                     </p>
                   </div>
                 </div>
@@ -325,15 +558,23 @@ export const BookingDetailPage = () => {
                       value={finalPrice}
                       onChange={(event) => setFinalPrice(event.target.value)}
                     />
-                    <button className="button-outline h-10 px-4" onClick={handleFinalPriceSave}>
+                    <button
+                      className="button-outline h-10 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={handleFinalPriceSave}
+                      disabled={!canSetFinalPrice}
+                      title={
+                        canSetFinalPrice ? 'Save final price' : 'Schedule the onsite evaluation first.'
+                      }
+                    >
                       Save final price
                     </button>
                     <button
-                      className="button h-10 px-4"
-                      onClick={handleSendApproval}
-                      disabled={sendingApproval || !booking.final_price || booking.final_price_approved}
+                      className="button-outline h-10 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={handleFinalPriceReset}
+                      disabled={!booking.final_price}
+                      title={booking.final_price ? 'Clear final price and approval state' : 'No final price to clear.'}
                     >
-                      {sendingApproval ? 'Sending...' : 'Send approval email'}
+                      Clear final price
                     </button>
                   </div>
                 </div>

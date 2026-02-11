@@ -36,4 +36,7 @@ export type Booking = {
   final_price?: number | null;
   final_price_approved?: boolean | null;
   final_price_approved_at?: string | null;
+  approval_requested_at?: string | null;
+  onsite_eval_date?: string | null;
+  onsite_eval_time_window?: string | null;
 };

@@ -25,6 +25,9 @@ type BookingSnapshot = {
   final_price?: number | null;
   final_price_approved?: boolean | null;
   final_price_approved_at?: string | null;
+  approval_requested_at?: string | null;
+  onsite_eval_date?: string | null;
+  onsite_eval_time_window?: string | null;
 };
 
 export const ManageBookingPage = () => {
@@ -34,6 +37,7 @@ export const ManageBookingPage = () => {
   const [booking, setBooking] = useState<BookingSnapshot | null>(null);
   const [date, setDate] = useState('');
   const [timeWindow, setTimeWindow] = useState('');
+  const [hasEditedSchedule, setHasEditedSchedule] = useState(false);
   const [additionalNotes, setAdditionalNotes] = useState('');
   const [bookedWindows, setBookedWindows] = useState<string[]>([]);
   const [approvalAccepted, setApprovalAccepted] = useState(false);
@@ -41,21 +45,31 @@ export const ManageBookingPage = () => {
   const [approvalError, setApprovalError] = useState('');
   const [approving, setApproving] = useState(false);
   const approvalPending =
-    Boolean(booking?.final_price) &&
+    Boolean(booking?.approval_requested_at) &&
     !booking?.final_price_approved &&
     booking?.status !== 'cancelled' &&
     booking?.status !== 'completed';
-  const approvalStepLabel = approvalPending
-    ? 'Awaiting approval'
-    : booking?.status === 'confirmed'
-    ? 'Confirmed'
-    : 'Awaiting approval';
+  const hasOnsiteScheduled = Boolean(booking?.onsite_eval_date);
+  const statusLabel =
+    booking?.status === 'cancelled'
+      ? 'cancelled'
+      : booking?.status === 'completed'
+      ? 'completed'
+      : booking?.status === 'confirmed'
+      ? 'confirmed'
+      : approvalPending
+      ? 'awaiting approval'
+      : hasOnsiteScheduled
+      ? 'onsite evaluation'
+      : 'request received';
+  const showOnsite = hasOnsiteScheduled;
   const minDate = useMemo(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const load = async () => {
       if (!token) {
         setLoading(false);
@@ -64,18 +78,26 @@ export const ManageBookingPage = () => {
       const { data, error } = await supabase.functions.invoke('manage-booking', {
         body: { action: 'get', token }
       });
+      if (cancelled) return;
       if (error || !data?.ok) {
         toast.error(data?.error ?? error?.message ?? 'Invalid or expired link.');
         setLoading(false);
         return;
       }
       setBooking(data.booking as BookingSnapshot);
-      setDate(data.booking.date);
-      setTimeWindow(data.booking.time_window);
+      if (!hasEditedSchedule) {
+        setDate(data.booking.date);
+        setTimeWindow(data.booking.time_window);
+      }
       setLoading(false);
     };
     load();
-  }, [token]);
+    const interval = setInterval(load, 15000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [token, hasEditedSchedule]);
 
   useEffect(() => {
     const loadBooked = async () => {
@@ -178,7 +200,9 @@ export const ManageBookingPage = () => {
             {loading ? (
               <p className="mt-4 text-slate-600">Loading booking details...</p>
             ) : !booking ? (
-              <p className="mt-4 text-rose-500">This link is invalid or has expired.</p>
+              <p className="mt-4 text-rose-500">
+                This link is invalid or has expired. Links remain active for 24 hours after completion.
+              </p>
             ) : (
               <div className="mt-6 space-y-6">
                 <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
@@ -186,36 +210,58 @@ export const ManageBookingPage = () => {
                     <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
                     <span
                       className={`badge ${
-                        booking.status === 'new'
-                          ? 'bg-blue-100 text-blue-700'
-                          : approvalPending
-                          ? 'bg-amber-100 text-amber-700'
-                          : booking.status === 'confirmed'
-                          ? 'bg-amber-100 text-amber-700'
+                        booking.status === 'cancelled'
+                          ? 'bg-rose-100 text-rose-700'
                           : booking.status === 'completed'
                           ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-rose-100 text-rose-700'
+                          : booking.status === 'confirmed'
+                          ? 'bg-amber-100 text-amber-700'
+                          : approvalPending
+                          ? 'bg-amber-100 text-amber-700'
+                          : hasOnsiteScheduled
+                          ? 'bg-slate-100 text-slate-700'
+                          : 'bg-blue-100 text-blue-700'
                       }`}
                     >
-                      {approvalPending ? 'awaiting approval' : booking.status}
+                      {statusLabel}
                     </span>
                   </div>
-                  <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-3">
+                  <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-5">
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
-                        booking.status === 'new' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'
+                        booking.status === 'new' || approvalPending || booking.status === 'confirmed' || booking.status === 'completed'
+                          ? 'bg-blue-50 text-blue-700'
+                          : 'bg-slate-100 text-slate-500'
                       }`}
                     >
                       Request received
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
-                        approvalPending || booking.status === 'confirmed'
+                        showOnsite ? 'bg-slate-100 text-slate-700' : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      Onsite evaluation
+                    </div>
+                    <div
+                      className={`rounded-full px-3 py-1 text-center ${
+                        approvalPending
+                          ? 'bg-amber-50 text-amber-700'
+                          : booking.status === 'confirmed' || booking.status === 'completed'
+                          ? 'bg-slate-100 text-slate-700'
+                          : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      Awaiting approval
+                    </div>
+                    <div
+                      className={`rounded-full px-3 py-1 text-center ${
+                        booking.status === 'confirmed' || booking.status === 'completed'
                           ? 'bg-amber-50 text-amber-700'
                           : 'bg-slate-100 text-slate-500'
                       }`}
                     >
-                      {approvalStepLabel}
+                      Confirmed
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
@@ -228,13 +274,19 @@ export const ManageBookingPage = () => {
                     </div>
                   </div>
                   <p className="mt-3 text-xs text-slate-500">
-                    {approvalPending
-                      ? 'Your final price is ready. Please review and sign to confirm.'
+                    {booking.status === 'cancelled'
+                      ? 'Cancelled. No further action is needed.'
+                      : approvalPending
+                      ? 'Final price is ready—please review and sign to confirm.'
                       : booking.status === 'confirmed'
-                      ? 'Your booking is confirmed.'
+                      ? 'Confirmed. We’re scheduled and ready to serve.'
                       : booking.status === 'completed'
-                      ? 'Thanks for choosing Clean Sweep!'
-                      : 'Request received. We will follow up shortly.'}
+                      ? 'Completed. Thanks for choosing Clean Sweep!'
+                      : booking.onsite_eval_date
+                      ? `Onsite evaluation scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
+                          booking.onsite_eval_time_window ? ` (${booking.onsite_eval_time_window})` : ''
+                        }.`
+                      : 'Request received. We’ll contact you to schedule the onsite evaluation.'}
                   </p>
                 </div>
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-600">
@@ -258,7 +310,15 @@ export const ManageBookingPage = () => {
                     <div className="grid gap-4 md:grid-cols-2">
                       <div>
                         <label className="label">New date</label>
-                        <DatePicker value={date} minDate={minDate} disableWeekends onChange={setDate} />
+                        <DatePicker
+                          value={date}
+                          minDate={minDate}
+                          disableWeekends
+                          onChange={(value) => {
+                            setDate(value);
+                            setHasEditedSchedule(true);
+                          }}
+                        />
                         <p className="mt-2 text-xs text-slate-500">
                           Weekdays only. Select a date at least 3 days (72 hours) out.
                         </p>
@@ -268,7 +328,10 @@ export const ManageBookingPage = () => {
                         <select
                           className="input select-input"
                           value={timeWindow}
-                          onChange={(e) => setTimeWindow(e.target.value)}
+                          onChange={(e) => {
+                            setTimeWindow(e.target.value);
+                            setHasEditedSchedule(true);
+                          }}
                         >
                           <option value="" disabled>
                             Select a time window

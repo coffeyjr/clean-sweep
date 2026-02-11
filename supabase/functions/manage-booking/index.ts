@@ -17,8 +17,10 @@ type RequestBody = {
   signature_image?: string;
 };
 
-const isExpired = (booking: { status?: string | null }) => {
-  return booking.status === 'completed';
+const isExpired = (booking: { status?: string | null; manage_token_expires_at?: string | null }) => {
+  if (booking.status !== 'completed') return false;
+  if (!booking.manage_token_expires_at) return true;
+  return new Date(booking.manage_token_expires_at).getTime() < Date.now();
 };
 
 const corsHeaders = {
@@ -75,7 +77,10 @@ serve(async (req) => {
             status: booking.status,
             final_price: booking.final_price,
             final_price_approved: booking.final_price_approved,
-            final_price_approved_at: booking.final_price_approved_at
+            final_price_approved_at: booking.final_price_approved_at,
+            approval_requested_at: booking.approval_requested_at,
+            onsite_eval_date: booking.onsite_eval_date,
+            onsite_eval_time_window: booking.onsite_eval_time_window
           }
         }),
         { headers: { 'Content-Type': 'application/json', ...corsHeaders } }

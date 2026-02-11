@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { DashboardHeader } from '../../components/DashboardHeader';
+import { DatePicker } from '../../components/DatePicker';
 import { supabase } from '../../lib/supabaseClient';
 import type { Booking, BookingStatus } from '../../types';
 import { Reveal } from '../../components/Reveal';
@@ -143,12 +144,12 @@ export const DashboardPage = () => {
               </div>
               <div>
                 <label className="label">Start date</label>
-                <input className="input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                <DatePicker value={startDate} onChange={setStartDate} />
               </div>
               <div>
                 <label className="label">End date</label>
-                <input className="input" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-            </div>
+                <DatePicker value={endDate} onChange={setEndDate} />
+              </div>
             <div>
               <label className="label">Search</label>
               <input
@@ -179,9 +180,9 @@ export const DashboardPage = () => {
         <Reveal delay={120}>
         <section className="mt-6 space-y-3">
           {loading ? (
-            <div className="card p-6 text-center text-slate-500">Loading requests...</div>
+            <div className="card p-5 text-center text-slate-500">Loading requests...</div>
           ) : bookings.length === 0 ? (
-            <div className="card p-6 text-center text-slate-500">No requests found.</div>
+            <div className="card p-5 text-center text-slate-500">No requests found.</div>
           ) : (
             bookings.map((booking) => {
               const estimateRange = booking.estimated_price
@@ -206,9 +207,9 @@ export const DashboardPage = () => {
                   key={booking.id}
                   type="button"
                   onClick={() => navigate(`/dashboard/bookings/${booking.id}`)}
-                  className="card w-full p-5 text-left transition hover:border-brand-100 hover:shadow-soft"
+                  className="card w-full p-4 text-left transition hover:border-brand-100 hover:shadow-soft"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-xs text-slate-500">{new Date(booking.created_at).toLocaleString()}</p>
                       <p className="mt-1 text-base font-semibold text-ink">{booking.full_name}</p>
@@ -217,52 +218,99 @@ export const DashboardPage = () => {
                     </div>
                     <span
                       className={`badge ${
-                        booking.status === 'new'
-                          ? 'bg-blue-100 text-blue-700'
-                          : booking.status === 'confirmed'
-                          ? 'bg-amber-100 text-amber-700'
+                        booking.status === 'cancelled'
+                          ? 'bg-rose-100 text-rose-700'
                           : booking.status === 'completed'
                           ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-rose-100 text-rose-700'
+                          : booking.status === 'confirmed'
+                          ? 'bg-amber-100 text-amber-700'
+                          : booking.approval_requested_at && !booking.final_price_approved
+                          ? 'bg-amber-100 text-amber-700'
+                          : booking.onsite_eval_date && booking.onsite_eval_time_window
+                          ? 'bg-slate-100 text-slate-700'
+                          : 'bg-blue-100 text-blue-700'
                       }`}
                     >
-                      {booking.status}
+                      {booking.status === 'cancelled'
+                        ? 'cancelled'
+                        : booking.status === 'completed'
+                        ? 'completed'
+                        : booking.status === 'confirmed'
+                        ? 'confirmed'
+                        : booking.approval_requested_at && !booking.final_price_approved
+                        ? 'awaiting approval'
+                        : booking.onsite_eval_date && booking.onsite_eval_time_window
+                        ? 'onsite evaluation'
+                        : 'request received'}
                     </span>
                   </div>
-                  <div className="mt-4 grid gap-3 text-sm text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
-                    <div>
-                      <p className="text-xs uppercase tracking-wide text-slate-500">Service</p>
-                      <p className="mt-1 text-sm text-ink">{booking.service_type}</p>
-                    </div>
-                    <div>
+                  <div className="mt-3 grid gap-3 text-sm text-slate-600 lg:grid-cols-3">
+                    <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
                       <p className="text-xs uppercase tracking-wide text-slate-500">Appointment</p>
-                      <p className="mt-1 text-sm text-ink">
-                        {formatShortDate(booking.date)} • {booking.time_window}
+                      <p className="mt-1 text-sm text-ink">{formatShortDate(booking.date)}</p>
+                      <p className="text-xs text-slate-500">{booking.time_window}</p>
+                      <p className="mt-2 text-xs text-slate-500">
+                        {booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time request'}
                       </p>
                     </div>
-                    <div>
+                    <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
+                      <p className="text-xs uppercase tracking-wide text-slate-500">Service</p>
+                      <p className="mt-1 text-sm text-ink">{booking.service_type}</p>
+                      <div className="mt-2 grid gap-3 text-xs text-slate-500 sm:grid-cols-2">
+                        <div className="space-y-1">
+                          <p>Beds: {booking.bedrooms ?? '—'}</p>
+                          <p>Baths: {booking.bathrooms ?? '—'}</p>
+                          <p>Sq ft: {booking.square_feet ?? '—'}</p>
+                        </div>
+                        <div className="space-y-1">
+                          <p>Pets:</p>
+                          <p className="text-slate-500">
+                            {booking.has_pets === null || booking.has_pets === undefined
+                              ? '—'
+                              : booking.has_pets
+                              ? [
+                                  booking.pet_dogs ? `${booking.pet_dogs} dog${booking.pet_dogs === 1 ? '' : 's'}` : null,
+                                  booking.pet_cats ? `${booking.pet_cats} cat${booking.pet_cats === 1 ? '' : 's'}` : null,
+                                  booking.pet_other
+                                    ? `${booking.pet_other} ${booking.pet_other_details ? booking.pet_other_details : 'other'}`
+                                    : null
+                                ]
+                                  .filter(Boolean)
+                                  .join(', ') || '—'
+                              : 'No'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
                       <p className="text-xs uppercase tracking-wide text-slate-500">Pricing</p>
                       <p className="mt-1 text-sm text-ink">
                         {booking.final_price
-                          ? `$${booking.final_price}`
+                          ? `Final: $${booking.final_price}`
                           : booking.estimated_price
-                          ? `$${estimateRange}`
+                          ? `Estimate: $${estimateRange}`
                           : '—'}
                       </p>
                     </div>
-                    <div>
-                      <p className="text-xs uppercase tracking-wide text-slate-500">Pets</p>
-                      <p className="mt-1 text-sm text-ink">{petSummary}</p>
-                    </div>
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-500">
-                    <span>Sq ft: {booking.square_feet ?? '—'}</span>
-                    <span>Beds/Baths: {booking.bedrooms ?? '—'} / {booking.bathrooms ?? '—'}</span>
-                    <span>{booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time'}</span>
+                  <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                    <span className="font-semibold text-slate-700">Location:</span>{' '}
+                    <a
+                      className="text-brand-700 hover:text-brand-800 underline-offset-2 hover:underline"
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        `${booking.address}, ${booking.city}, ${booking.state} ${booking.zip}`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      {booking.address}, {booking.city}, {booking.state} {booking.zip}
+                    </a>
                   </div>
-                  <p className="mt-3 text-sm text-slate-600">
+                  <div className="mt-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                    <span className="font-semibold text-slate-700">Notes:</span>{' '}
                     {booking.notes ? `${booking.notes.slice(0, 120)}${booking.notes.length > 120 ? '…' : ''}` : '—'}
-                  </p>
+                  </div>
                 </button>
               );
             })

@@ -15,12 +15,14 @@ type DatePickerProps = {
   value: string;
   onChange: (value: string) => void;
   minDate?: Date;
+  maxDate?: Date;
   disableWeekends?: boolean;
 };
 
-export const DatePicker = ({ value, onChange, minDate, disableWeekends }: DatePickerProps) => {
+export const DatePicker = ({ value, onChange, minDate, maxDate, disableWeekends }: DatePickerProps) => {
   const today = startOfDay(new Date());
   const min = minDate ? startOfDay(minDate) : today;
+  const max = maxDate ? startOfDay(maxDate) : null;
   const selectedDate = value ? new Date(`${value}T00:00:00`) : null;
 
   const [viewDate, setViewDate] = useState(() => selectedDate ?? today);
@@ -75,6 +77,12 @@ export const DatePicker = ({ value, onChange, minDate, disableWeekends }: DatePi
     return date < min;
   };
 
+  const isAfterMax = (day: number) => {
+    if (!max) return false;
+    const date = new Date(viewDate.getFullYear(), viewDate.getMonth(), day);
+    return date > max;
+  };
+
   const isSelected = (day: number) => {
     if (!selectedDate) return false;
     return (
@@ -101,11 +109,6 @@ export const DatePicker = ({ value, onChange, minDate, disableWeekends }: DatePi
         >
           {value ? new Date(`${value}T00:00:00`).toLocaleDateString() : 'Select a date'}
         </button>
-        {value && (
-          <button type="button" className="button-outline px-3" onClick={() => onChange('')}>
-            Clear
-          </button>
-        )}
       </div>
       {open && (
         <div className={`date-picker-popover ${openUp ? 'popover-up' : ''}`}>
@@ -130,7 +133,7 @@ export const DatePicker = ({ value, onChange, minDate, disableWeekends }: DatePi
               ))}
               {Array.from({ length: days }).map((_, index) => {
                 const day = index + 1;
-                const disabled = isBeforeMin(day) || isWeekend(day);
+                const disabled = isBeforeMin(day) || isAfterMax(day) || isWeekend(day);
                 const selected = isSelected(day);
                 return (
                   <button
