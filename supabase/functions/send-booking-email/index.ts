@@ -108,6 +108,12 @@ serve(async (req) => {
             .filter(Boolean)
             .join(', ')
         : 'No';
+    const productSensitivityLabel =
+      booking.product_sensitivity === null || booking.product_sensitivity === undefined
+        ? '—'
+        : booking.product_sensitivity
+        ? booking.product_sensitivity_details || 'Yes'
+        : 'No';
 
     const baseDetails = `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;">
@@ -121,6 +127,7 @@ serve(async (req) => {
           <div style="margin-top:6px;font-size:14px;color:#0b1f17;font-weight:600;">${booking.service_type}</div>
           <div style="margin-top:4px;font-size:12px;color:#6b7280;">Beds: ${booking.bedrooms ?? '—'} | Baths: ${booking.bathrooms ?? '—'} | Sq ft: ${booking.square_feet ?? '—'}</div>
           <div style="margin-top:4px;font-size:12px;color:#6b7280;">Pets: ${petsLabel}</div>
+          <div style="margin-top:4px;font-size:12px;color:#6b7280;">Product sensitivity: ${productSensitivityLabel}</div>
         </div>
         <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
           <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Location</div>

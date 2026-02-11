@@ -111,23 +111,23 @@ export const ServicesPage = () => {
             {[
               {
                 title: 'Standard Clean',
-                desc: 'Weekly or bi-weekly upkeep with kitchens, baths, and living areas covered.',
+                desc: 'Routine home upkeep with bedrooms, bathrooms, living areas, and kitchen details covered.',
                 items: [
-                  { text: 'Kitchen + bathroom wipe-down', icon: RestroomIcon },
-                  { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
-                  { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
-                  { text: 'Beds made and tidy reset', icon: BedIcon }
+                  { text: 'Dusting + vacuuming in bedrooms and living areas', icon: SparkleIcon },
+                  { text: 'Bathrooms sanitized, mirrors shined, floors mopped', icon: RestroomIcon },
+                  { text: 'Kitchen counters + appliance exteriors wiped', icon: KitchenIcon },
+                  { text: 'Pet and product-sensitivity notes respected', icon: ChecklistIcon }
                 ],
                 link: '/services/standard-clean'
               },
               {
                 title: 'Deep Clean',
-                desc: 'Detail-oriented reset with baseboards, fixtures, and inside appliances.',
+                desc: 'Top-to-bottom deep reset targeting buildup and detail areas most services skip.',
                 items: [
-                  { text: 'Baseboards + trim detailing', icon: TrimIcon },
-                  { text: 'Inside appliance wipe-down', icon: FridgeIcon },
-                  { text: 'Blinds, vents, and fixtures cleaned', icon: WindowIcon },
-                  { text: 'Extra attention to buildup areas', icon: StarIcon }
+                  { text: 'Baseboards, doors, cabinet exteriors, and oven hood', icon: DoorIcon },
+                  { text: 'Deep scrub showers, fans, and high-touch details', icon: RestroomIcon },
+                  { text: 'Inside oven + refrigerator cleaned', icon: FridgeIcon },
+                  { text: 'Interior windows + fold-in exterior bottoms', icon: WindowIcon }
                 ],
                 link: '/services/deep-clean'
               },

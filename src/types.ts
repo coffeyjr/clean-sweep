@@ -19,6 +19,8 @@ export type Booking = {
   pet_cats?: number | null;
   pet_other?: number | null;
   pet_other_details?: string | null;
+  product_sensitivity?: boolean | null;
+  product_sensitivity_details?: string | null;
   date: string;
   time_window: string;
   notes: string | null;

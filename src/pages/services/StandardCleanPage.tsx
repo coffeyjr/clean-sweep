@@ -80,10 +80,11 @@ export const StandardCleanPage = () => {
                 <h2 className="text-lg font-semibold text-ink">What&apos;s included</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Kitchen + bathroom wipe-downs', icon: RestroomIcon },
-                    { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
-                    { text: 'Light dusting on reachable surfaces', icon: SparkleIcon },
-                    { text: 'Beds made + common areas reset', icon: BedIcon }
+                    { text: 'Dusting all surfaces in bedrooms and living areas', icon: SparkleIcon },
+                    { text: 'Vacuuming throughout bedrooms and living areas', icon: VacuumIcon },
+                    { text: 'Mopping hard floors where applicable', icon: BedIcon },
+                    { text: 'Bathrooms: sanitize surfaces, shower/tub, toilet, mirrors, sinks, and floors', icon: RestroomIcon },
+                    { text: 'Kitchen: clean counters, wipe oven/refrigerator exteriors, vacuum and mop floors', icon: KitchenIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -94,7 +95,7 @@ export const StandardCleanPage = () => {
                   ))}
                 </ul>
                 <p className="mt-4 text-sm text-slate-600">
-                  Consistency is the priority so your home stays tidy and ready between visits.
+                  Before service, we confirm cleaning-product sensitivities and pet details so your visit is tailored to your home.
                 </p>
               </div>
             </Reveal>

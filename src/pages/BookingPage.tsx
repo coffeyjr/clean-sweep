@@ -34,6 +34,8 @@ const initialState = {
   pet_cats: '',
   pet_other: '',
   pet_other_details: '',
+  product_sensitivity: '',
+  product_sensitivity_details: '',
   square_feet: '',
   service_type: '',
   bedrooms: '',
@@ -130,6 +132,7 @@ export const BookingPage = () => {
     if (!form.state.trim()) nextErrors.state = 'State is required.';
     if (!form.zip.trim()) nextErrors.zip = 'ZIP is required.';
     if (!form.has_pets) nextErrors.has_pets = 'Please select an option.';
+    if (!form.product_sensitivity) nextErrors.product_sensitivity = 'Please select an option.';
     if (!form.date) nextErrors.date = 'Choose a preferred date.';
     if (!form.time_window) nextErrors.time_window = 'Choose a time window.';
     if (!form.service_type) nextErrors.service_type = 'Select a service.';
@@ -153,6 +156,9 @@ export const BookingPage = () => {
       if (otherCount > 0 && !form.pet_other_details.trim()) {
         nextErrors.pet_other_details = 'Please describe the other pets.';
       }
+    }
+    if (form.product_sensitivity === 'yes' && !form.product_sensitivity_details.trim()) {
+      nextErrors.product_sensitivity_details = 'Please share any product sensitivities.';
     }
     return nextErrors;
   };
@@ -282,6 +288,8 @@ export const BookingPage = () => {
         pet_cats: petCatsValue,
         pet_other: petOtherValue,
         pet_other_details: form.pet_other_details.trim() || null,
+        product_sensitivity: form.product_sensitivity === 'yes',
+        product_sensitivity_details: form.product_sensitivity_details.trim() || null,
         date: form.date,
         time_window: form.time_window,
         notes: form.notes || null,
@@ -328,6 +336,8 @@ export const BookingPage = () => {
       pet_cats: petCatsValue,
       pet_other: petOtherValue,
       pet_other_details: form.pet_other_details.trim() || null,
+      product_sensitivity: form.product_sensitivity === 'yes',
+      product_sensitivity_details: form.product_sensitivity_details.trim() || null,
       date: form.date,
       time_window: form.time_window,
       notes: form.notes || null,
@@ -412,6 +422,12 @@ export const BookingPage = () => {
                       ]
                         .filter(Boolean)
                         .join(', ')
+                    : 'No'}
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Product sensitivity:{' '}
+                  {confirmation.product_sensitivity
+                    ? confirmation.product_sensitivity_details || 'Yes'
                     : 'No'}
                 </p>
                 {estimateRange ? (
@@ -749,6 +765,45 @@ export const BookingPage = () => {
                     {errors.pet_other && <p className="mt-1 text-xs text-rose-500">{errors.pet_other}</p>}
                     {errors.pet_other_details && (
                       <p className="mt-1 text-xs text-rose-500">{errors.pet_other_details}</p>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+              <div className="grid gap-4">
+                <div>
+                  <label className="label">Sensitive to cleaning products? *</label>
+                  <select
+                    className="input select-input"
+                    value={form.product_sensitivity}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      updateField('product_sensitivity', value);
+                      if (value !== 'yes') {
+                        updateField('product_sensitivity_details', '');
+                      }
+                    }}
+                  >
+                    <option value="" disabled>
+                      Select an option
+                    </option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                  {errors.product_sensitivity && (
+                    <p className="mt-1 text-xs text-rose-500">{errors.product_sensitivity}</p>
+                  )}
+                </div>
+                {form.product_sensitivity === 'yes' ? (
+                  <div>
+                    <label className="label">Sensitivity details *</label>
+                    <input
+                      className="input"
+                      value={form.product_sensitivity_details}
+                      onChange={(event) => updateField('product_sensitivity_details', event.target.value)}
+                      placeholder="Example: avoid bleach or strong fragrances"
+                    />
+                    {errors.product_sensitivity_details && (
+                      <p className="mt-1 text-xs text-rose-500">{errors.product_sensitivity_details}</p>
                     )}
                   </div>
                 ) : null}

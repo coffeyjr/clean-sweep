@@ -75,10 +75,12 @@ export const DeepCleanPage = () => {
                 <h2 className="text-lg font-semibold text-ink">What&apos;s included</h2>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
                   {[
-                    { text: 'Baseboards + trim detailing', icon: TrimIcon },
-                    { text: 'Inside appliance wipe-downs', icon: FridgeIcon },
-                    { text: 'Blinds, vents, and fixtures cleaned', icon: WindowIcon },
-                    { text: 'Extra focus on buildup and grout', icon: StarIcon }
+                    { text: 'Baseboards, doors, and sliding doors detailed', icon: TrimIcon },
+                    { text: 'Oven hood and cabinet exteriors cleaned', icon: CabinetIcon },
+                    { text: 'Deep scrub showers and bathroom exhaust fans', icon: SparkleIcon },
+                    { text: 'Ceiling fans and high-detail dusting', icon: DustIcon },
+                    { text: 'Inside oven and refrigerator cleaned', icon: FridgeIcon },
+                    { text: 'Interior windows and fold-in exterior bottom windows', icon: WindowIcon }
                   ].map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
@@ -89,7 +91,7 @@ export const DeepCleanPage = () => {
                   ))}
                 </ul>
                 <p className="mt-4 text-sm text-slate-600">
-                  Designed for that “reset” feeling with extra detail in every room.
+                  Top to bottom, inside and out, with focus on detail areas usually skipped during routine cleanings.
                 </p>
               </div>
             </Reveal>

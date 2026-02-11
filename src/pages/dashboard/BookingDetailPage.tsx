@@ -625,6 +625,12 @@ export const BookingDetailPage = () => {
                         .join(', ')
                     : 'No'}
                 </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Product sensitivity:{' '}
+                  {booking.product_sensitivity
+                    ? booking.product_sensitivity_details || 'Yes'
+                    : 'No'}
+                </p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Location</p>
