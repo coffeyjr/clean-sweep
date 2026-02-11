@@ -284,7 +284,11 @@ export const BookingDetailPage = () => {
     booking?.status !== 'cancelled' &&
     booking?.status !== 'completed' &&
     !onsiteRequired;
-  const canConfirm = Boolean(booking?.final_price_approved) && booking?.status !== 'cancelled';
+  const canConfirm =
+    Boolean(booking?.final_price_approved) &&
+    booking?.status !== 'cancelled' &&
+    booking?.status !== 'in_progress' &&
+    booking?.status !== 'completed';
   const canInProgress = booking?.status === 'confirmed';
   const canComplete = booking?.status === 'in_progress';
 
@@ -684,7 +688,11 @@ export const BookingDetailPage = () => {
                       </p>
                     </div>
                   </div>
-                  {booking.status === 'completed' ? null : (
+                  {booking.status === 'completed' || booking.status === 'in_progress' || booking.status === 'confirmed' ? (
+                    <p className="mt-4 text-xs text-slate-500">
+                      Final price is locked once the request is confirmed.
+                    </p>
+                  ) : (
                     <div className="mt-4 flex flex-wrap gap-2">
                       <input
                         className="input h-10 w-32 py-2"
