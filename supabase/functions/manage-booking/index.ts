@@ -62,6 +62,20 @@ serve(async (req) => {
     }
 
     if (body.action === 'get') {
+      let onsiteEvalRequired = booking.onsite_eval_required;
+      if (onsiteEvalRequired === null || onsiteEvalRequired === undefined) {
+        if (booking.is_recurring) {
+          onsiteEvalRequired = false;
+        } else {
+          const { count } = await supabase
+            .from('bookings')
+            .select('id', { count: 'exact', head: true })
+            .eq('email', booking.email)
+            .neq('id', booking.id);
+          onsiteEvalRequired = (count ?? 0) === 0;
+        }
+      }
+
       return new Response(
         JSON.stringify({
           ok: true,
@@ -80,7 +94,8 @@ serve(async (req) => {
             final_price_approved_at: booking.final_price_approved_at,
             approval_requested_at: booking.approval_requested_at,
             onsite_eval_date: booking.onsite_eval_date,
-            onsite_eval_time_window: booking.onsite_eval_time_window
+            onsite_eval_time_window: booking.onsite_eval_time_window,
+            onsite_eval_required: onsiteEvalRequired
           }
         }),
         { headers: { 'Content-Type': 'application/json', ...corsHeaders } }

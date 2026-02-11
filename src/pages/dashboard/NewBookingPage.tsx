@@ -9,7 +9,7 @@ import { DatePicker } from '../../components/DatePicker';
 
 const serviceOptions = ['Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
 const timeWindows = ['8:00 AM - 12:00 PM', '1:00 PM - 5:00 PM'];
-const statusOptions: BookingStatus[] = ['new', 'confirmed', 'completed', 'cancelled'];
+const statusOptions: BookingStatus[] = ['new', 'confirmed', 'in_progress', 'completed', 'cancelled'];
 const recurrenceOptions = [
   { label: 'One-time cleaning', value: '' },
   { label: 'Weekly', value: 'weekly' },

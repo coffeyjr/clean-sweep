@@ -28,6 +28,7 @@ type BookingSnapshot = {
   approval_requested_at?: string | null;
   onsite_eval_date?: string | null;
   onsite_eval_time_window?: string | null;
+  onsite_eval_required?: boolean | null;
 };
 
 export const ManageBookingPage = () => {
@@ -44,6 +45,7 @@ export const ManageBookingPage = () => {
   const [approvalSignature, setApprovalSignature] = useState('');
   const [approvalError, setApprovalError] = useState('');
   const [approving, setApproving] = useState(false);
+  const onsiteRequired = booking?.onsite_eval_required ?? false;
   const approvalPending =
     Boolean(booking?.approval_requested_at) &&
     !booking?.final_price_approved &&
@@ -54,6 +56,8 @@ export const ManageBookingPage = () => {
     ? 'cancelled'
     : booking?.status === 'completed'
     ? 'completed'
+    : booking?.status === 'in_progress'
+    ? 'in_progress'
     : booking?.status === 'confirmed'
     ? 'confirmed'
     : approvalPending
@@ -61,9 +65,12 @@ export const ManageBookingPage = () => {
     : hasOnsiteScheduled
     ? 'onsite'
     : 'request';
-  const stageOrder = ['request', 'onsite', 'awaiting', 'confirmed', 'completed'] as const;
+  const stageOrder = ['request', 'onsite', 'awaiting', 'confirmed', 'in_progress', 'completed'] as const;
   const stageIndex = stageOrder.indexOf(currentStage as (typeof stageOrder)[number]);
-  const isStageComplete = (stage: (typeof stageOrder)[number]) => stageIndex > stageOrder.indexOf(stage);
+  const isStageComplete = (stage: (typeof stageOrder)[number]) => {
+    if (stage === 'onsite' && !onsiteRequired) return true;
+    return stageIndex > stageOrder.indexOf(stage);
+  };
   const stageProgress =
     stageIndex <= 0
       ? 0
@@ -73,14 +80,15 @@ export const ManageBookingPage = () => {
       ? 'cancelled'
       : booking?.status === 'completed'
       ? 'completed'
+      : booking?.status === 'in_progress'
+      ? 'in progress'
       : booking?.status === 'confirmed'
       ? 'confirmed'
       : approvalPending
       ? 'awaiting approval'
-      : hasOnsiteScheduled
+      : onsiteRequired && hasOnsiteScheduled
       ? 'onsite evaluation'
       : 'request received';
-  const showOnsite = hasOnsiteScheduled;
   const minDate = useMemo(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
@@ -227,7 +235,7 @@ export const ManageBookingPage = () => {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
                   </div>
-                  <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-5">
+                  <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-6">
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
                         currentStage === 'request' || stageIndex >= 0
@@ -240,38 +248,47 @@ export const ManageBookingPage = () => {
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
                         currentStage === 'onsite' || stageIndex >= 1
-                          ? 'bg-amber-100 text-amber-800'
+                          ? 'bg-blue-100 text-blue-800'
                           : 'bg-slate-100 text-slate-500'
-                      } ${stageIndex < 1 ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-amber-200' : ''}`}
+                      } ${stageIndex < 1 && onsiteRequired ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-blue-200' : ''}`}
                     >
                       {isStageComplete('onsite') ? '✓ Onsite evaluation' : 'Onsite evaluation'}
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
                         currentStage === 'awaiting' || stageIndex >= 2
-                          ? 'bg-purple-100 text-purple-800'
+                          ? 'bg-blue-100 text-blue-800'
                           : 'bg-slate-100 text-slate-500'
-                      } ${stageIndex < 2 ? 'opacity-60' : ''} ${currentStage === 'awaiting' ? 'ring-1 ring-purple-200' : ''}`}
+                      } ${stageIndex < 2 ? 'opacity-60' : ''} ${currentStage === 'awaiting' ? 'ring-1 ring-blue-200' : ''}`}
                     >
                       {isStageComplete('awaiting') ? '✓ Awaiting approval' : 'Awaiting approval'}
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
                         currentStage === 'confirmed' || stageIndex >= 3
-                          ? 'bg-green-100 text-green-800'
+                          ? 'bg-blue-100 text-blue-800'
                           : 'bg-slate-100 text-slate-500'
-                      } ${stageIndex < 3 ? 'opacity-60' : ''} ${currentStage === 'confirmed' ? 'ring-1 ring-green-200' : ''}`}
+                      } ${stageIndex < 3 ? 'opacity-60' : ''} ${currentStage === 'confirmed' ? 'ring-1 ring-blue-200' : ''}`}
                     >
                       {isStageComplete('confirmed') ? '✓ Confirmed' : 'Confirmed'}
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
-                        currentStage === 'completed' || stageIndex >= 4
-                          ? 'bg-[#013662] text-white'
+                        currentStage === 'in_progress' || stageIndex >= 4
+                          ? 'bg-blue-100 text-blue-800'
                           : 'bg-slate-100 text-slate-500'
-                      } ${stageIndex < 4 ? 'opacity-60' : ''} ${currentStage === 'completed' ? 'ring-1 ring-[#013662]/30' : ''}`}
+                      } ${stageIndex < 4 ? 'opacity-60' : ''} ${currentStage === 'in_progress' ? 'ring-1 ring-blue-200' : ''}`}
                     >
-                      {isStageComplete('completed') ? '✓ Completed' : 'Completed'}
+                      {isStageComplete('in_progress') ? '✓ In progress' : 'In progress'}
+                    </div>
+                    <div
+                      className={`rounded-full px-3 py-1 text-center ${
+                        currentStage === 'completed' || stageIndex >= 5
+                          ? 'bg-green-100 text-green-800'
+                          : 'bg-slate-100 text-slate-500'
+                      } ${stageIndex < 5 ? 'opacity-60' : ''} ${currentStage === 'completed' ? 'ring-1 ring-green-200' : ''}`}
+                    >
+                      {currentStage === 'completed' ? '✓ Completed' : 'Completed'}
                     </div>
                   </div>
                   <div
@@ -297,15 +314,19 @@ export const ManageBookingPage = () => {
                       ? 'Cancelled. No further action is needed.'
                       : approvalPending
                       ? 'Final price is ready—please review and sign to confirm.'
-                      : booking.status === 'confirmed'
-                      ? 'Confirmed. We’re scheduled and ready to serve.'
-                      : booking.status === 'completed'
-                      ? 'Completed. Thanks for choosing Clean Sweep!'
-                      : booking.onsite_eval_date
-                      ? `Onsite evaluation scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
-                          booking.onsite_eval_time_window ? ` (${booking.onsite_eval_time_window})` : ''
-                        }.`
-                      : 'Request received. We’ll contact you to schedule the onsite evaluation.'}
+                    : booking.status === 'confirmed'
+                    ? 'Confirmed. We’re scheduled and ready to serve.'
+                    : booking.status === 'in_progress'
+                    ? 'In progress. We’re taking care of the cleaning now.'
+                    : booking.status === 'completed'
+                    ? 'Completed. Thanks for choosing Clean Sweep!'
+                    : onsiteRequired && booking.onsite_eval_date
+                    ? `Onsite evaluation scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
+                        booking.onsite_eval_time_window ? ` (${booking.onsite_eval_time_window})` : ''
+                      }.`
+                    : onsiteRequired
+                    ? 'Request received. We’ll contact you to schedule the onsite evaluation.'
+                    : 'Request received. Onsite evaluation not required.'}
                   </p>
                 </div>
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-600">
@@ -316,7 +337,7 @@ export const ManageBookingPage = () => {
                     Contact: {booking.email} | {formatPhone(booking.phone)}
                   </p>
                   <p className="mt-1">
-                    <strong>Status:</strong> {booking.status}
+                    <strong>Status:</strong> {statusLabel}
                   </p>
                 </div>
 

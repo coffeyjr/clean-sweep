@@ -251,6 +251,7 @@ serve(async (req) => {
         (payload.old_record?.status as string | undefined) ??
         (payload.old_status as string | undefined);
       const current = booking.status as string;
+      const prettyStatus = current.replace('_', ' ');
       const previousFinalPrice = payload.old_record?.final_price as number | null | undefined;
       const currentFinalPrice = booking.final_price as number | null | undefined;
 
@@ -310,11 +311,11 @@ serve(async (req) => {
             )
           });
         } else {
-          const subject = current === 'confirmed' ? 'Your cleaning is confirmed' : `Your booking is now ${current}`;
+          const subject = current === 'confirmed' ? 'Your cleaning is confirmed' : `Your booking is now ${prettyStatus}`;
           const statusMessage =
             current === 'confirmed'
               ? 'Your final price has been approved and your appointment is confirmed. We’ll see you soon!'
-              : `Your booking status changed from <strong>${previous}</strong> to <strong>${current}</strong>.`;
+              : `Your booking status changed from <strong>${previous}</strong> to <strong>${prettyStatus}</strong>.`;
           await sendEmail({
             to: booking.email,
             subject,

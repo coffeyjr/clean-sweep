@@ -1,4 +1,4 @@
-export type BookingStatus = 'new' | 'confirmed' | 'completed' | 'cancelled';
+export type BookingStatus = 'new' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
 
 export type Booking = {
   id: string;
@@ -39,4 +39,5 @@ export type Booking = {
   approval_requested_at?: string | null;
   onsite_eval_date?: string | null;
   onsite_eval_time_window?: string | null;
+  onsite_eval_required?: boolean | null;
 };

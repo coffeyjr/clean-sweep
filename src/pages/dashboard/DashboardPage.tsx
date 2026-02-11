@@ -9,7 +9,7 @@ import { Reveal } from '../../components/Reveal';
 import { formatShortDate } from '../../lib/dateFormat';
 import { formatPhone } from '../../lib/formatPhone';
 
-const statusOptions: Array<BookingStatus | 'all'> = ['all', 'new', 'confirmed', 'completed', 'cancelled'];
+const statusOptions: Array<BookingStatus | 'all'> = ['all', 'new', 'confirmed', 'in_progress', 'completed', 'cancelled'];
 const serviceOptions = ['all', 'Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
 
 export const DashboardPage = () => {
@@ -238,25 +238,21 @@ export const DashboardPage = () => {
                         booking.status === 'cancelled'
                           ? 'bg-rose-100 text-rose-700'
                           : booking.status === 'completed'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : booking.status === 'confirmed'
-                          ? 'bg-amber-100 text-amber-700'
-                          : booking.approval_requested_at && !booking.final_price_approved
-                          ? 'bg-amber-100 text-amber-700'
-                          : booking.onsite_eval_date && booking.onsite_eval_time_window
-                          ? 'bg-slate-100 text-slate-700'
-                          : 'bg-blue-100 text-blue-700'
+                          ? 'bg-green-100 text-green-800'
+                          : 'bg-blue-100 text-blue-800'
                       }`}
                     >
                       {booking.status === 'cancelled'
                         ? 'cancelled'
                         : booking.status === 'completed'
                         ? 'completed'
+                        : booking.status === 'in_progress'
+                        ? 'in progress'
                         : booking.status === 'confirmed'
                         ? 'confirmed'
                         : booking.approval_requested_at && !booking.final_price_approved
                         ? 'awaiting approval'
-                        : booking.onsite_eval_date && booking.onsite_eval_time_window
+                        : booking.onsite_eval_date
                         ? 'onsite evaluation'
                         : 'request received'}
                     </span>

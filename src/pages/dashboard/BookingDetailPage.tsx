@@ -22,6 +22,7 @@ export const BookingDetailPage = () => {
   const [onsiteEvalTimeWindow, setOnsiteEvalTimeWindow] = useState('');
   const [editingOnsiteEval, setEditingOnsiteEval] = useState(true);
   const [sendingApproval, setSendingApproval] = useState(false);
+  const [hasPriorBooking, setHasPriorBooking] = useState<boolean | null>(null);
   const timeWindows = ['8:00 AM - 12:00 PM', '1:00 PM - 5:00 PM'];
 
   const loadBooking = async () => {
@@ -38,7 +39,15 @@ export const BookingDetailPage = () => {
     setFinalPrice(data?.final_price ? String(data.final_price) : '');
     setOnsiteEvalDate(data?.onsite_eval_date ? String(data.onsite_eval_date) : '');
     setOnsiteEvalTimeWindow(data?.onsite_eval_time_window ? String(data.onsite_eval_time_window) : '');
-    setEditingOnsiteEval(!(data?.onsite_eval_date && data?.onsite_eval_time_window));
+    setEditingOnsiteEval(false);
+    if (data?.email) {
+      const { count } = await supabase
+        .from('bookings')
+        .select('id', { count: 'exact', head: true })
+        .eq('email', data.email)
+        .neq('id', data.id);
+      setHasPriorBooking((count ?? 0) > 0);
+    }
     setLoading(false);
   };
 
@@ -52,8 +61,12 @@ export const BookingDetailPage = () => {
       toast.error('Final price must be approved before confirming.');
       return;
     }
-    if (status === 'completed' && booking.status !== 'confirmed') {
-      toast.error('Mark as confirmed before completing.');
+    if (status === 'in_progress' && booking.status !== 'confirmed') {
+      toast.error('Mark as confirmed before moving to in progress.');
+      return;
+    }
+    if (status === 'completed' && booking.status !== 'in_progress') {
+      toast.error('Mark as in progress before completing.');
       return;
     }
     setSaving(true);
@@ -117,6 +130,19 @@ export const BookingDetailPage = () => {
     setOnsiteEvalTimeWindow('');
     setBooking({ ...booking, onsite_eval_date: null, onsite_eval_time_window: null });
     setEditingOnsiteEval(false);
+  };
+
+  const handleOnsiteRequiredChange = async (nextValue: boolean) => {
+    if (!booking) return;
+    const { error } = await supabase
+      .from('bookings')
+      .update({ onsite_eval_required: nextValue })
+      .eq('id', booking.id);
+    if (error) {
+      toast.error('Unable to update onsite evaluation requirement.');
+      return;
+    }
+    setBooking({ ...booking, onsite_eval_required: nextValue });
   };
 
   const handleDelete = async () => {
@@ -222,12 +248,20 @@ export const BookingDetailPage = () => {
     !booking?.final_price_approved &&
     booking?.status !== 'cancelled' &&
     booking?.status !== 'completed';
+  const defaultOnsiteRequired = booking?.is_recurring
+    ? false
+    : hasPriorBooking === null
+    ? true
+    : !hasPriorBooking;
+  const onsiteRequiredEffective = booking?.onsite_eval_required ?? defaultOnsiteRequired;
   const showOnsite = Boolean(booking?.onsite_eval_date);
-  const onsiteRequired = !booking?.onsite_eval_date || !booking?.onsite_eval_time_window;
+  const onsiteRequired = onsiteRequiredEffective && (!booking?.onsite_eval_date || !booking?.onsite_eval_time_window);
   const currentStage = booking?.status === 'cancelled'
     ? 'cancelled'
     : booking?.status === 'completed'
     ? 'completed'
+    : booking?.status === 'in_progress'
+    ? 'in_progress'
     : booking?.status === 'confirmed'
     ? 'confirmed'
     : approvalPending
@@ -235,9 +269,12 @@ export const BookingDetailPage = () => {
     : showOnsite
     ? 'onsite'
     : 'request';
-  const stageOrder = ['request', 'onsite', 'awaiting', 'confirmed', 'completed'] as const;
+  const stageOrder = ['request', 'onsite', 'awaiting', 'confirmed', 'in_progress', 'completed'] as const;
   const stageIndex = stageOrder.indexOf(currentStage as (typeof stageOrder)[number]);
-  const isStageComplete = (stage: (typeof stageOrder)[number]) => stageIndex > stageOrder.indexOf(stage);
+  const isStageComplete = (stage: (typeof stageOrder)[number]) => {
+    if (stage === 'onsite' && !onsiteRequiredEffective) return true;
+    return stageIndex > stageOrder.indexOf(stage);
+  };
   const stageProgress =
     stageIndex <= 0
       ? 0
@@ -250,7 +287,8 @@ export const BookingDetailPage = () => {
     booking?.status !== 'completed' &&
     !onsiteRequired;
   const canConfirm = Boolean(booking?.final_price_approved) && booking?.status !== 'cancelled';
-  const canComplete = booking?.status === 'confirmed';
+  const canInProgress = booking?.status === 'confirmed';
+  const canComplete = booking?.status === 'in_progress';
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -282,7 +320,7 @@ export const BookingDetailPage = () => {
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
                 </div>
-                <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-5">
+                <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-6">
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
                       currentStage === 'request' || stageIndex >= 0
@@ -295,38 +333,47 @@ export const BookingDetailPage = () => {
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
                       currentStage === 'onsite' || stageIndex >= 1
-                        ? 'bg-amber-100 text-amber-800'
+                        ? 'bg-blue-100 text-blue-800'
                         : 'bg-slate-100 text-slate-500'
-                    } ${stageIndex < 1 ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-amber-200' : ''}`}
+                    } ${stageIndex < 1 && onsiteRequiredEffective ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-blue-200' : ''}`}
                   >
                     {isStageComplete('onsite') ? '✓ Onsite evaluation' : 'Onsite evaluation'}
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
                       currentStage === 'awaiting' || stageIndex >= 2
-                        ? 'bg-purple-100 text-purple-800'
+                        ? 'bg-blue-100 text-blue-800'
                         : 'bg-slate-100 text-slate-500'
-                    } ${stageIndex < 2 ? 'opacity-60' : ''} ${currentStage === 'awaiting' ? 'ring-1 ring-purple-200' : ''}`}
+                    } ${stageIndex < 2 ? 'opacity-60' : ''} ${currentStage === 'awaiting' ? 'ring-1 ring-blue-200' : ''}`}
                   >
                     {isStageComplete('awaiting') ? '✓ Awaiting approval' : 'Awaiting approval'}
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
                       currentStage === 'confirmed' || stageIndex >= 3
-                        ? 'bg-green-100 text-green-800'
+                        ? 'bg-blue-100 text-blue-800'
                         : 'bg-slate-100 text-slate-500'
-                    } ${stageIndex < 3 ? 'opacity-60' : ''} ${currentStage === 'confirmed' ? 'ring-1 ring-green-200' : ''}`}
+                    } ${stageIndex < 3 ? 'opacity-60' : ''} ${currentStage === 'confirmed' ? 'ring-1 ring-blue-200' : ''}`}
                   >
                     {isStageComplete('confirmed') ? '✓ Confirmed' : 'Confirmed'}
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
-                      currentStage === 'completed' || stageIndex >= 4
-                        ? 'bg-[#013662] text-white'
+                      currentStage === 'in_progress' || stageIndex >= 4
+                        ? 'bg-blue-100 text-blue-800'
                         : 'bg-slate-100 text-slate-500'
-                    } ${stageIndex < 4 ? 'opacity-60' : ''} ${currentStage === 'completed' ? 'ring-1 ring-[#013662]/30' : ''}`}
+                    } ${stageIndex < 4 ? 'opacity-60' : ''} ${currentStage === 'in_progress' ? 'ring-1 ring-blue-200' : ''}`}
                   >
-                    {isStageComplete('completed') ? '✓ Completed' : 'Completed'}
+                    {isStageComplete('in_progress') ? '✓ In progress' : 'In progress'}
+                  </div>
+                  <div
+                    className={`rounded-full px-3 py-1 text-center ${
+                      currentStage === 'completed' || stageIndex >= 5
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-slate-100 text-slate-500'
+                    } ${stageIndex < 5 ? 'opacity-60' : ''} ${currentStage === 'completed' ? 'ring-1 ring-green-200' : ''}`}
+                  >
+                    {currentStage === 'completed' ? '✓ Completed' : 'Completed'}
                   </div>
                 </div>
                 <div
@@ -354,13 +401,17 @@ export const BookingDetailPage = () => {
                     ? 'Final price ready—waiting on customer signature.'
                     : booking.status === 'confirmed'
                     ? 'Confirmed. Service is scheduled.'
+                    : booking.status === 'in_progress'
+                    ? 'In progress. Cleaning is underway.'
                     : booking.status === 'completed'
                     ? 'Completed. Service has been delivered.'
-                    : booking.onsite_eval_date
+                    : onsiteRequiredEffective && booking.onsite_eval_date
                     ? `Onsite evaluation scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
                         booking.onsite_eval_time_window ? ` (${booking.onsite_eval_time_window})` : ''
                       }.`
-                    : 'Request received. Schedule the onsite evaluation.'}
+                    : onsiteRequiredEffective
+                    ? 'Request received. Schedule the onsite evaluation.'
+                    : 'Request received. Onsite evaluation not required.'}
                 </p>
                 {booking.status === 'completed' ? (
                   <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-sm text-emerald-700">
@@ -394,9 +445,17 @@ export const BookingDetailPage = () => {
                     </button>
                     <button
                       className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={() => handleStatusUpdate('in_progress')}
+                      disabled={saving || !canInProgress}
+                      title={canInProgress ? 'Mark as in progress' : 'Confirm first.'}
+                    >
+                      Mark in progress
+                    </button>
+                    <button
+                      className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
                       onClick={() => handleStatusUpdate('completed')}
                       disabled={saving || !canComplete}
-                      title={canComplete ? 'Mark as completed' : 'Confirm first.'}
+                      title={canComplete ? 'Mark as completed' : 'Mark in progress first.'}
                     >
                       Mark completed
                     </button>
@@ -498,6 +557,22 @@ export const BookingDetailPage = () => {
                     </button>
                   </div>
                 )}
+                {booking.status !== 'completed' ? (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 rounded border-slate-300 text-brand-700"
+                        checked={onsiteRequiredEffective}
+                        onChange={(event) => handleOnsiteRequiredChange(event.target.checked)}
+                      />
+                      Onsite evaluation required
+                    </label>
+                    <span className="text-[11px] text-slate-500">
+                      Default: {defaultOnsiteRequired ? 'Required' : 'Optional'}
+                    </span>
+                  </div>
+                ) : null}
                 {onsiteRequired ? (
                   <p className="mt-2 text-xs text-slate-500">Required before sending approval.</p>
                 ) : null}
