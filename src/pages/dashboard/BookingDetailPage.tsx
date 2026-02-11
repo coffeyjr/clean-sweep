@@ -16,6 +16,7 @@ export const BookingDetailPage = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [showCancel, setShowCancel] = useState(false);
   const [showManageLink, setShowManageLink] = useState(false);
   const [finalPrice, setFinalPrice] = useState('');
   const [onsiteEvalDate, setOnsiteEvalDate] = useState('');
@@ -462,7 +463,7 @@ export const BookingDetailPage = () => {
                     </button>
                     <button
                       className="button-outline h-9 px-3 text-rose-600 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
-                      onClick={() => handleStatusUpdate('cancelled')}
+                      onClick={() => setShowCancel(true)}
                       disabled={saving || booking.status === 'cancelled'}
                       title="Cancel request"
                     >
@@ -768,6 +769,33 @@ export const BookingDetailPage = () => {
                 Confirm delete
               </button>
             </div>
+            </div>
+          </Reveal>
+        </div>
+      )}
+
+      {showCancel && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
+          <Reveal>
+            <div className="card max-w-md p-6">
+              <h2 className="text-lg font-semibold text-ink">Cancel request?</h2>
+              <p className="mt-2 text-sm text-slate-600">
+                This will mark the request as cancelled and update the customer view.
+              </p>
+              <div className="mt-6 flex gap-3">
+                <button className="button-outline" onClick={() => setShowCancel(false)}>
+                  Keep request
+                </button>
+                <button
+                  className="button"
+                  onClick={async () => {
+                    await handleStatusUpdate('cancelled');
+                    setShowCancel(false);
+                  }}
+                >
+                  Confirm cancel
+                </button>
+              </div>
             </div>
           </Reveal>
         </div>
