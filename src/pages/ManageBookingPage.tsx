@@ -50,6 +50,24 @@ export const ManageBookingPage = () => {
     booking?.status !== 'cancelled' &&
     booking?.status !== 'completed';
   const hasOnsiteScheduled = Boolean(booking?.onsite_eval_date);
+  const currentStage = booking?.status === 'cancelled'
+    ? 'cancelled'
+    : booking?.status === 'completed'
+    ? 'completed'
+    : booking?.status === 'confirmed'
+    ? 'confirmed'
+    : approvalPending
+    ? 'awaiting'
+    : hasOnsiteScheduled
+    ? 'onsite'
+    : 'request';
+  const stageOrder = ['request', 'onsite', 'awaiting', 'confirmed', 'completed'] as const;
+  const stageIndex = stageOrder.indexOf(currentStage as (typeof stageOrder)[number]);
+  const isStageComplete = (stage: (typeof stageOrder)[number]) => stageIndex > stageOrder.indexOf(stage);
+  const stageProgress =
+    stageIndex <= 0
+      ? 0
+      : Math.min(1, stageIndex / (stageOrder.length - 1));
   const statusLabel =
     booking?.status === 'cancelled'
       ? 'cancelled'
@@ -208,70 +226,71 @@ export const ManageBookingPage = () => {
                 <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
-                    <span
-                      className={`badge ${
-                        booking.status === 'cancelled'
-                          ? 'bg-rose-100 text-rose-700'
-                          : booking.status === 'completed'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : booking.status === 'confirmed'
-                          ? 'bg-amber-100 text-amber-700'
-                          : approvalPending
-                          ? 'bg-amber-100 text-amber-700'
-                          : hasOnsiteScheduled
-                          ? 'bg-slate-100 text-slate-700'
-                          : 'bg-blue-100 text-blue-700'
-                      }`}
-                    >
-                      {statusLabel}
-                    </span>
                   </div>
                   <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-5">
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
-                        booking.status === 'new' || approvalPending || booking.status === 'confirmed' || booking.status === 'completed'
-                          ? 'bg-blue-50 text-blue-700'
+                        currentStage === 'request' || stageIndex >= 0
+                          ? 'bg-blue-100 text-blue-800'
                           : 'bg-slate-100 text-slate-500'
-                      }`}
+                      } ${stageIndex < 0 ? 'opacity-50' : ''} ${currentStage === 'request' ? 'ring-1 ring-blue-200' : ''}`}
                     >
-                      Request received
+                      {isStageComplete('request') ? '✓ Request received' : 'Request received'}
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
-                        showOnsite ? 'bg-slate-100 text-slate-700' : 'bg-slate-100 text-slate-500'
-                      }`}
+                        currentStage === 'onsite' || stageIndex >= 1
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-slate-100 text-slate-500'
+                      } ${stageIndex < 1 ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-amber-200' : ''}`}
                     >
-                      Onsite evaluation
+                      {isStageComplete('onsite') ? '✓ Onsite evaluation' : 'Onsite evaluation'}
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
-                        approvalPending
-                          ? 'bg-amber-50 text-amber-700'
-                          : booking.status === 'confirmed' || booking.status === 'completed'
-                          ? 'bg-slate-100 text-slate-700'
+                        currentStage === 'awaiting' || stageIndex >= 2
+                          ? 'bg-purple-100 text-purple-800'
                           : 'bg-slate-100 text-slate-500'
-                      }`}
+                      } ${stageIndex < 2 ? 'opacity-60' : ''} ${currentStage === 'awaiting' ? 'ring-1 ring-purple-200' : ''}`}
                     >
-                      Awaiting approval
+                      {isStageComplete('awaiting') ? '✓ Awaiting approval' : 'Awaiting approval'}
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
-                        booking.status === 'confirmed' || booking.status === 'completed'
-                          ? 'bg-amber-50 text-amber-700'
+                        currentStage === 'confirmed' || stageIndex >= 3
+                          ? 'bg-green-100 text-green-800'
                           : 'bg-slate-100 text-slate-500'
-                      }`}
+                      } ${stageIndex < 3 ? 'opacity-60' : ''} ${currentStage === 'confirmed' ? 'ring-1 ring-green-200' : ''}`}
                     >
-                      Confirmed
+                      {isStageComplete('confirmed') ? '✓ Confirmed' : 'Confirmed'}
                     </div>
                     <div
                       className={`rounded-full px-3 py-1 text-center ${
-                        booking.status === 'completed'
-                          ? 'bg-emerald-50 text-emerald-700'
+                        currentStage === 'completed' || stageIndex >= 4
+                          ? 'bg-[#013662] text-white'
                           : 'bg-slate-100 text-slate-500'
-                      }`}
+                      } ${stageIndex < 4 ? 'opacity-60' : ''} ${currentStage === 'completed' ? 'ring-1 ring-[#013662]/30' : ''}`}
                     >
-                      Completed
+                      {isStageComplete('completed') ? '✓ Completed' : 'Completed'}
                     </div>
+                  </div>
+                  <div
+                    className={`mt-3 h-2 w-full rounded-full ${
+                      currentStage === 'completed' ? 'bg-green-100' : 'bg-blue-100'
+                    }`}
+                  >
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        currentStage === 'completed' ? 'bg-green-600' : 'bg-[#013662]'
+                      }`}
+                      style={{
+                        width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
+                        boxShadow:
+                          currentStage === 'completed'
+                            ? '0 0 12px rgba(134,170,96,0.6)'
+                            : undefined
+                      }}
+                    />
                   </div>
                   <p className="mt-3 text-xs text-slate-500">
                     {booking.status === 'cancelled'
@@ -304,6 +323,10 @@ export const ManageBookingPage = () => {
                 {booking.status === 'cancelled' ? (
                   <div className="rounded-xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-700">
                     This booking has already been cancelled. If you need a new appointment, please submit a new request.
+                  </div>
+                ) : booking.status === 'completed' ? (
+                  <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-700">
+                    This request is completed. Need another visit? Submit a new request anytime.
                   </div>
                 ) : (
                   <>

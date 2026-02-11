@@ -173,7 +173,7 @@ svg[aria-hidden='true'] {
 }
 
 .date-picker-popover {
-  @apply absolute left-0 top-full z-20 mt-2 w-full max-w-sm;
+  @apply absolute left-0 top-full z-[100] mt-2 w-full max-w-sm;
 }
 
 .date-picker-popover.popover-up {

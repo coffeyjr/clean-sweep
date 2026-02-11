@@ -224,6 +224,24 @@ export const BookingDetailPage = () => {
     booking?.status !== 'completed';
   const showOnsite = Boolean(booking?.onsite_eval_date);
   const onsiteRequired = !booking?.onsite_eval_date || !booking?.onsite_eval_time_window;
+  const currentStage = booking?.status === 'cancelled'
+    ? 'cancelled'
+    : booking?.status === 'completed'
+    ? 'completed'
+    : booking?.status === 'confirmed'
+    ? 'confirmed'
+    : approvalPending
+    ? 'awaiting'
+    : showOnsite
+    ? 'onsite'
+    : 'request';
+  const stageOrder = ['request', 'onsite', 'awaiting', 'confirmed', 'completed'] as const;
+  const stageIndex = stageOrder.indexOf(currentStage as (typeof stageOrder)[number]);
+  const isStageComplete = (stage: (typeof stageOrder)[number]) => stageIndex > stageOrder.indexOf(stage);
+  const stageProgress =
+    stageIndex <= 0
+      ? 0
+      : Math.min(1, stageIndex / (stageOrder.length - 1));
   const canSetFinalPrice = !onsiteRequired && booking?.status !== 'cancelled';
   const canSendApproval =
     Boolean(booking?.final_price) &&
@@ -267,49 +285,67 @@ export const BookingDetailPage = () => {
                 <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-5">
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
-                      booking.status === 'new' || approvalPending || booking.status === 'confirmed' || booking.status === 'completed'
-                        ? 'bg-blue-50 text-blue-700'
+                      currentStage === 'request' || stageIndex >= 0
+                        ? 'bg-blue-100 text-blue-800'
                         : 'bg-slate-100 text-slate-500'
-                    }`}
+                    } ${stageIndex < 0 ? 'opacity-50' : ''} ${currentStage === 'request' ? 'ring-1 ring-blue-200' : ''}`}
                   >
-                    Request received
+                    {isStageComplete('request') ? '✓ Request received' : 'Request received'}
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
-                      showOnsite ? 'bg-slate-100 text-slate-700' : 'bg-slate-100 text-slate-500'
-                    }`}
+                      currentStage === 'onsite' || stageIndex >= 1
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-slate-100 text-slate-500'
+                    } ${stageIndex < 1 ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-amber-200' : ''}`}
                   >
-                    Onsite evaluation
+                    {isStageComplete('onsite') ? '✓ Onsite evaluation' : 'Onsite evaluation'}
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
-                      approvalPending
-                        ? 'bg-amber-50 text-amber-700'
-                        : booking.status === 'confirmed' || booking.status === 'completed'
-                        ? 'bg-slate-100 text-slate-700'
+                      currentStage === 'awaiting' || stageIndex >= 2
+                        ? 'bg-purple-100 text-purple-800'
                         : 'bg-slate-100 text-slate-500'
-                    }`}
+                    } ${stageIndex < 2 ? 'opacity-60' : ''} ${currentStage === 'awaiting' ? 'ring-1 ring-purple-200' : ''}`}
                   >
-                    Awaiting approval
+                    {isStageComplete('awaiting') ? '✓ Awaiting approval' : 'Awaiting approval'}
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
-                      booking.status === 'confirmed' || booking.status === 'completed'
-                        ? 'bg-amber-50 text-amber-700'
+                      currentStage === 'confirmed' || stageIndex >= 3
+                        ? 'bg-green-100 text-green-800'
                         : 'bg-slate-100 text-slate-500'
-                    }`}
+                    } ${stageIndex < 3 ? 'opacity-60' : ''} ${currentStage === 'confirmed' ? 'ring-1 ring-green-200' : ''}`}
                   >
-                    Confirmed
+                    {isStageComplete('confirmed') ? '✓ Confirmed' : 'Confirmed'}
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center ${
-                      booking.status === 'completed'
-                        ? 'bg-emerald-50 text-emerald-700'
+                      currentStage === 'completed' || stageIndex >= 4
+                        ? 'bg-[#013662] text-white'
                         : 'bg-slate-100 text-slate-500'
-                    }`}
+                    } ${stageIndex < 4 ? 'opacity-60' : ''} ${currentStage === 'completed' ? 'ring-1 ring-[#013662]/30' : ''}`}
                   >
-                    Completed
+                    {isStageComplete('completed') ? '✓ Completed' : 'Completed'}
                   </div>
+                </div>
+                <div
+                  className={`mt-3 h-2 w-full rounded-full ${
+                    currentStage === 'completed' ? 'bg-green-100' : 'bg-blue-100'
+                  }`}
+                >
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      currentStage === 'completed' ? 'bg-green-600' : 'bg-[#013662]'
+                    }`}
+                    style={{
+                      width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
+                      boxShadow:
+                        currentStage === 'completed'
+                          ? '0 0 12px rgba(134,170,96,0.6)'
+                          : undefined
+                    }}
+                  />
                 </div>
                 <p className="mt-3 text-xs text-slate-500">
                   {booking.status === 'cancelled'
@@ -326,52 +362,71 @@ export const BookingDetailPage = () => {
                       }.`
                     : 'Request received. Schedule the onsite evaluation.'}
                 </p>
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <button
-                    className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
-                    onClick={handleSendApproval}
-                    disabled={sendingApproval || !canSendApproval}
-                    title={
-                      canSendApproval
-                        ? 'Send approval email'
-                        : onsiteRequired
-                        ? 'Schedule the onsite evaluation first.'
-                        : booking?.final_price
-                        ? 'Approval already sent or completed.'
-                        : 'Set a final price first.'
-                    }
-                  >
-                    {sendingApproval ? 'Sending…' : 'Send approval email'}
-                  </button>
-                  <button
-                    className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
-                    onClick={() => handleStatusUpdate('confirmed')}
-                    disabled={saving || !canConfirm || booking.status === 'confirmed'}
-                    title={canConfirm ? 'Mark as confirmed' : 'Await customer approval first.'}
-                  >
-                    Mark confirmed
-                  </button>
-                  <button
-                    className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
-                    onClick={() => handleStatusUpdate('completed')}
-                    disabled={saving || !canComplete}
-                    title={canComplete ? 'Mark as completed' : 'Confirm first.'}
-                  >
-                    Mark completed
-                  </button>
-                  <button
-                    className="button-outline h-9 px-3 text-rose-600 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
-                    onClick={() => handleStatusUpdate('cancelled')}
-                    disabled={saving || booking.status === 'cancelled'}
-                    title="Cancel request"
-                  >
-                    Cancel
-                  </button>
-                </div>
+                {booking.status === 'completed' ? (
+                  <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-sm text-emerald-700">
+                    This request is completed. No further actions are required.
+                  </div>
+                ) : (
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <button
+                      className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={handleSendApproval}
+                      disabled={sendingApproval || !canSendApproval}
+                      title={
+                        canSendApproval
+                          ? 'Send approval email'
+                          : onsiteRequired
+                          ? 'Schedule the onsite evaluation first.'
+                          : booking?.final_price
+                          ? 'Approval already sent or completed.'
+                          : 'Set a final price first.'
+                      }
+                    >
+                      {sendingApproval ? 'Sending…' : 'Send approval email'}
+                    </button>
+                    <button
+                      className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={() => handleStatusUpdate('confirmed')}
+                      disabled={saving || !canConfirm || booking.status === 'confirmed'}
+                      title={canConfirm ? 'Mark as confirmed' : 'Await customer approval first.'}
+                    >
+                      Mark confirmed
+                    </button>
+                    <button
+                      className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={() => handleStatusUpdate('completed')}
+                      disabled={saving || !canComplete}
+                      title={canComplete ? 'Mark as completed' : 'Confirm first.'}
+                    >
+                      Mark completed
+                    </button>
+                    <button
+                      className="button-outline h-9 px-3 text-rose-600 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={() => handleStatusUpdate('cancelled')}
+                      disabled={saving || booking.status === 'cancelled'}
+                      title="Cancel request"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Onsite evaluation</p>
-                {!editingOnsiteEval ? (
+                {booking.status === 'completed' ? (
+                  <div className="mt-2 text-sm text-ink space-y-1">
+                    <p>
+                      <span className="text-slate-500">Date:</span>{' '}
+                      {booking.onsite_eval_date
+                        ? new Date(booking.onsite_eval_date).toLocaleDateString()
+                        : 'Not scheduled'}
+                    </p>
+                    <p>
+                      <span className="text-slate-500">Time:</span>{' '}
+                      {booking.onsite_eval_time_window ?? 'Not scheduled'}
+                    </p>
+                  </div>
+                ) : !editingOnsiteEval ? (
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                     <div className="text-sm text-ink space-y-1">
                       <p>
@@ -548,35 +603,37 @@ export const BookingDetailPage = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <input
-                      className="input h-10 w-32 py-2"
-                      type="number"
-                      min="0"
-                      step="1"
-                      placeholder="Set final"
-                      value={finalPrice}
-                      onChange={(event) => setFinalPrice(event.target.value)}
-                    />
-                    <button
-                      className="button-outline h-10 px-4 disabled:cursor-not-allowed disabled:opacity-50"
-                      onClick={handleFinalPriceSave}
-                      disabled={!canSetFinalPrice}
-                      title={
-                        canSetFinalPrice ? 'Save final price' : 'Schedule the onsite evaluation first.'
-                      }
-                    >
-                      Save final price
-                    </button>
-                    <button
-                      className="button-outline h-10 px-4 disabled:cursor-not-allowed disabled:opacity-50"
-                      onClick={handleFinalPriceReset}
-                      disabled={!booking.final_price}
-                      title={booking.final_price ? 'Clear final price and approval state' : 'No final price to clear.'}
-                    >
-                      Clear final price
-                    </button>
-                  </div>
+                  {booking.status === 'completed' ? null : (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <input
+                        className="input h-10 w-32 py-2"
+                        type="number"
+                        min="0"
+                        step="1"
+                        placeholder="Set final"
+                        value={finalPrice}
+                        onChange={(event) => setFinalPrice(event.target.value)}
+                      />
+                      <button
+                        className="button-outline h-10 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={handleFinalPriceSave}
+                        disabled={!canSetFinalPrice}
+                        title={
+                          canSetFinalPrice ? 'Save final price' : 'Schedule the onsite evaluation first.'
+                        }
+                      >
+                        Save final price
+                      </button>
+                      <button
+                        className="button-outline h-10 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={handleFinalPriceReset}
+                        disabled={!booking.final_price}
+                        title={booking.final_price ? 'Clear final price and approval state' : 'No final price to clear.'}
+                      >
+                        Clear final price
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">

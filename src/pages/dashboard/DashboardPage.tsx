@@ -119,20 +119,20 @@ export const DashboardPage = () => {
           </div>
         </div>
 
-        <Reveal>
-          <section className="mt-6 card p-6">
-          <div className="grid gap-4 md:grid-cols-6">
-            <div>
-              <label className="label">Status</label>
-              <select className="input select-input" value={status} onChange={(e) => setStatus(e.target.value as any)}>
-                {statusOptions.map((option) => (
-                  <option key={option} value={option}>
+        <Reveal className="relative z-50">
+          <section className="mt-6 card relative z-30 p-4">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="min-w-[160px] flex-1">
+                <label className="label">Status</label>
+                <select className="input select-input" value={status} onChange={(e) => setStatus(e.target.value as any)}>
+                  {statusOptions.map((option) => (
+                    <option key={option} value={option}>
                       {option}
                     </option>
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="min-w-[180px] flex-1">
                 <label className="label">Service</label>
                 <select className="input select-input" value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
                   {serviceOptions.map((option) => (
@@ -142,39 +142,56 @@ export const DashboardPage = () => {
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="label">Start date</label>
-                <DatePicker value={startDate} onChange={setStartDate} />
+              <div className="min-w-[340px] flex-1">
+                <label className="label">Date range</label>
+                <div className="flex flex-wrap gap-2">
+                  <div className="min-w-[240px] flex-1">
+                    <DatePicker value={startDate} onChange={setStartDate} />
+                  </div>
+                  <div className="min-w-[240px] flex-1">
+                    <DatePicker value={endDate} onChange={setEndDate} />
+                  </div>
+                </div>
               </div>
-              <div>
-                <label className="label">End date</label>
-                <DatePicker value={endDate} onChange={setEndDate} />
+              <div className="min-w-[200px] flex-[1.2]">
+                <label className="label">Search</label>
+                <input
+                  className="input"
+                  placeholder="Name or email"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
               </div>
-            <div>
-              <label className="label">Search</label>
-              <input
-                className="input"
-                placeholder="Name or email"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+              <div className="flex flex-1 flex-wrap items-end gap-2">
+                <button
+                  type="button"
+                  className={`inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                    showUpcomingOnly
+                      ? 'border-brand-700 bg-brand-700 text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-brand-50'
+                  }`}
+                  onClick={() => setShowUpcomingOnly((prev) => !prev)}
+                >
+                  <span className={`h-2.5 w-2.5 rounded-full ${showUpcomingOnly ? 'bg-white' : 'bg-brand-700'}`} />
+                  Upcoming only
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                  onClick={() => {
+                    setStatus('all');
+                    setServiceType('all');
+                    setStartDate('');
+                    setEndDate('');
+                    setSearch('');
+                    setShowUpcomingOnly(true);
+                  }}
+                >
+                  Clear
+                </button>
+              </div>
             </div>
-            <div className="flex items-end">
-              <button
-                type="button"
-                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
-                  showUpcomingOnly
-                    ? 'border-brand-700 bg-brand-700 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-brand-50'
-                }`}
-                onClick={() => setShowUpcomingOnly((prev) => !prev)}
-              >
-                <span className={`h-2.5 w-2.5 rounded-full ${showUpcomingOnly ? 'bg-white' : 'bg-brand-700'}`} />
-                Upcoming only
-              </button>
-            </div>
-          </div>
-        </section>
+          </section>
         </Reveal>
 
         <Reveal delay={120}>
