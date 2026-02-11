@@ -271,10 +271,7 @@ export const BookingDetailPage = () => {
     : 'request';
   const stageOrder = ['request', 'onsite', 'awaiting', 'confirmed', 'in_progress', 'completed'] as const;
   const stageIndex = stageOrder.indexOf(currentStage as (typeof stageOrder)[number]);
-  const isStageComplete = (stage: (typeof stageOrder)[number]) => {
-    if (stage === 'onsite' && !onsiteRequiredEffective) return true;
-    return stageIndex > stageOrder.indexOf(stage);
-  };
+  const isStageComplete = (stage: (typeof stageOrder)[number]) => stageIndex > stageOrder.indexOf(stage);
   const stageProgress =
     stageIndex <= 0
       ? 0
@@ -332,12 +329,18 @@ export const BookingDetailPage = () => {
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
-                      currentStage === 'onsite' || stageIndex >= 1
+                      !onsiteRequiredEffective && !showOnsite
+                        ? 'bg-slate-200 text-slate-600'
+                        : currentStage === 'onsite' || stageIndex >= 1
                         ? 'bg-[#022645] text-white'
                         : 'bg-slate-100 text-slate-500'
                     } ${stageIndex < 1 && onsiteRequiredEffective ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-[#022645]/30' : ''}`}
                   >
-                    {isStageComplete('onsite') ? '✓ Onsite evaluation' : 'Onsite evaluation'}
+                    {!onsiteRequiredEffective && !showOnsite
+                      ? 'Onsite optional'
+                      : isStageComplete('onsite')
+                      ? '✓ Onsite evaluation'
+                      : 'Onsite evaluation'}
                   </div>
                   <div
                     className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
@@ -503,7 +506,7 @@ export const BookingDetailPage = () => {
                       className="button-outline h-9 px-3"
                       onClick={() => setEditingOnsiteEval(true)}
                     >
-                      Change
+                      {booking.onsite_eval_date && booking.onsite_eval_time_window ? 'Change' : 'Set'}
                     </button>
                   </div>
                 ) : (
