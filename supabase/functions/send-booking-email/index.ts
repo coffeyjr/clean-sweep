@@ -5,7 +5,9 @@ const resendKey = Deno.env.get('RESEND_API_KEY') ?? '';
 const supabaseUrl = Deno.env.get('PROJECT_URL') ?? '';
 const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY') ?? '';
 const ownerEmail = Deno.env.get('OWNER_EMAIL') ?? '';
-const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'onboarding@resend.dev';
+const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'bookings@cleansweep-tn.com';
+const replyToEmail = Deno.env.get('REPLY_TO_EMAIL') ?? 'hello@cleansweep-tn.com';
+const contactEmail = Deno.env.get('CONTACT_EMAIL') ?? 'hello@cleansweep-tn.com';
 const siteUrl = Deno.env.get('SITE_URL') ?? '';
 const googleReviewUrl = Deno.env.get('GOOGLE_REVIEW_URL') ?? '';
 const facebookReviewUrl = Deno.env.get('FACEBOOK_REVIEW_URL') ?? '';
@@ -32,6 +34,7 @@ const sendEmail = async (payload: {
     body: JSON.stringify({
       from: fromEmail,
       to: payload.to,
+      reply_to: replyToEmail,
       subject: payload.subject,
       html: payload.html
     })
@@ -177,7 +180,7 @@ serve(async (req) => {
             })()}
           </div>
           <div style="padding:14px 26px;background:#f8fafc;font-size:12px;color:#6b7280;">
-            Clean Sweep | (423) 470-1429 | sgosnell81317@gmail.com
+            Clean Sweep | (423) 470-1429 | ${contactEmail}
           </div>
         </div>
       </div>

@@ -46,8 +46,8 @@ export const PublicFooter = () => {
           <a href="tel:+14234701429" className="text-sm text-brand-100 transition hover:text-white">
             (423) 470-1429
           </a>
-          <a href="mailto:sgosnell81317@gmail.com" className="text-sm text-brand-100 transition hover:text-white">
-            sgosnell81317@gmail.com
+          <a href="mailto:hello@cleansweep-tn.com" className="text-sm text-brand-100 transition hover:text-white">
+            hello@cleansweep-tn.com
           </a>
           <div className="mt-2 text-sm text-brand-100">
             <span className="text-xs uppercase tracking-[0.28em] text-brand-200">Social</span>
