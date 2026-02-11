@@ -252,35 +252,6 @@ serve(async (req) => {
         (payload.old_status as string | undefined);
       const current = booking.status as string;
       const prettyStatus = current.replace('_', ' ');
-      const previousFinalPrice = payload.old_record?.final_price as number | null | undefined;
-      const currentFinalPrice = booking.final_price as number | null | undefined;
-
-      if (
-        !previousFinalPrice &&
-        currentFinalPrice &&
-        current !== 'confirmed' &&
-        current !== 'completed' &&
-        !booking.final_price_approved
-      ) {
-        await sendEmail({
-          to: booking.email,
-          subject: 'Please approve your final price',
-          html: emailShell(
-            'Final price ready for approval',
-            `
-              <p style="margin:0 0 12px;color:#374151;font-size:14px;">
-                Your onsite evaluation is complete. Please review and approve your final price to confirm the booking.
-              </p>
-              <div style="margin:0 0 16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:14px;">
-                <strong>Final price:</strong> $${currentFinalPrice}
-              </div>
-              ${baseDetails}
-            `,
-            'Review & sign to confirm'
-          )
-        });
-      }
-
       if (previous && previous !== current) {
         if (current === 'completed') {
           const reviewButtons = [
