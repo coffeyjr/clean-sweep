@@ -121,6 +121,19 @@ serve(async (req) => {
     }
 
     if (body.action === 'update') {
+      if (booking.final_price_approved || booking.final_price_approved_at) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: 'Rescheduling is locked after final price approval. Please contact us for changes.'
+          }),
+          {
+            status: 409,
+            headers: { 'Content-Type': 'application/json', ...corsHeaders }
+          }
+        );
+      }
+
       if (!body.date || !body.time_window) {
         return new Response(JSON.stringify({ ok: false, error: 'Missing date or time window' }), {
           status: 400,

@@ -86,6 +86,7 @@ export const ManageBookingPage = () => {
       : onsiteRequired && hasOnsiteScheduled
       ? 'onsite evaluation'
       : 'request received';
+  const isRescheduleLocked = Boolean(booking?.final_price_approved || booking?.final_price_approved_at);
   const minDate = useMemo(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
@@ -142,6 +143,10 @@ export const ManageBookingPage = () => {
   }, [date]);
 
   const handleReschedule = async () => {
+    if (isRescheduleLocked) {
+      toast.error('Rescheduling is locked after final price approval. Please contact us for changes.');
+      return;
+    }
     if (!date || !timeWindow) {
       toast.error('Choose a date and time window.');
       return;
@@ -359,6 +364,7 @@ export const ManageBookingPage = () => {
                           value={date}
                           minDate={minDate}
                           disableWeekends
+                          disabled={isRescheduleLocked}
                           onChange={(value) => {
                             setDate(value);
                             setHasEditedSchedule(true);
@@ -373,6 +379,7 @@ export const ManageBookingPage = () => {
                         <select
                           className="input select-input"
                           value={timeWindow}
+                          disabled={isRescheduleLocked}
                           onChange={(e) => {
                             setTimeWindow(e.target.value);
                             setHasEditedSchedule(true);
@@ -398,13 +405,24 @@ export const ManageBookingPage = () => {
                       <textarea
                         className="input min-h-[120px]"
                         value={additionalNotes}
+                        disabled={isRescheduleLocked}
                         onChange={(e) => setAdditionalNotes(e.target.value)}
                         placeholder="Add any updates or requests"
                       />
                     </div>
+                    {isRescheduleLocked ? (
+                      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                        Date/time changes are locked after final price approval and signature. Contact us directly if
+                        you need a scheduling adjustment.
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-500">
+                        Scheduling changes remain available until final price approval is signed.
+                      </p>
+                    )}
 
                     <div className="flex flex-wrap gap-3">
-                      <button className="button" onClick={handleReschedule}>
+                      <button className="button" onClick={handleReschedule} disabled={isRescheduleLocked}>
                         Save changes
                       </button>
                       <button className="button-outline" onClick={handleCancel}>
@@ -416,9 +434,14 @@ export const ManageBookingPage = () => {
                         <p className="text-xs uppercase tracking-[0.25em] text-brand-600">Final price approval</p>
                         <p className="mt-2 text-2xl font-semibold text-ink">${booking.final_price}</p>
                         {booking.final_price_approved ? (
-                          <p className="mt-2 text-xs text-slate-600">
-                            Approved {booking.final_price_approved_at ? `on ${new Date(booking.final_price_approved_at).toLocaleDateString()}` : ''}.
-                          </p>
+                          <>
+                            <p className="mt-2 text-xs text-slate-600">
+                              Approved {booking.final_price_approved_at ? `on ${new Date(booking.final_price_approved_at).toLocaleDateString()}` : ''}.
+                            </p>
+                            <p className="mt-2 text-xs text-slate-600">
+                              Scheduling changes are now locked. Contact us directly if anything changes.
+                            </p>
+                          </>
                         ) : (
                           <>
                             <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 text-xs text-slate-600">
@@ -427,6 +450,10 @@ export const ManageBookingPage = () => {
                               to pay the final price shown. If access instructions change, please notify us before
                               the appointment.
                             </div>
+                            <p className="mt-2 text-xs text-slate-600">
+                              Once signed, the scheduled date/time is locked and any changes must be requested by
+                              contacting us directly.
+                            </p>
                             <label className="mt-3 flex items-center gap-2 text-xs text-slate-700">
                               <input
                                 type="checkbox"

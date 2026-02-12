@@ -17,9 +17,10 @@ type DatePickerProps = {
   minDate?: Date;
   maxDate?: Date;
   disableWeekends?: boolean;
+  disabled?: boolean;
 };
 
-export const DatePicker = ({ value, onChange, minDate, maxDate, disableWeekends }: DatePickerProps) => {
+export const DatePicker = ({ value, onChange, minDate, maxDate, disableWeekends, disabled }: DatePickerProps) => {
   const today = startOfDay(new Date());
   const min = minDate ? startOfDay(minDate) : today;
   const max = maxDate ? startOfDay(maxDate) : null;
@@ -104,8 +105,12 @@ export const DatePicker = ({ value, onChange, minDate, maxDate, disableWeekends 
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="input date-input flex-1 text-left"
-          onClick={() => setOpen((prev) => !prev)}
+          className={`input date-input flex-1 text-left ${disabled ? 'cursor-not-allowed bg-slate-100 text-slate-500' : ''}`}
+          onClick={() => {
+            if (disabled) return;
+            setOpen((prev) => !prev);
+          }}
+          disabled={disabled}
         >
           {value ? new Date(`${value}T00:00:00`).toLocaleDateString() : 'Select a date'}
         </button>
