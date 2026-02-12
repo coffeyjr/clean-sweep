@@ -5,7 +5,7 @@ import { AuthProvider } from './lib/auth';
 
 const MaintenancePage = () => {
   useEffect(() => {
-    document.title = 'Clean Sweep TN | Coming Soon';
+    document.title = 'Website Update In Progress';
     let meta = document.querySelector('meta[name="robots"]');
     if (!meta) {
       meta = document.createElement('meta');
@@ -18,16 +18,10 @@ const MaintenancePage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-100 via-white to-slate-100 px-6 py-16">
       <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-soft">
-        <img
-          src="/clean-sweep-logo-512.png"
-          alt="Clean Sweep TN logo"
-          className="mx-auto h-16 w-16 rounded-full border border-slate-200 bg-white p-1"
-        />
         <p className="mt-5 text-xs uppercase tracking-[0.28em] text-slate-500">Site Update In Progress</p>
         <h1 className="mt-3 font-display text-4xl text-ink">We&apos;re refreshing our brand</h1>
         <p className="mt-4 text-base text-slate-600">
-          Clean Sweep TN is temporarily offline while we finalize updates. Service is still available by phone and
-          email.
+          Our website is temporarily offline while we finalize updates. Service is still available by phone and email.
         </p>
         <div className="mt-8 grid gap-3 text-sm text-slate-700">
           <p>
@@ -35,8 +29,8 @@ const MaintenancePage = () => {
           </p>
           <p>
             Email:{' '}
-            <a className="font-semibold text-brand-700 hover:underline" href="mailto:hello@cleansweep-tn.com">
-              hello@cleansweep-tn.com
+            <a className="font-semibold text-brand-700 hover:underline" href="mailto:sgosnell81317@gmail.com">
+              sgosnell81317@gmail.com
             </a>
           </p>
         </div>
