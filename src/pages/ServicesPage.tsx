@@ -25,13 +25,13 @@ import {
 export const ServicesPage = () => {
   const [showQuote, setShowQuote] = useState(false);
   const [quoteService, setQuoteService] = useState('Standard Clean');
-  const [quoteBeds, setQuoteBeds] = useState('2');
-  const [quoteBaths, setQuoteBaths] = useState('1');
-  const [quoteSqft, setQuoteSqft] = useState('1500');
+  const [quoteBeds, setQuoteBeds] = useState('');
+  const [quoteBaths, setQuoteBaths] = useState('');
+  const [quoteSqft, setQuoteSqft] = useState('');
   const [quoteHasPets, setQuoteHasPets] = useState('no');
-  const [quotePetDogs, setQuotePetDogs] = useState('0');
-  const [quotePetCats, setQuotePetCats] = useState('0');
-  const [quotePetOther, setQuotePetOther] = useState('0');
+  const [quotePetDogs, setQuotePetDogs] = useState('');
+  const [quotePetCats, setQuotePetCats] = useState('');
+  const [quotePetOther, setQuotePetOther] = useState('');
   const [quotePetOtherDetails, setQuotePetOtherDetails] = useState('');
 
   const quote = (() => {
@@ -40,12 +40,14 @@ export const ServicesPage = () => {
     const sqftRateByService: Record<string, number> = {
       'Standard Clean': 0.15,
       'Deep Clean': 0.2,
-      'Move In/Out': 0.22
+      'Move In/Out': 0.22,
+      'Office Refresh': 0.15
     };
     const baseFeeByService: Record<string, number> = {
       'Standard Clean': 120,
       'Deep Clean': 180,
-      'Move In/Out': 200
+      'Move In/Out': 200,
+      'Office Refresh': 120
     };
     const perSqft = sqftRateByService[quoteService] ?? 0.15;
     const baseFee = baseFeeByService[quoteService] ?? 0;
@@ -75,6 +77,45 @@ export const ServicesPage = () => {
     const high = estimate * 1.1;
     return { estimate, low, high };
   })();
+
+  const quoteIncludedByService: Record<
+    string,
+    Array<{ text: string; icon: typeof SparkleIcon }>
+  > = {
+    'Standard Clean': [
+      { text: 'Dusting all surfaces in bedrooms and living areas', icon: SparkleIcon },
+      { text: 'Vacuuming throughout bedrooms and living areas', icon: VacuumIcon },
+      { text: 'Mopping hard floors where applicable', icon: MopIcon },
+      {
+        text: 'Bathrooms: sanitize surfaces, shower/tub, toilet, mirrors, sinks, and floors',
+        icon: RestroomIcon
+      },
+      {
+        text: 'Kitchen: clean counters, wipe oven/refrigerator exteriors, vacuum and mop floors',
+        icon: KitchenIcon
+      }
+    ],
+    'Deep Clean': [
+      { text: 'Baseboards, doors, and sliding doors detailed', icon: DoorIcon },
+      { text: 'Oven hood and cabinet exteriors cleaned', icon: CabinetIcon },
+      { text: 'Deep scrub showers and bathroom exhaust fans', icon: RestroomIcon },
+      { text: 'Ceiling fans and high-detail dusting', icon: SparkleIcon },
+      { text: 'Inside oven and refrigerator cleaned', icon: FridgeIcon },
+      { text: 'Interior windows and fold-in exterior bottom windows', icon: WindowIcon }
+    ],
+    'Move In/Out': [
+      { text: 'Cabinets and drawers wiped out', icon: CabinetIcon },
+      { text: 'Inside fridge + oven upon request', icon: FridgeIcon },
+      { text: 'Walls, doors, and baseboards spot-cleaned', icon: DoorIcon },
+      { text: 'Floors scrubbed + edges detailed', icon: MopIcon }
+    ],
+    'Office Refresh': [
+      { text: 'Desks, counters, and common areas wiped', icon: DeskIcon },
+      { text: 'Restrooms cleaned and restocked', icon: RestroomIcon },
+      { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
+      { text: 'Trash + recycling reset', icon: TrashIcon }
+    ]
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -262,6 +303,7 @@ export const ServicesPage = () => {
                   <option value="Standard Clean">Standard Clean</option>
                   <option value="Deep Clean">Deep Clean</option>
                   <option value="Move In/Out">Move In/Out</option>
+                  <option value="Office Refresh">Office Refresh</option>
                 </select>
               </div>
               <div>
@@ -270,6 +312,7 @@ export const ServicesPage = () => {
                   className="input"
                   type="number"
                   min="0"
+                  placeholder="Enter square feet"
                   value={quoteSqft}
                   onChange={(event) => setQuoteSqft(event.target.value)}
                 />
@@ -280,6 +323,7 @@ export const ServicesPage = () => {
                   className="input"
                   type="number"
                   min="0"
+                  placeholder="Enter bedrooms"
                   value={quoteBeds}
                   onChange={(event) => setQuoteBeds(event.target.value)}
                 />
@@ -291,6 +335,7 @@ export const ServicesPage = () => {
                   type="number"
                   min="0"
                   step="0.5"
+                  placeholder="Enter bathrooms"
                   value={quoteBaths}
                   onChange={(event) => setQuoteBaths(event.target.value)}
                 />
@@ -304,9 +349,9 @@ export const ServicesPage = () => {
                     const value = event.target.value;
                     setQuoteHasPets(value);
                     if (value !== 'yes') {
-                      setQuotePetDogs('0');
-                      setQuotePetCats('0');
-                      setQuotePetOther('0');
+                      setQuotePetDogs('');
+                      setQuotePetCats('');
+                      setQuotePetOther('');
                       setQuotePetOtherDetails('');
                     }
                   }}
@@ -328,6 +373,7 @@ export const ServicesPage = () => {
                         className="input mt-2"
                         type="number"
                         min="0"
+                        placeholder="0"
                         value={quotePetDogs}
                         onChange={(event) => setQuotePetDogs(event.target.value)}
                       />
@@ -338,6 +384,7 @@ export const ServicesPage = () => {
                         className="input mt-2"
                         type="number"
                         min="0"
+                        placeholder="0"
                         value={quotePetCats}
                         onChange={(event) => setQuotePetCats(event.target.value)}
                       />
@@ -348,6 +395,7 @@ export const ServicesPage = () => {
                         className="input mt-2"
                         type="number"
                         min="0"
+                        placeholder="0"
                         value={quotePetOther}
                         onChange={(event) => setQuotePetOther(event.target.value)}
                       />
@@ -378,12 +426,7 @@ export const ServicesPage = () => {
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">What&apos;s Included</p>
                 <ul className="mt-3 space-y-2 text-sm text-slate-600">
-                  {[
-                    { text: 'Kitchen and bathroom wipe-down', icon: RestroomIcon },
-                    { text: 'Floors vacuumed and mopped', icon: VacuumIcon },
-                    { text: 'Dusting on reachable surfaces', icon: SparkleIcon },
-                    { text: 'Trash removal and tidy reset', icon: TrashIcon }
-                  ].map((item) => (
+                  {(quoteIncludedByService[quoteService] ?? []).map((item) => (
                     <li key={item.text} className="flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
                         <item.icon className="h-3.5 w-3.5" />
