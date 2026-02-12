@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './lib/auth';
+import { BackToTopButton } from './components/BackToTopButton';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { BookingPage } from './pages/BookingPage';
@@ -46,6 +47,7 @@ const App = () => {
     <AuthProvider>
       <Toaster position="top-right" />
       <ScrollToTop />
+      <BackToTopButton />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/services" element={<ServicesPage />} />
