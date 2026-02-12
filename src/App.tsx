@@ -1,35 +1,49 @@
 import { useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './lib/auth';
-import { ProtectedRoute } from './components/ProtectedRoute';
-import { HomePage } from './pages/HomePage';
-import { BookingPage } from './pages/BookingPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { GalleryPage } from './pages/GalleryPage';
-import { FaqPage } from './pages/FaqPage';
-import { ServiceAreaPage } from './pages/ServiceAreaPage';
-import { StandardCleanPage } from './pages/services/StandardCleanPage';
-import { DeepCleanPage } from './pages/services/DeepCleanPage';
-import { MoveInOutPage } from './pages/services/MoveInOutPage';
-import { OfficeRefreshPage } from './pages/services/OfficeRefreshPage';
-import { LoginPage } from './pages/dashboard/LoginPage';
-import { DashboardPage } from './pages/dashboard/DashboardPage';
-import { BookingDetailPage } from './pages/dashboard/BookingDetailPage';
-import { NewBookingPage } from './pages/dashboard/NewBookingPage';
-import { ManageBookingPage } from './pages/ManageBookingPage';
 
-const NotFound = () => (
-  <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-    <div className="card p-8 text-center">
-      <h1 className="font-display text-3xl text-ink">Page not found</h1>
-      <p className="mt-2 text-slate-600">Check the URL or return home.</p>
-      <a className="button mt-4" href="/">
-        Go home
-      </a>
+const MaintenancePage = () => {
+  useEffect(() => {
+    document.title = 'Clean Sweep TN | Coming Soon';
+    let meta = document.querySelector('meta[name="robots"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'robots');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', 'noindex, nofollow');
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-100 via-white to-slate-100 px-6 py-16">
+      <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-soft">
+        <img
+          src="/clean-sweep-logo-512.png"
+          alt="Clean Sweep TN logo"
+          className="mx-auto h-16 w-16 rounded-full border border-slate-200 bg-white p-1"
+        />
+        <p className="mt-5 text-xs uppercase tracking-[0.28em] text-slate-500">Site Update In Progress</p>
+        <h1 className="mt-3 font-display text-4xl text-ink">We&apos;re refreshing our brand</h1>
+        <p className="mt-4 text-base text-slate-600">
+          Clean Sweep TN is temporarily offline while we finalize updates. Service is still available by phone and
+          email.
+        </p>
+        <div className="mt-8 grid gap-3 text-sm text-slate-700">
+          <p>
+            Phone: <a className="font-semibold text-brand-700 hover:underline" href="tel:+14234701429">(423) 470-1429</a>
+          </p>
+          <p>
+            Email:{' '}
+            <a className="font-semibold text-brand-700 hover:underline" href="mailto:hello@cleansweep-tn.com">
+              hello@cleansweep-tn.com
+            </a>
+          </p>
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ScrollToTop = () => {
   const location = useLocation();
@@ -47,44 +61,7 @@ const App = () => {
       <Toaster position="top-right" />
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="/services/standard-clean" element={<StandardCleanPage />} />
-        <Route path="/services/deep-clean" element={<DeepCleanPage />} />
-        <Route path="/services/move-in-out" element={<MoveInOutPage />} />
-        <Route path="/services/office-refresh" element={<OfficeRefreshPage />} />
-        <Route path="/gallery" element={<GalleryPage />} />
-        <Route path="/faq" element={<FaqPage />} />
-        <Route path="/service-area" element={<ServiceAreaPage />} />
-        <Route path="/book" element={<BookingPage />} />
-        <Route path="/manage" element={<ManageBookingPage />} />
-        <Route path="/dashboard/login" element={<LoginPage />} />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/bookings/:id"
-          element={
-            <ProtectedRoute>
-              <BookingDetailPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/new"
-          element={
-            <ProtectedRoute>
-              <NewBookingPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/dashboard/*" element={<Navigate to="/dashboard" replace />} />
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<MaintenancePage />} />
       </Routes>
     </AuthProvider>
   );
