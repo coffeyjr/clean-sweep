@@ -5,12 +5,34 @@ const resendKey = Deno.env.get('RESEND_API_KEY') ?? '';
 const supabaseUrl = Deno.env.get('PROJECT_URL') ?? '';
 const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY') ?? '';
 const ownerEmail = Deno.env.get('OWNER_EMAIL') ?? '';
-const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'bookings@cleansweep-tn.com';
-const replyToEmail = Deno.env.get('REPLY_TO_EMAIL') ?? 'hello@cleansweep-tn.com';
-const contactEmail = Deno.env.get('CONTACT_EMAIL') ?? 'hello@cleansweep-tn.com';
+const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'jacksonrcoffey@gmail.com';
+const replyToEmail = Deno.env.get('REPLY_TO_EMAIL') ?? 'jacksonrcoffey@gmail.com';
+const contactEmail = Deno.env.get('CONTACT_EMAIL') ?? 'jacksonrcoffey@gmail.com';
 const siteUrl = Deno.env.get('SITE_URL') ?? '';
 const googleReviewUrl = Deno.env.get('GOOGLE_REVIEW_URL') ?? '';
 const facebookReviewUrl = Deno.env.get('FACEBOOK_REVIEW_URL') ?? '';
+const brandPrimary = '#013662';
+const brandPrimarySoft = '#e8eff5';
+const successSoft = '#eef8f1';
+const mutedText = '#64748b';
+
+const formatStatus = (value: string | null | undefined) => (value ?? '').replace(/_/g, ' ').trim();
+
+const statusPill = (status: string) => {
+  const normalized = status.toLowerCase();
+  if (normalized === 'completed') {
+    return {
+      bg: '#86AA60',
+      color: '#ffffff',
+      border: '#86AA60'
+    };
+  }
+  return {
+    bg: brandPrimarySoft,
+    color: brandPrimary,
+    border: '#cbd5e1'
+  };
+};
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey, {
   auth: { persistSession: false }
@@ -117,34 +139,38 @@ serve(async (req) => {
         : booking.product_sensitivity
         ? booking.product_sensitivity_details || 'Yes'
         : 'No';
+    const currentStatus = formatStatus(booking.status);
+    const currentStatusPill = statusPill(booking.status ?? '');
 
     const baseDetails = `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;">
-        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
-          <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Appointment</div>
-          <div style="margin-top:6px;font-size:14px;color:#0b1f17;font-weight:600;">${booking.date} at ${booking.time_window}</div>
-          <div style="margin-top:4px;font-size:12px;color:#6b7280;">${booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time cleaning'}</div>
-        </div>
-        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
-          <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Service</div>
-          <div style="margin-top:6px;font-size:14px;color:#0b1f17;font-weight:600;">${booking.service_type}</div>
-          <div style="margin-top:4px;font-size:12px;color:#6b7280;">Beds: ${booking.bedrooms ?? '—'} | Baths: ${booking.bathrooms ?? '—'} | Sq ft: ${booking.square_feet ?? '—'}</div>
-          <div style="margin-top:4px;font-size:12px;color:#6b7280;">Pets: ${petsLabel}</div>
-          <div style="margin-top:4px;font-size:12px;color:#6b7280;">Product sensitivity: ${productSensitivityLabel}</div>
-        </div>
-        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
-          <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Location</div>
-          <div style="margin-top:6px;font-size:13px;color:#0b1f17;">${booking.address}</div>
-        </div>
-        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
-          <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Contact</div>
-          <div style="margin-top:6px;font-size:13px;color:#0b1f17;">${booking.email}</div>
-          <div style="margin-top:4px;font-size:12px;color:#6b7280;">${booking.phone}</div>
-        </div>
+      <div style="margin:16px 0;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;">
+        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedText};">Appointment</p>
+        <p style="margin:0;font-size:14px;color:#0b1f17;font-weight:600;">${booking.date} at ${booking.time_window}</p>
+        <p style="margin:5px 0 0;font-size:12px;color:${mutedText};">${booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time cleaning'}</p>
       </div>
-      <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:14px;">
-        <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Notes</div>
-        <div style="margin-top:6px;font-size:13px;color:#0b1f17;">${booking.notes ?? 'None'}</div>
+
+      <div style="margin:0 0 12px;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;">
+        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedText};">Service Details</p>
+        <p style="margin:0;font-size:14px;color:#0b1f17;font-weight:600;">${booking.service_type}</p>
+        <p style="margin:5px 0 0;font-size:12px;color:${mutedText};">Beds: ${booking.bedrooms ?? '—'} | Baths: ${booking.bathrooms ?? '—'} | Sq ft: ${booking.square_feet ?? '—'}</p>
+        <p style="margin:5px 0 0;font-size:12px;color:${mutedText};">Pets: ${petsLabel}</p>
+        <p style="margin:5px 0 0;font-size:12px;color:${mutedText};">Product sensitivity: ${productSensitivityLabel}</p>
+      </div>
+
+      <div style="margin:0 0 12px;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;">
+        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedText};">Location</p>
+        <p style="margin:0;font-size:13px;color:#0b1f17;">${booking.address}</p>
+      </div>
+
+      <div style="margin:0 0 12px;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;">
+        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedText};">Contact</p>
+        <p style="margin:0;font-size:13px;color:#0b1f17;">${booking.email}</p>
+        <p style="margin:5px 0 0;font-size:12px;color:${mutedText};">${booking.phone}</p>
+      </div>
+
+      <div style="margin:0 0 12px;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;">
+        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedText};">Notes</p>
+        <p style="margin:0;font-size:13px;color:#0b1f17;">${booking.notes ?? 'None'}</p>
       </div>
     `;
 
@@ -171,11 +197,16 @@ serve(async (req) => {
           </div>
           <div style="padding:26px;">
             <h2 style="margin:0 0 10px;font-size:20px;color:#013662;">${title}</h2>
+            <div style="margin:0 0 14px;">
+              <span style="display:inline-block;border:1px solid ${currentStatusPill.border};background:${currentStatusPill.bg};color:${currentStatusPill.color};border-radius:999px;padding:6px 10px;font-size:12px;font-weight:600;text-transform:capitalize;">
+                Status: ${currentStatus}
+              </span>
+            </div>
             ${body}
             ${(() => {
               const href = buttonUrl ?? (canManage ? manageLink : '');
               return href
-                ? `<p style="margin-top:18px;"><a href="${href}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">${buttonLabel}</a></p>`
+                ? `<p style="margin-top:18px;"><a href="${href}" style="display:inline-block;background:${brandPrimary};color:#ffffff;text-decoration:none;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;">${buttonLabel}</a></p>`
                 : '';
             })()}
           </div>
@@ -202,7 +233,7 @@ serve(async (req) => {
             <p style="margin:0 0 12px;color:#374151;font-size:14px;">
               Your onsite evaluation is complete. Please review and approve your final price to confirm the booking.
             </p>
-            <div style="margin:0 0 16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:14px;">
+            <div style="margin:0 0 16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:14px;">
               <strong>Final price:</strong> $${booking.final_price}
             </div>
             ${baseDetails}
@@ -224,7 +255,7 @@ serve(async (req) => {
           <p style="margin:0 0 10px;color:#374151;font-size:14px;">We’ve received your request and will schedule an onsite evaluation to confirm the final price and timing. We’ll follow up within one business day.</p>
           <p style="margin:0 0 16px;color:#6b7280;font-size:13px;">Your estimate is preliminary. Final pricing is confirmed after the onsite evaluation.</p>
           ${baseDetails}
-          <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
+          <div style="margin-top:16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:13px;">
             <strong>Booking ID:</strong> ${booking.id}
           </div>
         `
@@ -247,7 +278,7 @@ serve(async (req) => {
               <p style="margin:0 0 16px;color:#374151;font-size:14px;"><strong>Contact:</strong> ${booking.email} • ${booking.phone}</p>
               <p style="margin:0 0 16px;color:#374151;font-size:14px;"><strong>Estimated price:</strong> ${booking.estimated_price ? `$${booking.estimated_price}${estimateRange ? ` (range $${estimateRange})` : ''}` : 'Not set'}</p>
               ${baseDetails}
-              <p style="margin-top:16px;font-size:14px;color:#374151;"><strong>Status:</strong> ${booking.status}</p>
+              <p style="margin-top:16px;font-size:14px;color:#374151;"><strong>Status:</strong> ${currentStatus}</p>
             `,
             'Open booking details',
             dashboardLink || undefined
@@ -261,19 +292,20 @@ serve(async (req) => {
         (payload.old_record?.status as string | undefined) ??
         (payload.old_status as string | undefined);
       const current = booking.status as string;
-      const prettyStatus = current.replace('_', ' ');
+      const prettyStatus = formatStatus(current);
+      const previousPrettyStatus = formatStatus(previous);
       if (previous && previous !== current) {
         if (current === 'completed') {
           const reviewButtons = [
             googleReviewUrl
-              ? `<a href="${googleReviewUrl}" style="display:inline-block;background:#013662;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">Leave a Google review</a>`
+              ? `<a href="${googleReviewUrl}" style="display:inline-block;background:${brandPrimary};color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;margin-right:8px;">Leave a Google review</a>`
               : '',
             facebookReviewUrl
-              ? `<a href="${facebookReviewUrl}" style="display:inline-block;background:#1877f2;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;">Leave a Facebook review</a>`
+              ? `<a href="${facebookReviewUrl}" style="display:inline-block;background:#1877f2;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;">Leave a Facebook review</a>`
               : ''
           ]
             .filter(Boolean)
-            .join(' ');
+            .join('');
 
           await sendEmail({
             to: booking.email,
@@ -296,7 +328,7 @@ serve(async (req) => {
           const statusMessage =
             current === 'confirmed'
               ? 'Your final price has been approved and your appointment is confirmed. We’ll see you soon!'
-              : `Your booking status changed from <strong>${previous}</strong> to <strong>${prettyStatus}</strong>.`;
+              : `Your booking status changed from <strong>${previousPrettyStatus}</strong> to <strong>${prettyStatus}</strong>.`;
           await sendEmail({
             to: booking.email,
             subject,
@@ -304,9 +336,9 @@ serve(async (req) => {
               current === 'confirmed' ? 'You’re confirmed' : 'Booking status updated',
               `
                 <p style="margin:0 0 16px;color:#374151;font-size:14px;">${statusMessage}</p>
-                ${current === 'confirmed' && booking.final_price ? `<div style="margin:0 0 16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:14px;"><strong>Final price:</strong> $${booking.final_price}</div>` : ''}
+                ${current === 'confirmed' && booking.final_price ? `<div style="margin:0 0 16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:14px;"><strong>Final price:</strong> $${booking.final_price}</div>` : ''}
                 ${baseDetails}
-                <div style="margin-top:16px;padding:12px 16px;background:#eef5f1;border-radius:12px;color:#1f2937;font-size:13px;">
+                <div style="margin-top:16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:13px;">
                   <strong>Booking ID:</strong> ${booking.id}
                 </div>
               `
