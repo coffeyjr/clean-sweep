@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
@@ -67,7 +68,7 @@ export const FaqPage = () => {
       <PublicHeader />
       <main className="flex-1">
         <section className="relative overflow-hidden section-surface">
-          <div className="relative mx-auto max-w-6xl px-6 py-16">
+          <div className="relative mx-auto max-w-6xl px-6 py-12">
             <Reveal>
               <div className="inline-flex items-center gap-3">
                 <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
@@ -79,18 +80,22 @@ export const FaqPage = () => {
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
                 Everything you need to know about scheduling, supplies, and what to expect.
               </p>
+              <div className="mt-6 flex items-center gap-3" aria-hidden="true">
+                <span className="h-[2px] w-14 rounded-full bg-brand-700" />
+                <span className="h-[1px] w-28 bg-brand-200" />
+              </div>
             </Reveal>
           </div>
         </section>
 
-        <section className="section-muted">
-          <div className="mx-auto max-w-6xl px-6 py-16">
+        <section className="section-muted bg-gradient-to-b from-[#f4f9ef] via-slate-50 to-slate-50">
+          <div className="mx-auto max-w-6xl px-6 py-10">
           <div className="space-y-4">
             {faqs.map((item, index) => {
               const isOpen = openFaq === index;
               return (
                 <Reveal key={item.q} delay={index * 60}>
-                  <div className="card overflow-hidden">
+                  <div className="card overflow-hidden border border-slate-200 bg-slate-50 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_14px_30px_rgba(2,38,69,0.14)]">
                     <button
                       type="button"
                       className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left"
@@ -102,7 +107,25 @@ export const FaqPage = () => {
                         </span>
                         <span className="text-base font-semibold text-ink">{item.q}</span>
                       </span>
-                      <span className="text-xl text-brand-700">{isOpen ? '−' : '+'}</span>
+                      <span
+                        className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 ${
+                          isOpen
+                            ? 'border-brand-700 bg-brand-700 text-white'
+                            : 'border-brand-200 bg-white text-brand-700 hover:border-brand-400 hover:bg-brand-50'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 14 14"
+                          className={`transition-transform duration-300 ${isOpen ? 'rotate-45' : 'rotate-0'}`}
+                          fill="none"
+                        >
+                          <path d="M7 2V12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                          <path d="M2 7H12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                        </svg>
+                      </span>
                     </button>
                     <div
                       className={`overflow-hidden px-6 text-sm text-slate-600 transition-all duration-300 ease-out ${
@@ -116,6 +139,23 @@ export const FaqPage = () => {
               );
             })}
           </div>
+          <Reveal delay={120}>
+            <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-600">Need more help?</p>
+              <h3 className="mt-3 text-2xl font-semibold text-ink">Still have questions?</h3>
+              <p className="mt-2 text-sm text-slate-600">
+                We can walk you through service options, scheduling, and pricing details based on your home.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a href="tel:+14234701429" className="button-outline">
+                  Contact Us
+                </a>
+                <Link to="/book" className="button">
+                  Request a Cleaning
+                </Link>
+              </div>
+            </div>
+          </Reveal>
           </div>
         </section>
       </main>
