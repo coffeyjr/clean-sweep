@@ -752,10 +752,10 @@ export const BookingPage = () => {
             <p className="mt-2 text-sm text-slate-500">
               Your estimate is preliminary. Final pricing is confirmed after the onsite evaluation.
             </p>
-            <div className="mt-6 flex items-start justify-between gap-4 rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700">
-              <div>
+            <div className="mt-6 flex max-w-full items-start justify-between gap-4 rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700">
+              <div className="min-w-0">
                 <p className="text-xs uppercase tracking-[0.16em] text-brand-600">Booking ID</p>
-                <p className="mt-1 font-mono text-[13px] font-semibold text-ink">{confirmation.id}</p>
+                <p className="mt-1 break-all font-mono text-[13px] font-semibold text-ink">{confirmation.id}</p>
               </div>
               <button
                 type="button"
@@ -878,10 +878,12 @@ export const BookingPage = () => {
                 <p className="text-xs uppercase tracking-wide text-slate-500">Your Details</p>
                 <div className="mt-2 space-y-2 text-sm text-slate-700">
                   <p>
-                    <span className="text-slate-500">Name:</span> <span className="font-medium text-ink">{confirmation.full_name}</span>
+                    <span className="text-slate-500">Name:</span>{' '}
+                    <span className="break-words font-medium text-ink">{confirmation.full_name}</span>
                   </p>
                   <p>
-                    <span className="text-slate-500">Email:</span> <span className="font-medium text-ink">{confirmation.email}</span>
+                    <span className="text-slate-500">Email:</span>{' '}
+                    <span className="break-all font-medium text-ink">{confirmation.email}</span>
                   </p>
                   <p>
                     <span className="text-slate-500">Phone:</span>{' '}
@@ -1034,10 +1036,11 @@ export const BookingPage = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
-      <main className="mx-auto max-w-5xl flex-1 px-5 pt-10 pb-40 sm:px-6 sm:pt-12 lg:pb-12">
-        {/* On desktop, keep items aligned to the top (not stretched). If the sidebar stretches to the full
-            height of the left column, sticky has no visible effect because the element can’t “move”. */}
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+      <main className="w-full max-w-full flex-1 px-5 pt-10 pb-40 sm:px-6 sm:pt-12 lg:pb-12">
+        <div className="mx-auto w-full max-w-5xl">
+          {/* On desktop, keep items aligned to the top (not stretched). If the sidebar stretches to the full
+              height of the left column, sticky has no visible effect because the element can’t “move”. */}
+          <div className="w-full max-w-full flex flex-col gap-8 lg:flex-row lg:items-start">
           <Reveal className="lg:flex-1">
             <div>
             <h1 className="font-display text-2xl text-ink sm:text-3xl">Request your cleaning</h1>
@@ -1456,19 +1459,19 @@ export const BookingPage = () => {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
                   <label className="label">Optional add-ons</label>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {addOnOptions.map((option) => {
                       const checked = selectedAddOns.includes(option.value);
                       return (
                         <label
                           key={option.value}
-                          className={`group flex cursor-pointer items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-sm transition ${
+                          className={`group grid cursor-pointer grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-1 rounded-2xl border px-4 py-3 text-sm transition ${
                             checked
                               ? 'border-brand-300 bg-brand-50 text-brand-700 shadow-sm'
                               : 'border-slate-200 bg-white text-slate-800 hover:border-brand-200 hover:bg-slate-50'
                           }`}
                         >
-                          <span className="inline-flex min-w-0 items-start gap-3">
+                          <span className="inline-flex items-start gap-3">
                             <input
                               type="checkbox"
                               className="peer sr-only"
@@ -1497,15 +1500,16 @@ export const BookingPage = () => {
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                               </svg>
                             </span>
-                            <span className="min-w-0">
-                              <span className="block font-semibold leading-snug text-ink">{option.value}</span>
-                              <span className="mt-1 block text-xs text-slate-600">
-                                Optional add-on — we&apos;ll confirm details before the visit.
-                              </span>
-                            </span>
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate font-semibold leading-snug text-ink">{option.value}</span>
                           </span>
                           <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-700">
                             +${option.price}
+                          </span>
+
+                          <span className="col-span-2 col-start-2 mt-0.5 block text-xs leading-snug text-slate-600">
+                            Optional add-on — we&apos;ll confirm details before the visit.
                           </span>
                         </label>
                       );
@@ -1562,9 +1566,9 @@ export const BookingPage = () => {
                 </div>
               </div>
 
-              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto text-[9px] font-semibold uppercase tracking-[0.03em] text-slate-600 lg:hidden">
+              <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.03em] text-slate-600 lg:hidden">
                 {['No payment required today', 'Fully insured', 'Confirmation within 1 business day'].map((item) => (
-                  <span key={item} className="inline-flex items-center gap-1 whitespace-nowrap px-1.5 py-0.5">
+                  <span key={item} className="inline-flex min-w-0 items-center gap-1 whitespace-nowrap px-1.5 py-0.5">
                     <span aria-hidden="true">✓</span>
                     {item}
                   </span>
@@ -1681,6 +1685,7 @@ export const BookingPage = () => {
               </div>
             </Reveal>
           </aside>
+          </div>
         </div>
       </main>
       <PublicFooter />
@@ -1743,11 +1748,11 @@ export const BookingPage = () => {
               onClick={() => setShowMobileEstimate(false)}
             >
               <div
-                className="w-full rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+                className="w-full max-w-full rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-start justify-between gap-4">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Estimated price</p>
                     <p className="mt-2 text-3xl font-semibold text-ink">
                       {estimate.estimate > 0
@@ -1760,7 +1765,7 @@ export const BookingPage = () => {
                   </div>
                   <button
                     type="button"
-                    className="text-slate-500 transition hover:text-slate-700"
+                    className="shrink-0 text-slate-500 transition hover:text-slate-700"
                     onClick={() => setShowMobileEstimate(false)}
                     aria-label="Close"
                   >
@@ -1768,13 +1773,15 @@ export const BookingPage = () => {
                   </button>
                 </div>
 
-                <div className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                <div className="mt-5 grid max-w-full gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
                   <p className="font-medium text-ink">{form.service_type || 'Service not selected'}</p>
                   <p>
                     {form.bedrooms || '—'} bed • {form.bathrooms || '—'} bath • {form.square_feet || '—'} sq ft
                   </p>
                   <p>Pets: {form.has_pets === 'yes' ? 'Yes' : form.has_pets === 'no' ? 'No' : '—'}</p>
-                  <p>Add-ons: {selectedAddOns.length > 0 ? selectedAddOns.join(', ') : 'None'}</p>
+                  <p className="break-words">
+                    Add-ons: {selectedAddOns.length > 0 ? selectedAddOns.join(', ') : 'None'}
+                  </p>
                 </div>
 
                 <p className="mt-4 text-xs text-slate-500">

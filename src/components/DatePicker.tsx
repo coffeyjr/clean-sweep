@@ -101,8 +101,8 @@ export const DatePicker = ({ value, onChange, minDate, maxDate, disableWeekends,
   };
 
   return (
-    <div className="date-picker-wrapper" ref={containerRef}>
-      <div className="flex items-center gap-2">
+    <div className="date-picker-wrapper w-full max-w-full" ref={containerRef}>
+      <div className="flex w-full items-center gap-2">
         <button
           type="button"
           className={`input date-input flex-1 text-left ${disabled ? 'cursor-not-allowed bg-slate-100 text-slate-500' : ''}`}
