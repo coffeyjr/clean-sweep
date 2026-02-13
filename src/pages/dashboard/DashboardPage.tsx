@@ -317,20 +317,20 @@ export const DashboardPage = () => {
   }, [status, stage, serviceType, startDate, endDate, search, pageSize]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-100/70 to-white">
+    <div className="min-h-screen w-full max-w-full bg-gradient-to-b from-slate-100/70 to-white">
       <DashboardHeader />
-      <main className="mx-auto max-w-7xl px-6 py-10">
-        <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-          <div>
+      <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0">
             <h1 className="font-display text-3xl text-ink">Requests</h1>
             <p className="text-sm text-slate-600">{filteredCount} matching requests</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/dashboard/new" className="button">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <Link to="/dashboard/new" className="button w-full sm:w-auto">
               New request
             </Link>
             <button
-              className="button-outline"
+              className="button-outline w-full sm:w-auto"
               onClick={async () => {
                 setGenerating(true);
                 const { data, error } = await supabase.functions.invoke('generate-recurring-bookings', { body: {} });
@@ -346,13 +346,13 @@ export const DashboardPage = () => {
             >
               {generating ? 'Generating…' : 'Generate recurring now'}
             </button>
-            <button className="button-outline" onClick={loadBookings}>
+            <button className="button-outline w-full sm:w-auto" onClick={loadBookings}>
               Refresh
             </button>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 flex min-w-0 flex-wrap gap-2">
           {(
             [
               { key: 'request_received', label: 'Request received', count: summaryCounts.requestReceived },
@@ -379,7 +379,7 @@ export const DashboardPage = () => {
                   else if (chip.key === 'in_progress') setStatus('in_progress');
                   else if (chip.key === 'completed') setStatus('completed');
                 }}
-                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? completedChip
                       ? 'border-brand-500 bg-brand-500 text-white'
@@ -391,8 +391,8 @@ export const DashboardPage = () => {
                 disabled={summaryLoading}
                 title={summaryLoading ? 'Loading…' : `Filter: ${chip.label}`}
               >
-                <span className="tabular-nums">{chip.count}</span>
-                <span>{chip.label}</span>
+                <span className="shrink-0 tabular-nums">{chip.count}</span>
+                <span className="min-w-0 break-words [overflow-wrap:anywhere]">{chip.label}</span>
               </button>
             );
           })}
@@ -400,7 +400,7 @@ export const DashboardPage = () => {
           {stage !== 'all' ? (
             <button
               type="button"
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+              className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
               onClick={() => setStage('all')}
             >
               Clear quick filter
@@ -473,10 +473,12 @@ export const DashboardPage = () => {
                   {stage !== 'all' && stage !== 'request_received' ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                       onClick={() => setStage('request_received')}
                     >
-                      Stage: {stage.replace('_', ' ')}
+                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+                        Stage: {stage.replace('_', ' ')}
+                      </span>
                       <span aria-hidden="true">×</span>
                     </button>
                   ) : null}
@@ -484,10 +486,12 @@ export const DashboardPage = () => {
                   {stage === 'all' && status !== 'all' ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                       onClick={() => setStatus('all')}
                     >
-                      Status: {status.replace('_', ' ')}
+                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+                        Status: {status.replace('_', ' ')}
+                      </span>
                       <span aria-hidden="true">×</span>
                     </button>
                   ) : null}
@@ -495,10 +499,10 @@ export const DashboardPage = () => {
                   {serviceType !== 'all' ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                       onClick={() => setServiceType('all')}
                     >
-                      Service: {serviceType}
+                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">Service: {serviceType}</span>
                       <span aria-hidden="true">×</span>
                     </button>
                   ) : null}
@@ -506,13 +510,15 @@ export const DashboardPage = () => {
                   {startDate || endDate ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                       onClick={() => {
                         setStartDate('');
                         setEndDate('');
                       }}
                     >
-                      Date: {startDate || '…'}–{endDate || '…'}
+                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+                        Date: {startDate || '…'}–{endDate || '…'}
+                      </span>
                       <span aria-hidden="true">×</span>
                     </button>
                   ) : null}
@@ -520,10 +526,10 @@ export const DashboardPage = () => {
                   {search.trim() ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                       onClick={() => setSearch('')}
                     >
-                      Search: {search.trim()}
+                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">Search: {search.trim()}</span>
                       <span aria-hidden="true">×</span>
                     </button>
                   ) : null}
@@ -538,7 +544,7 @@ export const DashboardPage = () => {
               aria-hidden={!filtersOpen}
             >
               <div className="flex flex-wrap items-end gap-3">
-              <div className="min-w-[160px] flex-1 flex flex-col">
+              <div className="min-w-0 w-full flex-1 flex flex-col sm:w-auto">
                 <label className="label h-5 text-slate-600">Status</label>
                 <select
                   className="input select-input"
@@ -555,7 +561,7 @@ export const DashboardPage = () => {
                   ))}
                 </select>
               </div>
-              <div className="min-w-[180px] flex-1 flex flex-col">
+              <div className="min-w-0 w-full flex-1 flex flex-col sm:w-auto">
                 <label className="label h-5 text-slate-600">Service</label>
                 <select className="input select-input" value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
                   {serviceOptions.map((option) => (
@@ -565,27 +571,27 @@ export const DashboardPage = () => {
                   ))}
                 </select>
               </div>
-              <div className="min-w-[340px] flex-1 flex flex-col">
+              <div className="min-w-0 w-full flex-1 flex flex-col sm:w-auto">
                 <label className="label h-5 text-slate-600">Date range</label>
-                <div className="flex flex-wrap gap-2">
-                  <div className="min-w-[240px] flex-1">
+                <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
+                  <div className="min-w-0 w-full flex-1">
                     <DatePicker value={startDate} onChange={setStartDate} />
                   </div>
-                  <div className="min-w-[240px] flex-1">
+                  <div className="min-w-0 w-full flex-1">
                     <DatePicker value={endDate} onChange={setEndDate} />
                   </div>
                 </div>
               </div>
-              <div className="min-w-[200px] flex-[1.2] flex flex-col">
+              <div className="min-w-0 w-full flex-[1.2] flex flex-col sm:w-auto">
                 <label className="label h-5 text-slate-600">Search</label>
                 <input
-                  className="input"
+                  className="input w-full max-w-full"
                   placeholder="Name or email"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
-              <div className="flex flex-1 flex-wrap items-end gap-2">
+              <div className="flex min-w-0 w-full flex-1 flex-wrap items-end gap-2 sm:w-auto sm:justify-end">
                 <button
                   type="button"
                   className="inline-flex items-center text-sm font-semibold text-slate-600 underline-offset-4 hover:underline"
@@ -600,7 +606,7 @@ export const DashboardPage = () => {
         </Reveal>
 
         <Reveal delay={120}>
-        <section className="mt-6 space-y-3">
+        <section className="mt-6 space-y-4 lg:space-y-3">
           {loading ? (
             <div className="space-y-3">
               {Array.from({ length: Math.min(6, pageSize) }).map((_, idx) => (
@@ -621,7 +627,7 @@ export const DashboardPage = () => {
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
-                        <div className="hidden h-9 w-[220px] rounded-xl bg-slate-200 md:block" />
+                        <div className="hidden h-9 w-56 rounded-xl bg-slate-200 md:block" />
                         <div className="h-7 w-28 rounded-full bg-slate-200" />
                         <div className="h-9 w-9 rounded-xl bg-slate-200" />
                       </div>
@@ -644,7 +650,9 @@ export const DashboardPage = () => {
                   {hasActiveFilters ? (
                     <>
                       Nothing matches your current filters:
-                      <span className="ml-1 font-medium text-slate-700">{activeFilterParts.join(' • ')}</span>
+                      <span className="ml-1 break-words font-medium text-slate-700 [overflow-wrap:anywhere]">
+                        {activeFilterParts.join(' • ')}
+                      </span>
                     </>
                   ) : (
                     'There are no requests to show right now.'
@@ -704,7 +712,87 @@ export const DashboardPage = () => {
 
               return (
                 <div key={booking.id} className="card w-full overflow-hidden p-0 text-left">
-                  <div className="flex w-full items-stretch gap-3 px-4 py-3 transition hover:bg-slate-50">
+                  <div className="w-full px-4 py-3 transition hover:bg-slate-50">
+                    {/* Mobile summary */}
+                    <div className="md:hidden">
+                      <button
+                        type="button"
+                        className="w-full min-w-0 text-left"
+                        onClick={() => setExpandedId((prev) => (prev === booking.id ? null : booking.id))}
+                        aria-expanded={expanded}
+                        aria-controls={`booking-row-${booking.id}`}
+                      >
+                        <div className="flex min-w-0 items-start justify-between gap-3">
+                          <p className="min-w-0 truncate text-base font-semibold leading-tight text-ink">
+                            {booking.full_name}
+                          </p>
+                          <span className={`badge shrink-0 ${getStagePillClass(booking)}`}>{stageLabel}</span>
+                        </div>
+
+                        <div className="mt-2 flex min-w-0 items-center justify-between gap-3">
+                          <span className="inline-flex min-w-0 max-w-full items-center rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
+                            <span className="min-w-0 break-words [overflow-wrap:anywhere]">{booking.service_type}</span>
+                          </span>
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600">
+                            <svg
+                              viewBox="0 0 24 24"
+                              className={`h-4 w-4 transition-transform duration-200 ease-out ${expanded ? 'rotate-180' : ''}`}
+                              fill="none"
+                              aria-hidden="true"
+                            >
+                              <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </span>
+                        </div>
+
+                        <div className="mt-2 min-w-0 text-xs text-slate-600">
+                          <span className="break-words [overflow-wrap:anywhere]">
+                            {formatShortDate(booking.date)} • {booking.time_window}
+                          </span>
+                        </div>
+                        <div className="mt-1 min-w-0 text-xs font-semibold tabular-nums text-slate-700 break-words [overflow-wrap:anywhere]">
+                          {priceLabel}
+                        </div>
+                        <div className="mt-2 min-w-0 text-[11px] leading-snug text-slate-500 break-words [overflow-wrap:anywhere]">
+                          {nextStep}
+                        </div>
+                      </button>
+
+                      <div className="mt-3 flex min-w-0 flex-col gap-2">
+                        <div className="flex min-w-0 items-start gap-2 text-xs text-slate-600">
+                          <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16v11H4v-11Z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
+                          </svg>
+                          <a
+                            href={`mailto:${booking.email}`}
+                            className="min-w-0 break-words [overflow-wrap:anywhere] underline-offset-2 hover:text-brand-700 hover:underline"
+                            title="Email customer"
+                          >
+                            {booking.email}
+                          </a>
+                        </div>
+                        <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
+                          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M2.7 5.3c-.4 1.3-.1 3 .8 4.8 1.2 2.4 3.3 4.9 5.8 7.4 2.5 2.5 5 4.6 7.4 5.8 1.8.9 3.5 1.2 4.8.8.7-.2 1.1-1 1.3-1.7l.4-1.6a2 2 0 0 0-1.1-2.3l-2.5-1.1a2 2 0 0 0-2.5.8l-.6 1c-.3.5-.9.7-1.4.5-1.5-.6-3.3-2-5.4-4.1-2.1-2.1-3.5-3.9-4.1-5.4-.2-.5 0-1.1.5-1.4l1-.6a2 2 0 0 0 .8-2.5L6.8 3.9A2 2 0 0 0 4.5 2.8L2.9 3.2c-.7.2-1.5.6-1.8 2.1Z"
+                            />
+                          </svg>
+                          <a
+                            href={`tel:${booking.phone}`}
+                            className="min-w-0 break-words [overflow-wrap:anywhere] underline-offset-2 hover:text-brand-700 hover:underline"
+                            title="Call customer"
+                          >
+                            {formatPhone(booking.phone)}
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Desktop summary (unchanged layout) */}
+                    <div className="hidden md:flex w-full items-stretch gap-3">
                     <button
                       type="button"
                       className="min-w-0 flex-1 text-left"
@@ -720,7 +808,7 @@ export const DashboardPage = () => {
                             </p>
                           </div>
 
-                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
+                          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
                             <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-1 font-semibold text-slate-700">
                               {booking.service_type}
                             </span>
@@ -728,19 +816,18 @@ export const DashboardPage = () => {
                             <span className="whitespace-nowrap">
                               {formatShortDate(booking.date)} • {booking.time_window}
                             </span>
-                            <span className="whitespace-nowrap text-slate-700 tabular-nums sm:hidden">{priceLabel}</span>
                           </div>
 
                           <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-[11px] text-slate-500">
                             <a
                               href={`mailto:${booking.email}`}
-                              className="inline-flex items-center gap-1 rounded-full border border-slate-200/70 bg-white/70 px-2 py-0.5 font-medium text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
+                              className="inline-flex min-w-0 items-center gap-1 rounded-full border border-slate-200/70 bg-white/70 px-2 py-0.5 font-medium text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
                               onClick={(e) => e.stopPropagation()}
                               title="Email customer"
                             >
                               <svg
                                 viewBox="0 0 24 24"
-                                className="h-3 w-3"
+                                className="h-3 w-3 shrink-0"
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth="2"
@@ -749,7 +836,7 @@ export const DashboardPage = () => {
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16v11H4v-11Z" />
                                 <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
                               </svg>
-                              <span className="max-w-[150px] truncate">{booking.email}</span>
+                              <span className="min-w-0 max-w-40 truncate">{booking.email}</span>
                             </a>
                             <a
                               href={`tel:${booking.phone}`}
@@ -759,7 +846,7 @@ export const DashboardPage = () => {
                             >
                               <svg
                                 viewBox="0 0 24 24"
-                                className="h-3 w-3"
+                                className="h-3 w-3 shrink-0"
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth="2"
@@ -883,9 +970,9 @@ export const DashboardPage = () => {
                         ) : null}
                       </div>
 
-                      <div className="flex max-w-[220px] flex-col items-end gap-1">
+                      <div className="flex max-w-[220px] min-w-0 flex-col items-end gap-1">
                         <span className={`badge ${getStagePillClass(booking)}`}>{stageLabel}</span>
-                        <span className="text-right text-[11px] leading-snug text-slate-500 break-words">
+                        <span className="min-w-0 text-right text-[11px] leading-snug text-slate-500 break-words [overflow-wrap:anywhere]">
                           {nextStep}
                         </span>
                       </div>
@@ -909,6 +996,7 @@ export const DashboardPage = () => {
                           <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </button>
+                    </div>
                     </div>
                   </div>
 
@@ -962,20 +1050,29 @@ export const DashboardPage = () => {
                             Notes
                           </p>
                           {(notesParsed.preferredContact || notesParsed.homeAccess || notesParsed.addOns) && (
-                            <div className="mt-2 flex flex-wrap gap-2">
+                            <div className="mt-2 flex min-w-0 flex-wrap gap-2">
                               {notesParsed.preferredContact ? (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
-                                  Contact: <span className="font-medium text-slate-600">{notesParsed.preferredContact}</span>
+                                <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
+                                  Contact:{' '}
+                                  <span className="min-w-0 break-words font-medium text-slate-600 [overflow-wrap:anywhere]">
+                                    {notesParsed.preferredContact}
+                                  </span>
                                 </span>
                               ) : null}
                               {notesParsed.homeAccess ? (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
-                                  Access: <span className="font-medium text-slate-600">{notesParsed.homeAccess}</span>
+                                <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
+                                  Access:{' '}
+                                  <span className="min-w-0 break-words font-medium text-slate-600 [overflow-wrap:anywhere]">
+                                    {notesParsed.homeAccess}
+                                  </span>
                                 </span>
                               ) : null}
                               {notesParsed.addOns ? (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
-                                  Add-ons: <span className="font-medium text-slate-600">{notesParsed.addOns}</span>
+                                <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
+                                  Add-ons:{' '}
+                                  <span className="min-w-0 break-words font-medium text-slate-600 [overflow-wrap:anywhere]">
+                                    {notesParsed.addOns}
+                                  </span>
                                 </span>
                               ) : null}
                             </div>
@@ -1233,42 +1330,47 @@ export const DashboardPage = () => {
               );
             })
           )}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 text-sm text-slate-600">
-            <span>
+          <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <span className="min-w-0 break-words [overflow-wrap:anywhere]">
               Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of {totalCount}
             </span>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-sm text-slate-600 whitespace-nowrap">
-                Per page
-                <select
-                  className="input select-input h-11 w-20 py-2 leading-5 text-center"
-                  value={pageSize}
-                  onChange={(e) => setPageSize(Number(e.target.value))}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+              <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
+                <label className="flex min-w-0 items-center gap-2 text-sm text-slate-600">
+                  <span className="shrink-0">Per page</span>
+                  <select
+                    className="input select-input h-11 w-20 py-2 leading-5 text-center"
+                    value={pageSize}
+                    onChange={(e) => setPageSize(Number(e.target.value))}
+                  >
+                    {[10, 25, 50].map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <span className="shrink-0 text-xs text-slate-500">
+                  Page {page} of {totalPages}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center">
+                <button
+                  className="button-outline w-full px-3 sm:w-auto"
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page === 1}
                 >
-                  {[10, 25, 50].map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                className="button-outline px-3"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-              >
-                Prev
-              </button>
-              <span className="text-xs text-slate-500">
-                Page {page} of {totalPages}
-              </span>
-              <button
-                className="button-outline px-3"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page >= totalPages}
-              >
-                Next
-              </button>
+                  Prev
+                </button>
+                <button
+                  className="button-outline w-full px-3 sm:w-auto"
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page >= totalPages}
+                >
+                  Next
+                </button>
+              </div>
             </div>
           </div>
         </section>
