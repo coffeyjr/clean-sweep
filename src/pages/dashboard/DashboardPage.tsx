@@ -366,7 +366,7 @@ export const DashboardPage = () => {
         </div>
 
         <Reveal className="relative z-50">
-          <section className="mt-6 card relative z-30 p-4">
+          <section className="mt-6 card relative z-30 p-3 md:p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Filters</p>
@@ -488,8 +488,8 @@ export const DashboardPage = () => {
 
             <div className={`${filtersOpen ? 'mt-5' : 'hidden'} md:mt-5 md:block`}>
               <div className="flex flex-wrap items-end gap-3">
-              <div className="min-w-[160px] flex-1">
-                <label className="label">Status</label>
+              <div className="min-w-[160px] flex-1 flex flex-col">
+                <label className="label h-5 text-slate-600">Status</label>
                 <select
                   className="input select-input"
                   value={status}
@@ -505,8 +505,8 @@ export const DashboardPage = () => {
                   ))}
                 </select>
               </div>
-              <div className="min-w-[180px] flex-1">
-                <label className="label">Service</label>
+              <div className="min-w-[180px] flex-1 flex flex-col">
+                <label className="label h-5 text-slate-600">Service</label>
                 <select className="input select-input" value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
                   {serviceOptions.map((option) => (
                     <option key={option} value={option}>
@@ -515,8 +515,8 @@ export const DashboardPage = () => {
                   ))}
                 </select>
               </div>
-              <div className="min-w-[340px] flex-1">
-                <label className="label">Date range</label>
+              <div className="min-w-[340px] flex-1 flex flex-col">
+                <label className="label h-5 text-slate-600">Date range</label>
                 <div className="flex flex-wrap gap-2">
                   <div className="min-w-[240px] flex-1">
                     <DatePicker value={startDate} onChange={setStartDate} />
@@ -526,8 +526,8 @@ export const DashboardPage = () => {
                   </div>
                 </div>
               </div>
-              <div className="min-w-[200px] flex-[1.2]">
-                <label className="label">Search</label>
+              <div className="min-w-[200px] flex-[1.2] flex flex-col">
+                <label className="label h-5 text-slate-600">Search</label>
                 <input
                   className="input"
                   placeholder="Name or email"
@@ -538,7 +538,7 @@ export const DashboardPage = () => {
               <div className="flex flex-1 flex-wrap items-end gap-2">
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                  className="inline-flex items-center text-sm font-semibold text-slate-600 underline-offset-4 hover:underline"
                   onClick={resetAll}
                 >
                   Clear
