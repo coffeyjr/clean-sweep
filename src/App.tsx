@@ -43,51 +43,55 @@ const ScrollToTop = () => {
 };
 
 const App = () => {
+  const location = useLocation();
+
   return (
     <AuthProvider>
       <Toaster position="top-right" />
       <ScrollToTop />
       <BackToTopButton />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="/services/standard-clean" element={<StandardCleanPage />} />
-        <Route path="/services/deep-clean" element={<DeepCleanPage />} />
-        <Route path="/services/move-in-out" element={<MoveInOutPage />} />
-        <Route path="/services/office-refresh" element={<OfficeRefreshPage />} />
-        <Route path="/gallery" element={<GalleryPage />} />
-        <Route path="/faq" element={<FaqPage />} />
-        <Route path="/service-area" element={<ServiceAreaPage />} />
-        <Route path="/book" element={<BookingPage />} />
-        <Route path="/manage" element={<ManageBookingPage />} />
-        <Route path="/dashboard/login" element={<LoginPage />} />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/bookings/:id"
-          element={
-            <ProtectedRoute>
-              <BookingDetailPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/new"
-          element={
-            <ProtectedRoute>
-              <NewBookingPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/dashboard/*" element={<Navigate to="/dashboard" replace />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <div key={location.pathname} className="page-enter">
+        <Routes location={location}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/services/standard-clean" element={<StandardCleanPage />} />
+          <Route path="/services/deep-clean" element={<DeepCleanPage />} />
+          <Route path="/services/move-in-out" element={<MoveInOutPage />} />
+          <Route path="/services/office-refresh" element={<OfficeRefreshPage />} />
+          <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/service-area" element={<ServiceAreaPage />} />
+          <Route path="/book" element={<BookingPage />} />
+          <Route path="/manage" element={<ManageBookingPage />} />
+          <Route path="/dashboard/login" element={<LoginPage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/bookings/:id"
+            element={
+              <ProtectedRoute>
+                <BookingDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/new"
+            element={
+              <ProtectedRoute>
+                <NewBookingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/dashboard/*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </div>
     </AuthProvider>
   );
 };

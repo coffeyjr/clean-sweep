@@ -4,9 +4,10 @@ type RevealProps = {
   children: React.ReactNode;
   className?: string;
   delay?: number;
+  variant?: 'slide' | 'pop';
 };
 
-export const Reveal = ({ children, className = '', delay = 0 }: RevealProps) => {
+export const Reveal = ({ children, className = '', delay = 0, variant = 'slide' }: RevealProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -32,7 +33,7 @@ export const Reveal = ({ children, className = '', delay = 0 }: RevealProps) => 
   return (
     <div
       ref={ref}
-      className={`reveal ${visible ? 'reveal-visible' : ''} ${className}`}
+      className={`reveal reveal-${variant} ${visible ? 'reveal-visible' : ''} ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
@@ -8,6 +8,7 @@ type GalleryPhoto = {
   src: string;
   alt: string;
   tag: string;
+  category: 'Kitchens' | 'Bathrooms' | 'Floors' | 'Move-Out';
   index: number;
 };
 
@@ -15,47 +16,58 @@ const galleryPhotos = [
   {
     src: '/cleaning-pictures/619536859_122109863397206845_4754482213750700177_n.jpg',
     alt: 'Bright kitchen counters after cleaning',
-    tag: 'Kitchen - Deep Clean'
+    tag: 'Kitchen - Deep Clean',
+    category: 'Kitchens'
   },
   {
     src: '/cleaning-pictures/622355956_122109863631206845_32578564772782742_n.jpg',
     alt: 'Living room surfaces polished and tidy',
-    tag: 'Living Area - Standard Clean'
+    tag: 'Living Area - Standard Clean',
+    category: 'Floors'
   },
   {
     src: '/cleaning-pictures/622413855_122109863439206845_4595286165246643990_n.jpg',
     alt: 'Bathroom sink and mirror detail clean',
-    tag: 'Bathroom Detail'
+    tag: 'Bathroom Detail',
+    category: 'Bathrooms'
   },
   {
     src: '/cleaning-pictures/622586180_122109863535206845_4916570674263455330_n.jpg',
     alt: 'Kitchen stovetop and counters restored',
-    tag: 'Move-Out Clean'
+    tag: 'Move-Out Clean',
+    category: 'Move-Out'
   },
   {
     src: '/cleaning-pictures/622716550_122109863481206845_8420345369354552748_n.jpg',
     alt: 'Dining area refreshed and spotless',
-    tag: 'Dining Area Reset'
+    tag: 'Dining Area Reset',
+    category: 'Floors'
   },
   {
     src: '/cleaning-pictures/623175908_122109863589206845_3046129577679144930_n.jpg',
     alt: 'Bedroom surfaces dusted and reset',
-    tag: 'Bedroom Refresh'
+    tag: 'Bedroom Refresh',
+    category: 'Floors'
   },
   {
     src: '/cleaning-pictures/624574362_122109863673206845_2934742125102456133_n.jpg',
     alt: 'Entryway cleaned with tidy finish',
-    tag: 'Move-In Prep'
+    tag: 'Move-In Prep',
+    category: 'Move-Out'
   }
 ];
 
 export const GalleryPage = () => {
   const [galleryPhoto, setGalleryPhoto] = useState<GalleryPhoto | null>(null);
   const [lightboxVisible, setLightboxVisible] = useState(false);
-  const galleryCount = galleryPhotos.length;
+  const [activeCategory, setActiveCategory] = useState<'All' | GalleryPhoto['category']>('All');
+  const filteredPhotos = useMemo(
+    () => (activeCategory === 'All' ? galleryPhotos : galleryPhotos.filter((photo) => photo.category === activeCategory)),
+    [activeCategory]
+  );
 
   const openGallery = (index: number) => {
-    setGalleryPhoto({ ...galleryPhotos[index], index });
+    setGalleryPhoto({ ...filteredPhotos[index], index });
     requestAnimationFrame(() => setLightboxVisible(true));
   };
   const closeGallery = () => {
@@ -64,13 +76,13 @@ export const GalleryPage = () => {
   };
   const goPrev = () => {
     if (!galleryPhoto) return;
-    const nextIndex = (galleryPhoto.index - 1 + galleryCount) % galleryCount;
-    setGalleryPhoto({ ...galleryPhotos[nextIndex], index: nextIndex });
+    const nextIndex = (galleryPhoto.index - 1 + filteredPhotos.length) % filteredPhotos.length;
+    setGalleryPhoto({ ...filteredPhotos[nextIndex], index: nextIndex });
   };
   const goNext = () => {
     if (!galleryPhoto) return;
-    const nextIndex = (galleryPhoto.index + 1) % galleryCount;
-    setGalleryPhoto({ ...galleryPhotos[nextIndex], index: nextIndex });
+    const nextIndex = (galleryPhoto.index + 1) % filteredPhotos.length;
+    setGalleryPhoto({ ...filteredPhotos[nextIndex], index: nextIndex });
   };
 
   useEffect(() => {
@@ -82,6 +94,19 @@ export const GalleryPage = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+  }, [galleryPhoto, filteredPhotos]);
+
+  useEffect(() => {
+    setGalleryPhoto(null);
+  }, [activeCategory]);
+
+  useEffect(() => {
+    if (!galleryPhoto) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [galleryPhoto]);
 
   return (
@@ -114,9 +139,27 @@ export const GalleryPage = () => {
         <section className="section-muted relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#022645]/[0.03] via-[#86AA60]/[0.06] to-transparent" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">
+            <Reveal delay={80}>
+              <div className="mb-6 flex flex-wrap gap-2">
+                {(['All', 'Kitchens', 'Bathrooms', 'Floors', 'Move-Out'] as const).map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setActiveCategory(category)}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
+                      activeCategory === category
+                        ? 'border-brand-700 bg-brand-700 text-white shadow-[0_8px_18px_rgba(2,38,69,0.22)]'
+                        : 'border-slate-300 bg-white text-slate-700 hover:border-brand-400 hover:bg-brand-50'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+            </Reveal>
             <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-              {galleryPhotos.map((photo, index) => (
-                <Reveal key={photo.src} delay={80}>
+              {filteredPhotos.map((photo, index) => (
+                <Reveal key={photo.src} delay={index * 70} variant="pop">
                   <button
                     type="button"
                     className="group mb-4 w-full overflow-hidden rounded-2xl border border-slate-100 bg-slate-900 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_36px_rgba(2,38,69,0.22)] hover:ring-4 hover:ring-brand-500/80"
@@ -157,13 +200,13 @@ export const GalleryPage = () => {
 
       {galleryPhoto && (
         <div
-          className={`fixed inset-0 z-50 flex items-center justify-center p-6 backdrop-blur-md transition-all duration-200 ${
+          className={`fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md transition-all duration-200 md:p-6 ${
             lightboxVisible ? 'bg-black/70 opacity-100' : 'bg-black/0 opacity-0'
           }`}
           onClick={closeGallery}
         >
           <div
-            className={`relative max-w-[92vw] overflow-hidden rounded-3xl bg-white shadow-2xl transition-all duration-200 ${
+            className={`relative max-h-[92dvh] max-w-[92vw] overflow-hidden rounded-3xl bg-white shadow-2xl transition-all duration-200 ${
               lightboxVisible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-2 scale-[0.985] opacity-0'
             }`}
             onClick={(event) => event.stopPropagation()}
@@ -211,7 +254,11 @@ export const GalleryPage = () => {
             <div className="absolute left-4 top-4 rounded-full border border-white/35 bg-black/65 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-white">
               {galleryPhoto.tag}
             </div>
-            <img src={galleryPhoto.src} alt={galleryPhoto.alt} className="max-h-[85vh] w-full object-contain" />
+            <img
+              src={galleryPhoto.src}
+              alt={galleryPhoto.alt}
+              className="block h-auto max-h-[90dvh] w-auto max-w-[90vw] object-contain"
+            />
           </div>
         </div>
       )}

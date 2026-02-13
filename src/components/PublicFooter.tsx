@@ -1,7 +1,7 @@
 export const PublicFooter = () => {
   return (
-    <footer className="border-t border-brand-800 bg-brand-700">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 text-sm text-brand-100 md:grid-cols-[1.2fr_1fr_1fr]">
+    <footer className="border-t border-white/10 bg-brand-700">
+      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-11 text-sm text-brand-100 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
             <img
@@ -14,15 +14,31 @@ export const PublicFooter = () => {
               <p className="text-xs text-brand-200">Residential & light commercial cleaning</p>
             </div>
           </div>
-          <p className="mt-4 max-w-sm text-sm text-brand-100/90">
-            Faith-driven, detail-focused cleaning for homes across Greene County. We treat every home with care and
-            respect.
+          <div className="mt-3 flex flex-nowrap gap-1.5">
+            {['Fully Insured', 'Eco-Friendly', 'Locally Owned'].map((item) => (
+              <span
+                key={item}
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/15 bg-white/8 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.04em] text-brand-100"
+              >
+                <span aria-hidden="true">✓</span>
+                {item}
+              </span>
+            ))}
+          </div>
+          <a
+            href="/book"
+            className="mt-3 inline-flex items-center justify-center rounded-lg bg-white px-4 py-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-50"
+          >
+            Request a Cleaning
+          </a>
+          <p className="mt-5 text-xs uppercase tracking-[0.28em] text-brand-200">Service Area</p>
+          <p className="mt-1.5 text-sm text-brand-100">
+            Greene County: Greeneville, Tusculum, Mosheim, Baileyton, Chuckey
           </p>
-          <p className="mt-4 text-xs uppercase tracking-[0.28em] text-brand-200">Service Area</p>
-          <p className="mt-2 text-sm text-brand-100">Greene County, Greeneville, TN</p>
+          <p className="mt-1 text-sm text-brand-100">Washington County by request: Johnson City, Jonesborough, Gray</p>
         </div>
 
-        <div className="grid gap-3">
+        <div className="grid gap-1.5">
           <p className="text-xs uppercase tracking-[0.28em] text-brand-200">Quick Links</p>
           <a href="/" className="text-sm text-brand-100 transition hover:text-white">
             Home
@@ -41,21 +57,53 @@ export const PublicFooter = () => {
           </a>
         </div>
 
-        <div className="grid gap-3">
+        <div className="grid gap-2.5">
           <p className="text-xs uppercase tracking-[0.28em] text-brand-200">Contact</p>
-          <a href="tel:+14234701429" className="text-sm text-brand-100 transition hover:text-white">
+          <a href="tel:+14234701429" className="inline-flex items-center gap-2 text-sm text-brand-100 transition hover:text-white">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-500/20 text-brand-50">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M6.5 4H9L10.2 7.2L8.8 9.1C9.6 10.9 11.1 12.4 12.9 13.2L14.8 11.8L18 13V15.5C18 16.3 17.3 17 16.5 17C9.6 17 4 11.4 4 4.5C4 3.7 4.7 3 5.5 3H8"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
             (423) 470-1429
           </a>
-          <a href="mailto:hello@cleansweep-tn.com" className="text-sm text-brand-100 transition hover:text-white">
+          <a href="mailto:hello@cleansweep-tn.com" className="inline-flex items-center gap-2 text-sm text-brand-100 transition hover:text-white">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-500/20 text-brand-50">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M4 6H20V18H4V6Z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M4 8L12 13L20 8"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
             hello@cleansweep-tn.com
           </a>
-          <div className="mt-2 text-sm text-brand-100">
+          <div className="mt-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-200">Business Hours</p>
+            <p className="mt-1 text-sm text-brand-100">Monday-Friday, 8:00 AM-5:00 PM</p>
+          </div>
+          <div className="mt-1 text-sm text-brand-100">
             <span className="text-xs uppercase tracking-[0.28em] text-brand-200">Social</span>
-            <div className="mt-3 flex items-center gap-3">
+            <div className="mt-2.5 flex items-center gap-3">
             <a
               href="https://www.facebook.com/profile.php?id=61586205366259"
               aria-label="Facebook"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/20 text-brand-50 transition hover:bg-brand-500/35 hover:text-white"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/20 text-brand-50 transition-all duration-200 hover:scale-105 hover:bg-brand-400/45 hover:text-white"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
@@ -67,7 +115,7 @@ export const PublicFooter = () => {
             <a
               href="#"
               aria-label="Instagram"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/20 text-brand-50 transition hover:bg-brand-500/35 hover:text-white"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/20 text-brand-50 transition-all duration-200 hover:scale-105 hover:bg-brand-400/45 hover:text-white"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
@@ -87,10 +135,12 @@ export const PublicFooter = () => {
           </div>
         </div>
       </div>
-      <div className="border-t border-brand-800/80">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-4 text-xs text-brand-200 md:flex-row">
+      <div className="border-t border-white/12 bg-brand-800/35">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-2.5 text-xs text-brand-200 md:flex-row">
           <p>© {new Date().getFullYear()} Clean Sweep. All rights reserved.</p>
-          <p>Questions? Call or text anytime.</p>
+          <a href="tel:+14234701429" className="text-brand-100 transition hover:text-white">
+            Questions? Call or text anytime.
+          </a>
         </div>
       </div>
     </footer>

@@ -12,10 +12,7 @@ import {
   MopIcon,
   TruckIcon,
   UsersIcon,
-  WindowIcon,
-  TrimIcon,
   CheckIcon,
-  PlusIcon,
   InfoIcon,
   QuestionIcon
 } from '../../components/ListIcons';
@@ -112,7 +109,7 @@ export const MoveInOutPage = () => {
           </div>
         </section>
 
-        <section className="section-surface">
+        <section className="section-muted">
           <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
             <Reveal>
@@ -203,63 +200,6 @@ export const MoveInOutPage = () => {
           </div>
         </section>
 
-        <section className="section-muted">
-          <div className="mx-auto max-w-6xl px-6 py-16">
-            <div className="grid gap-6 md:grid-cols-3">
-              {[
-                {
-                  title: 'Turnover checklist',
-                  items: [
-                    { text: 'Cabinets, drawers, shelves', icon: CabinetIcon },
-                    { text: 'Baseboards + doors', icon: TrimIcon },
-                    { text: 'Floors and fixtures', icon: MopIcon }
-                  ]
-                },
-                {
-                  title: 'Add-on options',
-                  items: [
-                    { text: 'Inside appliances', icon: FridgeIcon },
-                    { text: 'Interior windows', icon: WindowIcon },
-                    { text: 'Garage sweep-out', icon: MopIcon }
-                  ]
-                },
-                {
-                  title: 'Good to know',
-                  items: [
-                    { text: 'Before a move-out walk-through', icon: CalendarIcon },
-                    { text: 'Between tenants', icon: UsersIcon },
-                    { text: 'Pre-listing prep', icon: HomeIcon }
-                  ]
-                }
-              ].map((block) => {
-                const ItemIcon = block.title.includes('Add-on')
-                  ? PlusIcon
-                  : block.title.includes('Good to know')
-                    ? InfoIcon
-                    : CheckIcon;
-                return (
-                <div
-                  key={block.title}
-                  className="rounded-3xl border border-slate-100 bg-white p-6 shadow-soft"
-                >
-                  <p className="text-xs uppercase tracking-[0.3em] text-brand-600">{block.title}</p>
-                  <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                    {block.items.map((item) => (
-                      <li key={item.text} className="flex items-center gap-3">
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <ItemIcon className="h-3.5 w-3.5" />
-                        </span>
-                        <span>{item.text}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-              })}
-            </div>
-          </div>
-        </section>
-
         <section className="section-surface">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="accent-card p-8 md:-mt-8">
@@ -282,8 +222,8 @@ export const MoveInOutPage = () => {
           </div>
         </section>
 
-        <section className="section-surface pt-0">
-          <div className="mx-auto max-w-6xl px-6 pb-8">
+        <section className="section-muted">
+          <div className="mx-auto max-w-6xl px-6 py-10">
             <div className="rounded-2xl border border-brand-200 bg-white p-6 shadow-soft">
               <p className="text-sm tracking-[0.2em] text-[#86AA60]">★★★★★</p>
               <p className="mt-2 text-sm font-medium text-slate-700">
@@ -294,8 +234,8 @@ export const MoveInOutPage = () => {
           </div>
         </section>
 
-        <section className="section-muted">
-          <div className="mx-auto max-w-6xl px-6 pt-8 pb-16">
+        <section className="section-surface">
+          <div className="mx-auto max-w-6xl px-6 pt-10 pb-16">
             <div className="card p-6">
               <h3 className="text-xl font-semibold text-ink">Move In/Out FAQ</h3>
               <div className="mt-4 space-y-3">
