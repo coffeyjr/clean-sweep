@@ -403,7 +403,7 @@ export const DashboardPage = () => {
                   {filtersOpen ? 'Collapse filters' : 'Expand filters'}
                   <svg
                     viewBox="0 0 24 24"
-                    className={`h-4 w-4 transition ${filtersOpen ? 'rotate-180' : ''}`}
+                    className={`h-4 w-4 transition-transform duration-200 ease-out ${filtersOpen ? 'rotate-180' : ''}`}
                     fill="none"
                     aria-hidden="true"
                   >
@@ -498,7 +498,12 @@ export const DashboardPage = () => {
               </div>
             )}
 
-            <div className={`${filtersOpen ? 'mt-5' : 'hidden'} md:mt-5 md:block`}>
+            <div
+              className={`mt-5 overflow-hidden transition-[max-height,opacity] duration-300 ease-out md:mt-5 md:max-h-none md:opacity-100 ${
+                filtersOpen ? 'max-h-[900px] opacity-100 pointer-events-auto' : 'max-h-0 opacity-0 pointer-events-none'
+              }`}
+              aria-hidden={!filtersOpen}
+            >
               <div className="flex flex-wrap items-end gap-3">
               <div className="min-w-[160px] flex-1 flex flex-col">
                 <label className="label h-5 text-slate-600">Status</label>
@@ -849,7 +854,7 @@ export const DashboardPage = () => {
                       >
                         <svg
                           viewBox="0 0 24 24"
-                          className={`h-4 w-4 transition ${expanded ? 'rotate-180' : ''}`}
+                          className={`h-4 w-4 transition-transform duration-200 ease-out ${expanded ? 'rotate-180' : ''}`}
                           fill="none"
                           aria-hidden="true"
                         >
@@ -860,7 +865,10 @@ export const DashboardPage = () => {
                   </div>
 
                   {expanded ? (
-                    <div id={`booking-row-${booking.id}`} className="border-t border-slate-100 bg-white px-4 py-4">
+                    <div
+                      id={`booking-row-${booking.id}`}
+                      className="dash-slide-down border-t border-slate-100 bg-white px-4 py-4"
+                    >
                       <div className="grid gap-3 text-sm text-slate-700 md:grid-cols-2">
                         <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Location</p>
