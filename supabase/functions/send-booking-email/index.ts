@@ -2,12 +2,18 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
 const resendKey = Deno.env.get('RESEND_API_KEY') ?? '';
-const supabaseUrl = Deno.env.get('PROJECT_URL') ?? '';
-const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY') ?? '';
+// Support both our older secret names and Supabase's standard names.
+const supabaseUrl = Deno.env.get('PROJECT_URL') ?? Deno.env.get('SUPABASE_URL') ?? '';
+const supabaseServiceKey =
+  Deno.env.get('SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const ownerEmail = Deno.env.get('OWNER_EMAIL') ?? '';
-const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'jacksonrcoffey@gmail.com';
+// Resend requires a verified sender domain. In development/testing, `onboarding@resend.dev` is the safe default.
+const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'onboarding@resend.dev';
 const replyToEmail = Deno.env.get('REPLY_TO_EMAIL') ?? 'jacksonrcoffey@gmail.com';
 const contactEmail = Deno.env.get('CONTACT_EMAIL') ?? 'jacksonrcoffey@gmail.com';
+// Optional override for Resend test-mode: redirect all outgoing emails to a single address.
+// Useful while your domain/sender isn't verified in Resend.
+const resendForceTo = Deno.env.get('RESEND_FORCE_TO') ?? '';
 const siteUrl = Deno.env.get('SITE_URL') ?? '';
 const googleReviewUrl = Deno.env.get('GOOGLE_REVIEW_URL') ?? '';
 const facebookReviewUrl = Deno.env.get('FACEBOOK_REVIEW_URL') ?? '';
@@ -34,9 +40,17 @@ const statusPill = (status: string) => {
   };
 };
 
-const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: { persistSession: false }
-});
+const getSupabase = () => {
+  if (!supabaseUrl) {
+    throw new Error('Missing Supabase URL (set PROJECT_URL or SUPABASE_URL).');
+  }
+  if (!supabaseServiceKey) {
+    throw new Error('Missing Supabase service key (set SERVICE_ROLE_KEY or SUPABASE_SERVICE_ROLE_KEY).');
+  }
+  return createClient(supabaseUrl, supabaseServiceKey, {
+    auth: { persistSession: false }
+  });
+};
 
 const sendEmail = async (payload: {
   to: string | string[];
@@ -47,20 +61,71 @@ const sendEmail = async (payload: {
     throw new Error('Missing RESEND_API_KEY');
   }
 
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${resendKey}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      from: fromEmail,
-      to: payload.to,
-      reply_to: replyToEmail,
-      subject: payload.subject,
-      html: payload.html
-    })
+  const intendedTo = payload.to;
+  const actualTo = resendForceTo ? resendForceTo : intendedTo;
+  const subject = resendForceTo ? `[TEST MODE] ${payload.subject}` : payload.subject;
+  const intendedLabel = Array.isArray(intendedTo) ? intendedTo.join(', ') : intendedTo;
+  const actualToLabel = Array.isArray(actualTo) ? actualTo.join(', ') : actualTo;
+
+  const banner = resendForceTo
+    ? `
+      <div style="margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid #fed7aa;background:#fff7ed;color:#7c2d12;font-size:13px;line-height:1.35;">
+        <strong>Test mode:</strong> This email was redirected to <strong>${actualToLabel}</strong>.
+        <div style="margin-top:6px;color:#9a3412;">Intended recipient: ${intendedLabel}</div>
+      </div>
+    `
+    : '';
+
+  const html = banner ? `${banner}${payload.html}` : payload.html;
+
+  // Helpful in Supabase logs when debugging 500s (do not log secrets).
+  console.log('[send-booking-email] sending', {
+    intendedTo: payload.to,
+    actualTo,
+    forcedTo: Boolean(resendForceTo),
+    subject: payload.subject,
+    from: fromEmail,
+    hasSiteUrl: Boolean(siteUrl),
+    hasOwnerEmail: Boolean(ownerEmail)
   });
+
+  const attemptSend = async (to: string | string[], subjectLine: string, htmlBody: string) => {
+    return await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to,
+        reply_to: replyToEmail,
+        subject: subjectLine,
+        html: htmlBody
+      })
+    });
+  };
+
+  let response = await attemptSend(actualTo, subject, html);
+
+  // If we're in Resend testing restrictions, redirect to CONTACT_EMAIL so the workflow can still be tested.
+  if (!response.ok && response.status === 403 && !resendForceTo && contactEmail) {
+    const text = await response.text();
+    if (text.includes('You can only send testing emails to your own email address')) {
+      console.warn('[send-booking-email] resend test-mode restriction; redirecting to contact email');
+      response = await attemptSend(contactEmail, `[TEST MODE] ${payload.subject}`, `
+        <div style="margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid #fed7aa;background:#fff7ed;color:#7c2d12;font-size:13px;line-height:1.35;">
+          <strong>Test mode:</strong> Resend is restricting recipients. This email was redirected to <strong>${contactEmail}</strong>.
+          <div style="margin-top:6px;color:#9a3412;">Intended recipient: ${intendedLabel}</div>
+        </div>
+        ${payload.html}
+      `);
+      if (response.ok) return;
+      const retryText = await response.text();
+      throw new Error(`Resend error: ${response.status} ${retryText}`);
+    }
+    throw new Error(`Resend error: ${response.status} ${text}`);
+  }
 
   if (!response.ok) {
     const text = await response.text();
@@ -83,12 +148,13 @@ type WebhookPayload = {
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
   try {
     const payload = (await req.json()) as WebhookPayload;
@@ -106,6 +172,7 @@ serve(async (req) => {
       });
     }
 
+    const supabase = getSupabase();
     const { data: booking, error } = await supabase
       .from('bookings')
       .select('*')
@@ -353,6 +420,7 @@ serve(async (req) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error('[send-booking-email] error', message);
     return new Response(JSON.stringify({ ok: false, error: message }), {
       status: 500,
       headers: { 'Content-Type': 'application/json', ...corsHeaders }

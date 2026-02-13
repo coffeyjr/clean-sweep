@@ -264,7 +264,25 @@ export const BookingDetailPage = () => {
       body: { action: 'request-approval', booking_id: booking.id }
     });
     if (error || !data?.ok) {
-      toast.error(data?.error ?? error?.message ?? 'Unable to send approval email.');
+      const contextBody = (error as any)?.context?.body;
+      const parsed =
+        typeof contextBody === 'string'
+          ? (() => {
+              try {
+                return JSON.parse(contextBody);
+              } catch {
+                return null;
+              }
+            })()
+          : contextBody && typeof contextBody === 'object'
+            ? contextBody
+            : null;
+      toast.error(
+        (data as any)?.error ??
+          (parsed as any)?.error ??
+          (error as any)?.message ??
+          'Unable to send approval email.'
+      );
       setSendingApproval(false);
       return;
     }
