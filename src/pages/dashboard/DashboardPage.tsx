@@ -396,14 +396,16 @@ export const DashboardPage = () => {
                 </button>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 md:hidden"
+                  className="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] md:hidden"
                   onClick={() => setFiltersOpen((prev) => !prev)}
                   aria-expanded={filtersOpen}
                 >
                   {filtersOpen ? 'Collapse filters' : 'Expand filters'}
                   <svg
                     viewBox="0 0 24 24"
-                    className={`h-4 w-4 transition-transform duration-200 ease-out ${filtersOpen ? 'rotate-180' : ''}`}
+                    className={`h-4 w-4 will-change-transform transition-transform duration-200 ease-out group-hover:translate-y-[1px] ${
+                      filtersOpen ? 'rotate-180' : ''
+                    }`}
                     fill="none"
                     aria-hidden="true"
                   >
@@ -846,7 +848,7 @@ export const DashboardPage = () => {
 
                       <button
                         type="button"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
+                        className="group inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700 active:scale-[0.97]"
                         onClick={() => setExpandedId((prev) => (prev === booking.id ? null : booking.id))}
                         title={expanded ? 'Collapse' : 'Expand'}
                         aria-expanded={expanded}
@@ -854,7 +856,9 @@ export const DashboardPage = () => {
                       >
                         <svg
                           viewBox="0 0 24 24"
-                          className={`h-4 w-4 transition-transform duration-200 ease-out ${expanded ? 'rotate-180' : ''}`}
+                          className={`h-4 w-4 will-change-transform transition-transform duration-200 ease-out group-hover:translate-y-[1px] ${
+                            expanded ? 'rotate-180' : ''
+                          }`}
                           fill="none"
                           aria-hidden="true"
                         >
