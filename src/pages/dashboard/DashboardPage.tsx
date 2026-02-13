@@ -418,7 +418,7 @@ export const DashboardPage = () => {
                   <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Active filters</p>
                   <button
                     type="button"
-                    className="ml-auto text-xs font-semibold text-slate-600 underline-offset-4 hover:underline"
+                    className="ml-auto text-xs font-semibold text-slate-600 underline-offset-4 hover:underline md:hidden"
                     onClick={resetAll}
                   >
                     Reset all
