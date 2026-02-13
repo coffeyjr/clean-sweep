@@ -677,68 +677,79 @@ export const DashboardPage = () => {
                     >
                       <div className="flex min-w-0 items-center justify-between gap-3">
                         <div className="min-w-0 flex-1">
-                          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                            <p className="min-w-0 truncate text-sm font-semibold text-ink">{booking.full_name}</p>
+                          <div className="flex min-w-0 items-start justify-between gap-3">
+                            <p className="min-w-0 truncate text-base font-semibold leading-tight text-ink">
+                              {booking.full_name}
+                            </p>
 
-                            <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500">
-                              <a
-                                href={`mailto:${booking.email}`}
-                                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 font-medium text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
-                                onClick={(e) => e.stopPropagation()}
-                                title="Email customer"
-                              >
-                                <svg
-                                  viewBox="0 0 24 24"
-                                  className="h-3.5 w-3.5"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  aria-hidden="true"
-                                >
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16v11H4v-11Z" />
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
-                                </svg>
-                                <span className="max-w-[160px] truncate">{booking.email}</span>
-                              </a>
-                              <a
-                                href={`tel:${booking.phone}`}
-                                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 font-medium text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
-                                onClick={(e) => e.stopPropagation()}
-                                title="Call customer"
-                              >
-                                <svg
-                                  viewBox="0 0 24 24"
-                                  className="h-3.5 w-3.5"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  aria-hidden="true"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M2.7 5.3c-.4 1.3-.1 3 .8 4.8 1.2 2.4 3.3 4.9 5.8 7.4 2.5 2.5 5 4.6 7.4 5.8 1.8.9 3.5 1.2 4.8.8.7-.2 1.1-1 1.3-1.7l.4-1.6a2 2 0 0 0-1.1-2.3l-2.5-1.1a2 2 0 0 0-2.5.8l-.6 1c-.3.5-.9.7-1.4.5-1.5-.6-3.3-2-5.4-4.1-2.1-2.1-3.5-3.9-4.1-5.4-.2-.5 0-1.1.5-1.4l1-.6a2 2 0 0 0 .8-2.5L6.8 3.9A2 2 0 0 0 4.5 2.8L2.9 3.2c-.7.2-1.5.6-1.8 2.1Z"
-                                  />
-                                </svg>
-                                <span className="whitespace-nowrap">{formatPhone(booking.phone)}</span>
-                              </a>
-                            </div>
-                          </div>
-
-                          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 font-semibold text-slate-700">
-                              {booking.service_type}
-                            </span>
-                            <span className="whitespace-nowrap">
-                              {formatShortDate(booking.date)} • {booking.time_window}
-                            </span>
-                            <span className="whitespace-nowrap">
+                            <span className="hidden shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums text-slate-700 sm:inline-flex">
                               {booking.final_price
                                 ? `Final: $${booking.final_price}`
                                 : booking.estimated_price
                                   ? `Estimate: $${estimateRange}`
                                   : 'Price: —'}
                             </span>
+                          </div>
+
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
+                            <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-1 font-semibold text-slate-700">
+                              {booking.service_type}
+                            </span>
+                            <span className="text-slate-400">•</span>
+                            <span className="whitespace-nowrap">
+                              {formatShortDate(booking.date)} • {booking.time_window}
+                            </span>
+                            <span className="whitespace-nowrap text-slate-700 tabular-nums sm:hidden">
+                              {booking.final_price
+                                ? `Final: $${booking.final_price}`
+                                : booking.estimated_price
+                                  ? `Estimate: $${estimateRange}`
+                                  : 'Price: —'}
+                            </span>
+                          </div>
+
+                          <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                            <a
+                              href={`mailto:${booking.email}`}
+                              className="inline-flex items-center gap-1 rounded-full border border-slate-200/70 bg-white/70 px-2 py-0.5 font-medium text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
+                              onClick={(e) => e.stopPropagation()}
+                              title="Email customer"
+                            >
+                              <svg
+                                viewBox="0 0 24 24"
+                                className="h-3 w-3"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16v11H4v-11Z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
+                              </svg>
+                              <span className="max-w-[150px] truncate">{booking.email}</span>
+                            </a>
+                            <a
+                              href={`tel:${booking.phone}`}
+                              className="inline-flex items-center gap-1 rounded-full border border-slate-200/70 bg-white/70 px-2 py-0.5 font-medium text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
+                              onClick={(e) => e.stopPropagation()}
+                              title="Call customer"
+                            >
+                              <svg
+                                viewBox="0 0 24 24"
+                                className="h-3 w-3"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M2.7 5.3c-.4 1.3-.1 3 .8 4.8 1.2 2.4 3.3 4.9 5.8 7.4 2.5 2.5 5 4.6 7.4 5.8 1.8.9 3.5 1.2 4.8.8.7-.2 1.1-1 1.3-1.7l.4-1.6a2 2 0 0 0-1.1-2.3l-2.5-1.1a2 2 0 0 0-2.5.8l-.6 1c-.3.5-.9.7-1.4.5-1.5-.6-3.3-2-5.4-4.1-2.1-2.1-3.5-3.9-4.1-5.4-.2-.5 0-1.1.5-1.4l1-.6a2 2 0 0 0 .8-2.5L6.8 3.9A2 2 0 0 0 4.5 2.8L2.9 3.2c-.7.2-1.5.6-1.8 2.1Z"
+                                />
+                              </svg>
+                              <span className="whitespace-nowrap">{formatPhone(booking.phone)}</span>
+                            </a>
                           </div>
                         </div>
                       </div>
