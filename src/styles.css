@@ -26,6 +26,14 @@ body {
   background: var(--color-bg-light);
 }
 
+/* Prevent mobile horizontal scroll without breaking desktop sticky layouts (Safari can be picky). */
+@media (max-width: 1023px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+
 .reveal {
   opacity: 0;
   transform: translateY(14px);
@@ -44,7 +52,8 @@ body {
 
 .reveal-visible {
   opacity: 1;
-  transform: translateY(0);
+  /* Use `none` (not `translateY(0)`) to avoid Safari sticky/layout edge cases with transformed ancestors. */
+  transform: none;
   pointer-events: auto;
 }
 

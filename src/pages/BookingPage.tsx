@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
@@ -111,6 +112,20 @@ export const BookingPage = () => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
   }, []);
+
+  useEffect(() => {
+    if (!showMobileEstimate) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowMobileEstimate(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showMobileEstimate]);
 
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -709,7 +724,7 @@ export const BookingPage = () => {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
         <PublicHeader />
-        <main className="mx-auto max-w-4xl flex-1 px-6 py-16">
+        <main className="mx-auto max-w-4xl flex-1 px-5 py-12 sm:px-6 sm:py-16">
           <Reveal>
             <div className="card p-8">
             <div className="mb-5 flex justify-center">
@@ -729,7 +744,7 @@ export const BookingPage = () => {
                 </span>
               </div>
             </div>
-            <h1 className="font-display text-3xl text-ink">Request received</h1>
+            <h1 className="font-display text-2xl text-ink sm:text-3xl">Request received</h1>
             <p className="mt-2 text-slate-600">
               Thanks, {confirmation.full_name}! We&apos;ll schedule an onsite evaluation and confirm your appointment
               within one business day.
@@ -1019,42 +1034,44 @@ export const BookingPage = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
-      <main className="mx-auto max-w-5xl flex-1 px-6 py-12">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-          <Reveal>
+      <main className="mx-auto max-w-5xl flex-1 px-5 pt-10 pb-40 sm:px-6 sm:pt-12 lg:pb-12">
+        {/* On desktop, keep items aligned to the top (not stretched). If the sidebar stretches to the full
+            height of the left column, sticky has no visible effect because the element can’t “move”. */}
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+          <Reveal className="lg:flex-1">
             <div>
-            <h1 className="font-display text-3xl text-ink">Request your cleaning</h1>
-            <p className="mt-3 text-slate-600">
+            <h1 className="font-display text-2xl text-ink sm:text-3xl">Request your cleaning</h1>
+            <p className="mt-2 text-slate-600 sm:mt-3">
               Complete the form and we will confirm availability within one business day.
             </p>
-            <div className="mt-6 rounded-2xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700 lg:hidden">
-              <p className="text-xs uppercase tracking-[0.25em] text-brand-600">Estimated price</p>
-              {estimate.estimate > 0 ? (
-                <>
-                  <p
-                    className={`mt-2 text-2xl font-semibold text-ink transition-all duration-300 ${
-                      estimateAnimating ? 'translate-y-[-2px] opacity-75' : 'translate-y-0 opacity-100'
-                    }`}
-                  >
-                    ${animatedEstimate.low} – ${animatedEstimate.high}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Estimate updates with beds, baths, square footage, and pets.
-                  </p>
-                </>
-              ) : (
-                estimatePlaceholder
-              )}
-              <p className="mt-2 text-xs text-slate-600">
-                Final pricing confirmed after onsite evaluation.
-              </p>
+
+            <div className="mt-4 card p-5 lg:hidden">
+              <h2 className="text-base font-semibold text-ink">What happens next?</h2>
+              <ul className="mt-3 space-y-2">
+                {[
+                  'We review your request within one business day.',
+                  'Quick onsite evaluation if needed to finalize pricing.',
+                  'Confirm appointment time and final approved price.'
+                ].map((step, index) => (
+                  <li key={step} className="flex items-start gap-3 text-sm text-slate-600">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">
+                      {index + 1}
+                    </span>
+                    <span className="pt-1">{step}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 rounded-xl border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-700">
+                Payment note: cash or check is typically collected at the time of service.
+              </div>
             </div>
+
             <form id="booking-form" className="mt-8 space-y-6" onSubmit={handleSubmit}>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
                 <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
                   Contact
                 </span>
-                <span className="h-px flex-1 bg-slate-200" />
+                <span className="h-px w-full bg-slate-200 sm:flex-1" />
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
@@ -1171,11 +1188,11 @@ export const BookingPage = () => {
                   {errors.zip && <p className="mt-1 text-xs text-rose-500">{errors.zip}</p>}
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
                 <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
                   Schedule
                 </span>
-                <span className="h-px flex-1 bg-slate-200" />
+                <span className="h-px w-full bg-slate-200 sm:flex-1" />
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
@@ -1261,11 +1278,11 @@ export const BookingPage = () => {
                   </select>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
                 <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
                   Home
                 </span>
-                <span className="h-px flex-1 bg-slate-200" />
+                <span className="h-px w-full bg-slate-200 sm:flex-1" />
               </div>
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
@@ -1337,7 +1354,7 @@ export const BookingPage = () => {
                 {form.has_pets === 'yes' ? (
                   <div>
                     <label className="label">Pets in the home *</label>
-                    <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="grid gap-3 md:grid-cols-3">
                       <div>
                         <label className="text-xs font-semibold text-slate-600">Dogs</label>
                         <input
@@ -1414,47 +1431,47 @@ export const BookingPage = () => {
                   {errors.product_sensitivity && (
                     <p className="mt-1 text-xs text-rose-500">{errors.product_sensitivity}</p>
                   )}
+              </div>
+              {form.product_sensitivity === 'yes' ? (
+                <div>
+                  <label className="label">Sensitivity details *</label>
+                  <input
+                    className="input"
+                    value={form.product_sensitivity_details}
+                    onChange={(event) => updateField('product_sensitivity_details', event.target.value)}
+                    placeholder="Example: avoid bleach or strong fragrances"
+                  />
+                  {errors.product_sensitivity_details && (
+                    <p className="mt-1 text-xs text-rose-500">{errors.product_sensitivity_details}</p>
+                  )}
                 </div>
-                {form.product_sensitivity === 'yes' ? (
-                  <div>
-                    <label className="label">Sensitivity details *</label>
-                    <input
-                      className="input"
-                      value={form.product_sensitivity_details}
-                      onChange={(event) => updateField('product_sensitivity_details', event.target.value)}
-                      placeholder="Example: avoid bleach or strong fragrances"
-                    />
-                    {errors.product_sensitivity_details && (
-                      <p className="mt-1 text-xs text-rose-500">{errors.product_sensitivity_details}</p>
-                    )}
-                  </div>
-                ) : null}
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
-                  Submit
-                </span>
-                <span className="h-px flex-1 bg-slate-200" />
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="md:col-span-2">
+              ) : null}
+            </div>
+            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+              <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+                Add-ons
+              </span>
+              <span className="h-px w-full bg-slate-200 sm:flex-1" />
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="md:col-span-2">
                   <label className="label">Optional add-ons</label>
-                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <div className="mt-2 grid grid-cols-2 gap-2">
                     {addOnOptions.map((option) => {
                       const checked = selectedAddOns.includes(option.value);
                       return (
                         <label
                           key={option.value}
-                          className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-sm transition ${
+                          className={`group flex cursor-pointer items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-sm transition ${
                             checked
-                              ? 'border-brand-300 bg-brand-50 text-brand-700'
-                              : 'border-slate-200 bg-white text-slate-700 hover:border-brand-200'
+                              ? 'border-brand-300 bg-brand-50 text-brand-700 shadow-sm'
+                              : 'border-slate-200 bg-white text-slate-800 hover:border-brand-200 hover:bg-slate-50'
                           }`}
                         >
-                          <span className="inline-flex items-center gap-2">
+                          <span className="inline-flex min-w-0 items-start gap-3">
                             <input
                               type="checkbox"
-                              className="h-4 w-4 rounded border-brand-300 bg-white accent-brand-700 focus:ring-brand-300"
+                              className="peer sr-only"
                               checked={checked}
                               onChange={(event) => {
                                 if (event.target.checked) {
@@ -1464,22 +1481,51 @@ export const BookingPage = () => {
                                 }
                               }}
                             />
-                            {option.value}
+                            <span
+                              className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition ${
+                                checked ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 bg-white text-transparent'
+                              }`}
+                              aria-hidden="true"
+                            >
+                              <svg
+                                viewBox="0 0 24 24"
+                                className={`h-4 w-4 transition ${checked ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.6"
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block font-semibold leading-snug text-ink">{option.value}</span>
+                              <span className="mt-1 block text-xs text-slate-600">
+                                Optional add-on — we&apos;ll confirm details before the visit.
+                              </span>
+                            </span>
                           </span>
-                          <span className="text-xs font-semibold text-slate-500">+${option.price}</span>
+                          <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-700">
+                            +${option.price}
+                          </span>
                         </label>
                       );
                     })}
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">
-                    Add-ons can still be adjusted before final confirmation.
-                  </p>
-                </div>
+                <p className="mt-2 text-xs text-slate-500">
+                  Add-ons can still be adjusted before final confirmation.
+                </p>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="md:col-span-2">
-                  <label className="label">Notes</label>
-                  <textarea
+            </div>
+            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+              <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+                Submit
+              </span>
+              <span className="h-px w-full bg-slate-200 sm:flex-1" />
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="md:col-span-2">
+                <label className="label">Notes</label>
+                <textarea
                     ref={notesRef}
                     className="input min-h-[120px] resize-y"
                     value={form.notes}
@@ -1515,6 +1561,16 @@ export const BookingPage = () => {
                   </p>
                 </div>
               </div>
+
+              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto text-[9px] font-semibold uppercase tracking-[0.03em] text-slate-600 lg:hidden">
+                {['No payment required today', 'Fully insured', 'Confirmation within 1 business day'].map((item) => (
+                  <span key={item} className="inline-flex items-center gap-1 whitespace-nowrap px-1.5 py-0.5">
+                    <span aria-hidden="true">✓</span>
+                    {item}
+                  </span>
+                ))}
+              </div>
+
               <button className="button w-full hidden lg:inline-flex" type="submit" disabled={submitting}>
                 {submitting ? (
                   <span className="inline-flex items-center gap-2">
@@ -1547,148 +1603,194 @@ export const BookingPage = () => {
             </form>
             </div>
           </Reveal>
-          <Reveal delay={120}>
-            <aside className="lg:sticky lg:top-24 space-y-4">
-            <div className="card h-fit p-5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-600">Form progress</p>
-                <p className="text-xs font-medium text-slate-600">
-                  Step {activeStep + 1} of {progressSteps.length}
-                </p>
-              </div>
-              <div className="mt-3 h-2 rounded-full bg-brand-100">
-                <div
-                  className="h-2 rounded-full bg-brand-700 transition-all duration-300"
-                  style={{ width: `${(activeStep / (progressSteps.length - 1)) * 100}%` }}
-                />
-              </div>
-              <div className="mt-3 flex flex-nowrap gap-1.5">
-                {progressSteps.map((step, index) => (
-                  <span
-                    key={step}
-                    className={`inline-flex min-w-0 flex-1 items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.04em] leading-none ${
-                      index === activeStep
-                        ? 'border-brand-300 bg-brand-50 text-brand-700'
-                        : completedSteps[index]
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                          : 'border-slate-200 bg-white text-slate-500'
-                    }`}
-                  >
-                    {completedSteps[index] ? `✓ ${step}` : step}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="card h-fit p-6">
-              <h2 className="text-lg font-semibold text-ink">What happens next?</h2>
-              <ul className="mt-4 space-y-3">
-                {[
-                  'We review your request within one business day.',
-                  'Quick onsite evaluation if needed to finalize pricing.',
-                  'Confirm appointment time and final approved price.'
-                ].map((step, index) => (
-                  <li key={step} className="flex items-start gap-3 text-sm text-slate-600">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">
-                      {index + 1}
-                    </span>
-                    <span className="pt-1">{step}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5 rounded-xl border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-700">
-                Payment note: cash or check is typically collected at the time of service.
-              </div>
-              <button
-                className="button mt-6 w-full lg:hidden"
-                type="submit"
-                form="booking-form"
-                disabled={submitting}
-              >
-                {submitting ? (
-                  <span className="inline-flex items-center gap-2">
-                    <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
-                      <path
-                        d="M21 12a9 9 0 0 0-9-9"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    Submitting...
-                  </span>
-                ) : (
-                  'Request My Cleaning'
-                )}
-              </button>
-              <div className="mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto text-[9px] font-semibold uppercase tracking-[0.03em] text-slate-600 lg:hidden">
-                {['No payment required today', 'Fully insured', 'Confirmation within 1 business day'].map((item) => (
-                  <span
-                    key={item}
-                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-transparent px-1.5 py-0.5"
-                  >
-                    <span aria-hidden="true">✓</span>
-                    {item}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-6 rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700">
-                <p className="text-xs uppercase tracking-[0.25em] text-brand-600">Estimated price</p>
-                {estimate.estimate > 0 ? (
-                  <>
-                    <p
-                      className={`mt-2 text-3xl font-semibold text-ink transition-all duration-300 ${
-                        estimateAnimating ? 'translate-y-[-2px] opacity-75' : 'translate-y-0 opacity-100'
+          <aside className="hidden lg:block lg:w-[420px] lg:shrink-0 sticky top-24 space-y-4">
+            <Reveal delay={120}>
+              <div className="card h-fit p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-600">Form progress</p>
+                  <p className="text-xs font-medium text-slate-600">
+                    Step {activeStep + 1} of {progressSteps.length}
+                  </p>
+                </div>
+                <div className="mt-3 h-2 rounded-full bg-brand-100">
+                  <div
+                    className="h-2 rounded-full bg-brand-700 transition-all duration-300"
+                    style={{ width: `${(activeStep / (progressSteps.length - 1)) * 100}%` }}
+                  />
+                </div>
+                <div className="mt-3 flex flex-nowrap gap-1.5">
+                  {progressSteps.map((step, index) => (
+                    <span
+                      key={step}
+                      className={`inline-flex min-w-0 flex-1 items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.04em] leading-none ${
+                        index === activeStep
+                          ? 'border-brand-300 bg-brand-50 text-brand-700'
+                          : completedSteps[index]
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                            : 'border-slate-200 bg-white text-slate-500'
                       }`}
                     >
-                      ${animatedEstimate.low} – ${animatedEstimate.high}
-                    </p>
-                    <p className="mt-2 text-xs text-slate-600">
-                      Updates live based on service type, beds, baths, square footage, and a $50 pet fee (up to 2
-                      pets) + $10 each additional pet, plus selected add-ons.
-                    </p>
-                  </>
-                ) : (
-                  estimatePlaceholder
-                )}
-                <p className="mt-4 text-xs text-slate-600">
-                  Final pricing confirmed after onsite evaluation.
-                </p>
+                      {completedSteps[index] ? `✓ ${step}` : step}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
-            </aside>
-          </Reveal>
+            </Reveal>
+
+            <Reveal delay={160}>
+              <div className="card h-fit p-6">
+                <h2 className="text-lg font-semibold text-ink">What happens next?</h2>
+                <ul className="mt-4 space-y-3">
+                  {[
+                    'We review your request within one business day.',
+                    'Quick onsite evaluation if needed to finalize pricing.',
+                    'Confirm appointment time and final approved price.'
+                  ].map((step, index) => (
+                    <li key={step} className="flex items-start gap-3 text-sm text-slate-600">
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">
+                        {index + 1}
+                      </span>
+                      <span className="pt-1">{step}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-5 rounded-xl border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-700">
+                  Payment note: cash or check is typically collected at the time of service.
+                </div>
+                <div className="mt-6 rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700">
+                  <p className="text-xs uppercase tracking-[0.25em] text-brand-600">Estimated price</p>
+                  {estimate.estimate > 0 ? (
+                    <>
+                      <p
+                        className={`mt-2 text-3xl font-semibold text-ink transition-all duration-300 ${
+                          estimateAnimating ? 'translate-y-[-2px] opacity-75' : 'translate-y-0 opacity-100'
+                        }`}
+                      >
+                        ${animatedEstimate.low} – ${animatedEstimate.high}
+                      </p>
+                      <p className="mt-2 text-xs text-slate-600">
+                        Updates live based on service type, beds, baths, square footage, and a $50 pet fee (up to 2
+                        pets) + $10 each additional pet, plus selected add-ons.
+                      </p>
+                    </>
+                  ) : (
+                    estimatePlaceholder
+                  )}
+                  <p className="mt-4 text-xs text-slate-600">Final pricing confirmed after onsite evaluation.</p>
+                </div>
+              </div>
+            </Reveal>
+          </aside>
         </div>
       </main>
       <PublicFooter />
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-soft backdrop-blur lg:hidden">
-        <button
-          type="button"
-          className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left"
-          onClick={() => setShowMobileEstimate((prev) => !prev)}
-        >
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.25em] text-slate-500">Estimate</p>
-            <p
-              className={`text-sm font-semibold text-ink transition-all duration-300 ${
-                estimateAnimating ? 'translate-y-[-1px] opacity-75' : 'translate-y-0 opacity-100'
-              }`}
+      <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
+        <div className="mx-auto max-w-5xl px-4 pb-4">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-soft backdrop-blur">
+            <div className="min-w-0">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Estimated price</p>
+              <p className="min-w-0 text-sm font-semibold text-ink">
+              <span
+                className={`inline-block transition-all duration-300 ${
+                  estimateAnimating ? 'translate-y-[-1px] opacity-75' : 'translate-y-0 opacity-100'
+                }`}
+              >
+                {estimate.estimate > 0
+                  ? `$${animatedEstimate.low} – $${animatedEstimate.high}`
+                  : 'Add details to see range'}
+              </span>
+              </p>
+              <button
+                type="button"
+                className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 underline-offset-4 hover:underline"
+                onClick={() => setShowMobileEstimate(true)}
+              >
+                View details
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <button
+              className="button shrink-0 px-4 py-2 text-xs"
+              type="submit"
+              form="booking-form"
+              disabled={submitting}
             >
-              {estimate.estimate > 0
-                ? `$${animatedEstimate.low} – ${animatedEstimate.high}`
-                : 'Add details to see range'}
-            </p>
+              {submitting ? (
+                <span className="inline-flex items-center gap-2">
+                  <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
+                    <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                  Submitting...
+                </span>
+              ) : (
+                'Request My Cleaning'
+              )}
+            </button>
           </div>
-          <span className="text-xl text-brand-700">{showMobileEstimate ? '−' : '+'}</span>
-        </button>
-        {showMobileEstimate ? (
-          <div className="px-5 pb-4 text-xs text-slate-600">
-            <p>Updates live with beds, baths, square footage, and pets.</p>
-            <p className="mt-2">Final pricing confirmed after onsite evaluation.</p>
-          </div>
-        ) : null}
+        </div>
       </div>
+
+      {showMobileEstimate
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Estimate details"
+              onClick={() => setShowMobileEstimate(false)}
+            >
+              <div
+                className="w-full rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Estimated price</p>
+                    <p className="mt-2 text-3xl font-semibold text-ink">
+                      {estimate.estimate > 0
+                        ? `$${animatedEstimate.low} – $${animatedEstimate.high}`
+                        : 'Add details to see a range'}
+                    </p>
+                    <p className="mt-2 text-sm text-slate-600">
+                      Updates live based on service type, beds, baths, square footage, pets, and add-ons.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="text-slate-500 transition hover:text-slate-700"
+                    onClick={() => setShowMobileEstimate(false)}
+                    aria-label="Close"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                  <p className="font-medium text-ink">{form.service_type || 'Service not selected'}</p>
+                  <p>
+                    {form.bedrooms || '—'} bed • {form.bathrooms || '—'} bath • {form.square_feet || '—'} sq ft
+                  </p>
+                  <p>Pets: {form.has_pets === 'yes' ? 'Yes' : form.has_pets === 'no' ? 'No' : '—'}</p>
+                  <p>Add-ons: {selectedAddOns.length > 0 ? selectedAddOns.join(', ') : 'None'}</p>
+                </div>
+
+                <p className="mt-4 text-xs text-slate-500">
+                  Final pricing is confirmed after onsite evaluation (if required).
+                </p>
+
+                <div className="mt-6">
+                  <button type="button" className="button w-full" onClick={() => setShowMobileEstimate(false)}>
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )
+        : null}
     </div>
   );
 };
