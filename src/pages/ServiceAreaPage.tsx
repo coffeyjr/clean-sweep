@@ -20,8 +20,9 @@ const MAP_HEIGHT = 360;
 const MAP_PADDING = 18;
 const WASHINGTON_X_OFFSET = 0;
 const MAP_GEOMETRY_ZOOM = 1.2;
-const COUNTY_FILL = '#86AA60';
-const COUNTY_OPACITY = 0.28;
+const GREENE_FILL = '#95b872';
+const WASHINGTON_FILL = '#769f4e';
+const COUNTY_OPACITY = 0.3;
 const COUNTY_STROKE = '#013662';
 const CITY_MARKERS: CityMarker[] = [
   { name: 'Greeneville', lat: 36.1631, lon: -82.8309, county: 'greene', labelDx: 0, labelDy: 16, labelAnchor: 'middle' },
@@ -214,7 +215,7 @@ export const ServiceAreaPage = () => {
                         <>
                           <path
                             d={mapGeometry.washingtonPath}
-                            fill={COUNTY_FILL}
+                            fill={WASHINGTON_FILL}
                             opacity={COUNTY_OPACITY}
                             stroke="none"
                           />
@@ -236,7 +237,7 @@ export const ServiceAreaPage = () => {
                         <>
                           <path
                             d={mapGeometry.greenePath}
-                            fill={COUNTY_FILL}
+                            fill={GREENE_FILL}
                             opacity={COUNTY_OPACITY}
                             stroke="none"
                           />

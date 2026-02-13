@@ -6,32 +6,56 @@ import { QuestionIcon } from '../components/ListIcons';
 
 const faqs = [
   {
-    q: 'Do I need to be home during the cleaning?',
-    a: 'Not at all. Many clients provide a lockbox or entry code. We will confirm instructions in advance.'
+    q: 'How does the request process work?',
+    a: 'Submit your request online and we will follow up within one business day. We confirm details, complete any needed onsite evaluation, send final price approval when required, and then lock in your cleaning date.'
+  },
+  {
+    q: 'Is the online price an estimate or a final quote?',
+    a: 'The online number is an estimate range. Final pricing is confirmed after review of your request and onsite evaluation when needed.'
+  },
+  {
+    q: 'When is onsite evaluation required?',
+    a: 'Onsite evaluation may be required for first-time or one-time requests, and may be skipped for established recurring clients. If needed, we will schedule it directly with you.'
+  },
+  {
+    q: 'Why do I need to approve and sign the final price?',
+    a: 'Final price approval and signature confirms scope, scheduling, and service terms before we proceed. This protects both you and the owner.'
+  },
+  {
+    q: 'Can I reschedule after I approve and sign?',
+    a: 'Once final price approval is signed, date/time changes are locked in the manage link. If you need a change after signing, contact us directly.'
+  },
+  {
+    q: 'How do I reschedule or cancel before approval?',
+    a: 'Use your Manage Booking link to reschedule, add notes, or cancel. We ask for at least 24 hours notice for cancellations.'
+  },
+  {
+    q: 'Will I receive status updates?',
+    a: 'Yes. You will receive email updates as your request moves through each stage, including approval, confirmation, in-progress, and completion.'
   },
   {
     q: 'Do you offer recurring cleanings?',
-    a: 'Yes. You can choose weekly, bi-weekly, monthly, bi-monthly, or quarterly service when you request.'
-  },
-  {
-    q: 'How do I reschedule or cancel?',
-    a: 'Your confirmation email includes a Manage Booking link where you can reschedule, add notes, or cancel. We ask for at least 24 hours notice for cancellations.'
-  },
-  {
-    q: 'Will I get a confirmation?',
-    a: 'Yes. You will receive a booking confirmation email right away, plus updates if the status changes.'
+    a: 'Yes. You can request weekly, bi-weekly, monthly, bi-monthly, or quarterly recurring service.'
   },
   {
     q: 'What payment methods do you accept?',
     a: 'Most clients pay by cash or check at the time of service.'
   },
   {
-    q: 'What supplies do you bring?',
-    a: 'We bring eco-friendly products, microfiber cloths, and HEPA vacuums. Let us know if you prefer specific products.'
+    q: 'Do you service both Greene and Washington County?',
+    a: 'Yes. We prioritize Greene County and also service Washington County communities by request.'
   },
   {
-    q: 'How far out can I request?',
-    a: 'We schedule Monday through Friday, 8:00 AM to 5:00 PM. New requests require at least 3 days (72 hours) notice, and recurring schedules can be set up to 8 weeks ahead.'
+    q: 'When can I request service?',
+    a: 'Requests are scheduled Monday through Friday, 8:00 AM to 5:00 PM. New requests require at least 72 hours notice.'
+  },
+  {
+    q: 'Do I need to be home during the cleaning?',
+    a: 'Not necessarily. Many clients provide a lockbox or entry code. We confirm access instructions before the appointment.'
+  },
+  {
+    q: 'What supplies do you bring?',
+    a: 'We bring supplies and can note product sensitivities and pet details in your request so your service is tailored to your home.'
   }
 ];
 

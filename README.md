@@ -367,3 +367,14 @@ Useful map tuning constants:
 - `CITY_MARKERS` (`labelDx`, `labelDy`, `labelAnchor`)
 
 If county boundaries or place labels need adjustment, update those files/constants and redeploy.
+
+### 8) FAQ content alignment
+Customer-facing workflow messaging is maintained in `src/pages/FaqPage.tsx`.
+
+Keep FAQ answers aligned with current behavior in:
+
+- `src/pages/BookingPage.tsx` (request flow, estimate wording, scheduling windows)
+- `src/pages/ManageBookingPage.tsx` (approval/signature, reschedule lock behavior)
+- `src/pages/dashboard/BookingDetailPage.tsx` (owner-side stage flow and onsite rules)
+
+When workflow rules change, update FAQ copy in the same change set.
