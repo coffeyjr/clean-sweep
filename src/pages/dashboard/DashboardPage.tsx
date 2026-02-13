@@ -50,6 +50,18 @@ export const DashboardPage = () => {
   const filteredCount = useMemo(() => totalCount, [totalCount]);
   const totalPages = useMemo(() => Math.max(1, Math.ceil(totalCount / pageSize)), [totalCount, pageSize]);
 
+  const activeFilterParts = useMemo(() => {
+    const parts: string[] = [];
+    if (stage !== 'request_received' && stage !== 'all') parts.push(`Stage: ${stage.replace('_', ' ')}`);
+    if (stage === 'all' && status !== 'all') parts.push(`Status: ${status.replace('_', ' ')}`);
+    if (serviceType !== 'all') parts.push(`Service: ${serviceType}`);
+    if (startDate || endDate) parts.push(`Date: ${startDate || '…'}–${endDate || '…'}`);
+    if (search.trim()) parts.push(`Search: ${search.trim()}`);
+    return parts;
+  }, [stage, status, serviceType, startDate, endDate, search]);
+
+  const hasActiveFilters = activeFilterParts.length > 0;
+
   const getManageLink = (booking: Booking) =>
     booking.manage_token ? `${window.location.origin}/manage?token=${booking.manage_token}` : null;
 
@@ -552,9 +564,68 @@ export const DashboardPage = () => {
         <Reveal delay={120}>
         <section className="mt-6 space-y-3">
           {loading ? (
-            <div className="card p-5 text-center text-slate-500">Loading requests...</div>
+            <div className="space-y-3">
+              {Array.from({ length: Math.min(6, pageSize) }).map((_, idx) => (
+                <div key={idx} className="card w-full overflow-hidden p-0">
+                  <div className="animate-pulse px-4 py-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0 flex-1">
+                        <div className="h-4 w-44 rounded bg-slate-200" />
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <div className="h-7 w-40 rounded-full bg-slate-200" />
+                          <div className="h-7 w-28 rounded-full bg-slate-200" />
+                          <div className="h-7 w-32 rounded-full bg-slate-200" />
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <div className="h-6 w-24 rounded-full bg-slate-200" />
+                          <div className="h-3 w-44 rounded bg-slate-200" />
+                          <div className="h-3 w-32 rounded bg-slate-200" />
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <div className="hidden h-9 w-[220px] rounded-xl bg-slate-200 md:block" />
+                        <div className="h-7 w-28 rounded-full bg-slate-200" />
+                        <div className="h-9 w-9 rounded-xl bg-slate-200" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : bookings.length === 0 ? (
-            <div className="card p-5 text-center text-slate-500">No requests found.</div>
+            <div className="card p-6">
+              <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                  <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 18a8 8 0 1 1 6.3-3.1l4 4" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m16.3 14.9 3.7 3.7" />
+                  </svg>
+                </div>
+                <h2 className="mt-4 text-lg font-semibold text-ink">No requests found</h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  {hasActiveFilters ? (
+                    <>
+                      Nothing matches your current filters:
+                      <span className="ml-1 font-medium text-slate-700">{activeFilterParts.join(' • ')}</span>
+                    </>
+                  ) : (
+                    'There are no requests to show right now.'
+                  )}
+                </p>
+                {hasActiveFilters ? (
+                  <div className="mt-5 flex flex-wrap justify-center gap-3">
+                    <button type="button" className="button" onClick={resetAll}>
+                      Clear filters
+                    </button>
+                    {stage !== 'all' ? (
+                      <button type="button" className="button-outline" onClick={() => setStage('all')}>
+                        Clear quick filter
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            </div>
           ) : (
             bookings.map((booking) => {
               const estimateRange = booking.estimated_price
