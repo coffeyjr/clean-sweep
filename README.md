@@ -351,4 +351,19 @@ create index if not exists bookings_recurrence_series_id_idx
 Schedule the recurring generator (daily recommended). In Supabase Dashboard:
 1. Edge Functions → `generate-recurring-bookings`
 2. Add a cron schedule, e.g. `0 7 * * *` (daily at 7am).
-```
+
+### 7) Service area map data (CSV-driven)
+The service area map uses county boundary CSV files in `public/`:
+
+- `public/47059.csv` (Greene County, TN)
+- `public/47179.csv` (Washington County, TN)
+
+Rendering and label placement live in `src/pages/ServiceAreaPage.tsx`.
+
+Useful map tuning constants:
+
+- `MAP_GEOMETRY_ZOOM`
+- `WASHINGTON_X_OFFSET`
+- `CITY_MARKERS` (`labelDx`, `labelDy`, `labelAnchor`)
+
+If county boundaries or place labels need adjustment, update those files/constants and redeploy.
