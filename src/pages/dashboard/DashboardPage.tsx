@@ -37,6 +37,7 @@ export const DashboardPage = () => {
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
   const [summaryCounts, setSummaryCounts] = useState({
     requestReceived: 0,
     onsiteEvaluation: 0,
@@ -89,6 +90,45 @@ export const DashboardPage = () => {
     );
     await loadBookings();
     await loadSummary();
+  };
+
+  const parseStructuredNotes = (raw: string | null | undefined) => {
+    const lines = (raw ?? '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    let preferredContact = '';
+    let homeAccess = '';
+    let addOns = '';
+    const remaining: string[] = [];
+
+    for (const line of lines) {
+      if (/^Preferred contact method\s*:/i.test(line)) {
+        preferredContact = line.replace(/^Preferred contact method\s*:\s*/i, '').trim();
+        continue;
+      }
+      if (/^Home access\s*:/i.test(line)) {
+        homeAccess = line.replace(/^Home access\s*:\s*/i, '').trim();
+        continue;
+      }
+      if (/^Add-?ons requested\s*:/i.test(line)) {
+        addOns = line.replace(/^Add-?ons requested\s*:\s*/i, '').trim();
+        continue;
+      }
+      if (/^Add-?ons\s*:/i.test(line)) {
+        addOns = line.replace(/^Add-?ons\s*:\s*/i, '').trim();
+        continue;
+      }
+      remaining.push(line);
+    }
+
+    return {
+      preferredContact,
+      homeAccess,
+      addOns,
+      remainingText: remaining.join('\n')
+    };
   };
 
   const getStageLabel = (booking: Booking) => {
@@ -520,6 +560,7 @@ export const DashboardPage = () => {
               const estimateRange = booking.estimated_price
                 ? `${Math.round(booking.estimated_price * 0.9)}–${Math.round(booking.estimated_price * 1.1)}`
                 : null;
+              const notesParsed = parseStructuredNotes(booking.notes);
               const petSummary =
                 booking.has_pets === null || booking.has_pets === undefined
                   ? '—'
@@ -544,6 +585,7 @@ export const DashboardPage = () => {
               const manageExpired = isManageLinkExpired(booking);
               const canConfirm = booking.final_price_approved === true && booking.status !== 'confirmed';
               const canMarkInProgress = booking.status === 'confirmed';
+              const notesExpanded = !!expandedNotes[booking.id];
 
               return (
                 <div key={booking.id} className="card w-full overflow-hidden p-0 text-left">
@@ -766,9 +808,50 @@ export const DashboardPage = () => {
 
                         <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Notes</p>
-                          <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-700">
-                            {booking.notes || '—'}
-                          </p>
+                          {(notesParsed.preferredContact || notesParsed.homeAccess || notesParsed.addOns) && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {notesParsed.preferredContact ? (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
+                                  Contact: <span className="font-medium text-slate-600">{notesParsed.preferredContact}</span>
+                                </span>
+                              ) : null}
+                              {notesParsed.homeAccess ? (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
+                                  Access: <span className="font-medium text-slate-600">{notesParsed.homeAccess}</span>
+                                </span>
+                              ) : null}
+                              {notesParsed.addOns ? (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
+                                  Add-ons: <span className="font-medium text-slate-600">{notesParsed.addOns}</span>
+                                </span>
+                              ) : null}
+                            </div>
+                          )}
+
+                          <div className="mt-3">
+                            {notesParsed.remainingText ? (
+                              <>
+                                <p
+                                  className={`break-words text-sm text-slate-700 ${
+                                    notesExpanded ? 'whitespace-pre-wrap' : 'overflow-hidden text-ellipsis whitespace-nowrap'
+                                  }`}
+                                >
+                                  {notesExpanded ? notesParsed.remainingText : notesParsed.remainingText.replace(/\s+/g, ' ')}
+                                </p>
+                                <button
+                                  type="button"
+                                  className="mt-2 text-xs font-semibold text-brand-700 underline-offset-4 hover:underline"
+                                  onClick={() => {
+                                    setExpandedNotes((prev) => ({ ...prev, [booking.id]: !prev[booking.id] }));
+                                  }}
+                                >
+                                  {notesExpanded ? 'Show less' : 'Show more'}
+                                </button>
+                              </>
+                            ) : (
+                              <p className="text-sm text-slate-600">—</p>
+                            )}
+                          </div>
                         </div>
                       </div>
 
