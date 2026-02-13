@@ -1566,7 +1566,7 @@ export const BookingPage = () => {
                 {progressSteps.map((step, index) => (
                   <span
                     key={step}
-                    className={`inline-flex min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-full border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.04em] leading-none ${
+                    className={`inline-flex min-w-0 flex-1 items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.04em] leading-none ${
                       index === activeStep
                         ? 'border-brand-300 bg-brand-50 text-brand-700'
                         : completedSteps[index]
