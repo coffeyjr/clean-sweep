@@ -364,10 +364,10 @@ export const BookingDetailPage = () => {
   const canComplete = booking?.status === 'in_progress';
 
   const pricingPanel = booking ? (
-    <div className="rounded-2xl border border-slate-200/70 bg-white p-8 shadow-sm md:col-span-2">
+    <div className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm sm:p-8 md:col-span-2">
       <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Pricing</p>
 
-      <div className="mt-4 rounded-2xl bg-slate-50 p-6">
+      <div className="mt-4 rounded-2xl bg-slate-50 p-5 sm:p-6">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">
             Price summary
@@ -378,18 +378,8 @@ export const BookingDetailPage = () => {
         </div>
 
         <div className="mt-5 border-t border-slate-100 pt-5">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white/80 p-4 shadow-sm">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                Estimate
-              </p>
-              <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
-                {estimateRange ? `$${estimateRange}` : 'Not set'}
-              </p>
-              <p className="mt-1 text-xs text-slate-500">Based on the request details.</p>
-            </div>
-
-            <div className="rounded-xl bg-brand-50 p-4 shadow-sm">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="order-1 min-w-0 rounded-xl bg-brand-50 p-5 shadow-sm lg:order-2">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-700">
                 Final price
               </p>
@@ -401,7 +391,17 @@ export const BookingDetailPage = () => {
               </p>
             </div>
 
-            <div className="rounded-xl bg-white/80 p-4 shadow-sm">
+            <div className="order-2 min-w-0 rounded-xl bg-white/80 p-4 shadow-sm lg:order-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                Estimate
+              </p>
+              <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
+                {estimateRange ? `$${estimateRange}` : 'Not set'}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">Based on the request details.</p>
+            </div>
+
+            <div className="order-3 min-w-0 rounded-xl bg-white/80 p-4 shadow-sm">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                 Approval
               </p>
@@ -451,13 +451,13 @@ export const BookingDetailPage = () => {
           </div>
         ) : (
           <div className="mt-6">
-            <div className="grid gap-3 sm:grid-cols-[180px_1fr] sm:items-end">
+            <div className="grid gap-4 md:grid-cols-[220px_1fr] md:items-end">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                   Final price input
                 </p>
                 <input
-                  className="input mt-2 h-11 w-full py-2"
+                  className="input mt-2 h-11 w-full max-w-full py-2"
                   type="number"
                   min="0"
                   step="1"
@@ -467,9 +467,9 @@ export const BookingDetailPage = () => {
                   disabled={!canSetFinalPrice}
                 />
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
                 <button
-                  className="button h-11 px-6 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="button h-11 w-full px-6 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                   onClick={handleFinalPriceSave}
                   disabled={!canSetFinalPrice}
                   title={canSetFinalPrice ? 'Save final price' : 'Schedule the onsite evaluation first.'}
@@ -477,7 +477,7 @@ export const BookingDetailPage = () => {
                   Save final price
                 </button>
                 <button
-                  className="button-outline h-11 px-6 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="button-outline h-11 w-full px-6 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                   onClick={handleFinalPriceReset}
                   disabled={!booking.final_price}
                   title={booking.final_price ? 'Clear final price and approval state' : 'No final price to clear.'}
@@ -493,9 +493,9 @@ export const BookingDetailPage = () => {
   ) : null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-100/70 to-white">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-gradient-to-b from-slate-100/70 to-white">
       <DashboardHeader />
-      <main className="mx-auto max-w-4xl px-6 py-10">
+      <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
         <nav aria-label="Breadcrumb" className="mb-6 flex min-w-0 items-center gap-2 text-sm">
           <Link
             to="/dashboard"
@@ -522,62 +522,59 @@ export const BookingDetailPage = () => {
           <Reveal>
             <div className="card overflow-hidden p-0">
               <div className="h-2 rounded-t-2xl bg-gradient-to-r from-[#013662] to-[#1a4a7a]" />
-              <div className="space-y-8 p-8">
-              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="min-w-0 flex-1">
-                  <h1 className="font-display text-3xl text-ink">{booking.full_name}</h1>
-                  <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-600">
-                    <span className="shrink-0">Request ID:</span>
-                    <span
-                      className="min-w-0 truncate font-mono text-xs font-semibold text-ink"
-                      title={booking.id}
-                    >
-                      {booking.id}
-                    </span>
-                    <button
-                      type="button"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
-                      title="Copy request ID"
-                      aria-label="Copy request ID"
-                      onClick={async () => {
-                        const value = booking.id;
-                        try {
-                          await navigator.clipboard.writeText(value);
-                          toast.success('Request ID copied.');
-                        } catch {
+              <div className="space-y-10 px-5 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                  <div className="min-w-0 flex-1">
+                    <h1 className="font-display text-2xl text-ink sm:text-3xl">{booking.full_name}</h1>
+                    <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-600">
+                      <span className="shrink-0">Request ID:</span>
+                      <span className="min-w-0 break-all font-mono text-[11px] font-semibold text-ink sm:text-xs" title={booking.id}>
+                        {booking.id}
+                      </span>
+                      <button
+                        type="button"
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
+                        title="Copy request ID"
+                        aria-label="Copy request ID"
+                        onClick={async () => {
+                          const value = booking.id;
                           try {
-                            const el = document.createElement('textarea');
-                            el.value = value;
-                            el.setAttribute('readonly', 'true');
-                            el.style.position = 'absolute';
-                            el.style.left = '-9999px';
-                            document.body.appendChild(el);
-                            el.select();
-                            document.execCommand('copy');
-                            document.body.removeChild(el);
+                            await navigator.clipboard.writeText(value);
                             toast.success('Request ID copied.');
                           } catch {
-                            toast.error('Unable to copy request ID.');
+                            try {
+                              const el = document.createElement('textarea');
+                              el.value = value;
+                              el.setAttribute('readonly', 'true');
+                              el.style.position = 'absolute';
+                              el.style.left = '-9999px';
+                              document.body.appendChild(el);
+                              el.select();
+                              document.execCommand('copy');
+                              document.body.removeChild(el);
+                              toast.success('Request ID copied.');
+                            } catch {
+                              toast.error('Unable to copy request ID.');
+                            }
                           }
-                        }
-                      }}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-4 w-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        aria-hidden="true"
+                        }}
                       >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M8 8h10v10H8V8Z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 16H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
-                      </svg>
-                    </button>
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="h-4 w-4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          aria-hidden="true"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M8 8h10v10H8V8Z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 16H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
+                  <div className="shrink-0 text-xs text-slate-500" />
                 </div>
-                <div className="shrink-0 text-xs text-slate-500" />
-              </div>
 
               <div className="w-full rounded-xl border border-brand-100 bg-brand-50 px-4 py-3">
                 <div className="grid gap-3 sm:grid-cols-3 sm:gap-x-6">
@@ -617,7 +614,7 @@ export const BookingDetailPage = () => {
                       </svg>
                       Price
                     </p>
-                    <p className="mt-1 min-w-0 truncate text-sm font-semibold leading-tight text-ink">{priceSummary}</p>
+                    <p className="mt-1 min-w-0 break-words text-sm font-semibold leading-tight text-ink sm:truncate">{priceSummary}</p>
                   </div>
 
                   <div className="flex min-w-0 flex-col">
@@ -635,20 +632,75 @@ export const BookingDetailPage = () => {
                       </svg>
                       Location
                     </p>
-                    <p className="mt-1 min-w-0 truncate text-sm font-semibold leading-tight text-ink" title={fullAddressSummary}>
+                    <p className="mt-1 min-w-0 break-words text-sm font-semibold leading-tight text-ink sm:truncate" title={fullAddressSummary}>
                       {citySummary}
                     </p>
                   </div>
                 </div>
               </div>
 
-            <div className="grid gap-6 text-sm text-slate-700 md:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200/70 bg-white p-6 text-sm text-slate-600 shadow-sm md:col-span-2">
+            <div className="grid gap-5 text-sm text-slate-700 sm:gap-6 md:grid-cols-2">
+              <div className="min-w-0 rounded-2xl border border-slate-200/70 bg-white p-5 text-sm text-slate-600 shadow-sm sm:p-6 lg:p-8 md:col-span-2">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs font-semibold tracking-widest uppercase text-slate-400">Status</span>
                 </div>
-                <div className="mt-4 overflow-x-auto pb-1">
-                  <div className="relative min-w-[720px] px-2">
+                {/* Mobile stepper (no horizontal scroll) */}
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:hidden">
+                  {(
+                    [
+                      { key: 'request', label: 'Request received' },
+                      { key: 'onsite', label: 'Onsite evaluation' },
+                      { key: 'awaiting', label: 'Awaiting approval' },
+                      { key: 'confirmed', label: 'Confirmed' },
+                      { key: 'in_progress', label: 'In progress' },
+                      { key: 'completed', label: 'Completed' }
+                    ] as const
+                  ).map((stage, index) => {
+                    const isCurrent = currentStage === stage.key;
+                    const completed = isStageComplete(stage.key);
+                    const isSkipped = stage.key === 'onsite' && !onsiteRequiredEffective && !hasOnsiteScheduled;
+                    const isFuture = stageIndex < index;
+
+                    const circleClass = isSkipped
+                      ? 'border-slate-200 bg-slate-100 text-slate-400'
+                      : completed
+                      ? 'border-transparent bg-[#022645] text-white'
+                      : isCurrent
+                      ? 'border-[#022645] bg-white text-[#022645] ring-2 ring-[#022645]/15'
+                      : 'border-slate-200 bg-white text-slate-400';
+
+                    const labelClass = isSkipped
+                      ? 'text-slate-400 line-through'
+                      : isCurrent
+                      ? 'text-slate-900'
+                      : completed
+                      ? 'text-slate-700'
+                      : 'text-slate-400';
+
+                    return (
+                      <div
+                        key={stage.key}
+                        className={`min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 ${isFuture ? 'opacity-70' : ''}`}
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass}`}
+                            aria-label={stage.label}
+                          >
+                            {isSkipped ? '—' : completed ? '✓' : index + 1}
+                          </div>
+                          <span className={`min-w-0 break-words text-[11px] font-semibold leading-tight ${labelClass}`}>
+                            {stage.label}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop/tablet stepper */}
+                <div className="mt-4 hidden md:block">
+                  <div className="relative px-2">
                     <div className="absolute left-5 right-5 top-[14px] h-px bg-slate-200" aria-hidden="true" />
                     <div
                       className={`absolute left-5 top-[14px] h-px rounded-full ${
@@ -764,7 +816,7 @@ export const BookingDetailPage = () => {
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <button
-                          className="button h-9 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="button h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
                           onClick={handleSendApproval}
                           disabled={sendingApproval || !canSendApproval}
                           title={
@@ -780,7 +832,7 @@ export const BookingDetailPage = () => {
                           {sendingApproval ? 'Sending…' : 'Send approval email'}
                         </button>
                         <button
-                          className="button-outline h-9 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="button-outline h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
                           onClick={() => handleStatusUpdate('confirmed')}
                           disabled={saving || !canConfirm || booking.status === 'confirmed'}
                           title={canConfirm ? 'Mark as confirmed' : 'Await customer approval first.'}
@@ -796,7 +848,7 @@ export const BookingDetailPage = () => {
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <button
-                          className="button-outline h-9 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="button-outline h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
                           onClick={() => handleStatusUpdate('in_progress')}
                           disabled={saving || !canInProgress}
                           title={canInProgress ? 'Mark as in progress' : 'Confirm first.'}
@@ -804,7 +856,7 @@ export const BookingDetailPage = () => {
                           Mark in progress
                         </button>
                         <button
-                          className="button-outline h-9 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="button-outline h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
                           onClick={() => handleStatusUpdate('completed')}
                           disabled={saving || !canComplete}
                           title={canComplete ? 'Mark as completed' : 'Mark in progress first.'}
@@ -826,7 +878,7 @@ export const BookingDetailPage = () => {
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                           <button
-                            className="button-danger-outline h-9 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="button-danger-outline h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
                             onClick={() => setShowCancel(true)}
                             disabled={saving || booking.status === 'cancelled'}
                             title="Cancel request"
@@ -834,7 +886,7 @@ export const BookingDetailPage = () => {
                             Cancel request
                           </button>
                           <button
-                            className="button-danger-outline h-9 px-4"
+                            className="button-danger-outline h-11 px-4 sm:h-9"
                             onClick={() => setShowDelete(true)}
                             title="Delete request"
                           >
@@ -847,7 +899,7 @@ export const BookingDetailPage = () => {
                 )}
               </div>
 
-              <div className="md:col-span-2">
+              <div className="min-w-0 md:col-span-2">
                 <button
                   type="button"
                   className="group inline-flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-slate-50"
@@ -869,16 +921,18 @@ export const BookingDetailPage = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/70 bg-white p-8 shadow-sm md:col-span-2">
+              <div className="min-w-0 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm sm:p-8 md:col-span-2">
                 <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Location</p>
                 <div className="mt-2">
-                  <p className="text-xl font-semibold leading-snug text-slate-900">{booking.address}</p>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="max-w-full break-words [overflow-wrap:anywhere] text-xl font-semibold leading-snug text-slate-900">
+                    {booking.address}
+                  </p>
+                  <p className="mt-1 max-w-full break-words [overflow-wrap:anywhere] text-sm text-slate-500">
                     {booking.city}, {booking.state} {booking.zip}
                   </p>
                   {mapsHref ? (
                     <a
-                      className="mt-3 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
+                      className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700 sm:w-auto sm:justify-start"
                       href={mapsHref}
                       target="_blank"
                       rel="noreferrer"
@@ -903,10 +957,11 @@ export const BookingDetailPage = () => {
               {!showDetails ? pricingPanel : null}
 
               {showDetails ? (
-                <div className="dash-slide-down md:col-span-2">
-                  <div className="space-y-12">
-                    <div className="rounded-2xl border border-slate-200 bg-white/80 p-2 shadow-sm backdrop-blur">
-                      <div className="flex flex-wrap gap-2">
+                <div className="dash-slide-down min-w-0 max-w-full md:col-span-2">
+                  <div className="min-w-0 space-y-10 sm:space-y-12">
+                    <div className="rounded-2xl border border-slate-200 bg-white/80 shadow-sm backdrop-blur overflow-hidden">
+                      <div className="w-full max-w-full overflow-x-auto">
+                        <div className="inline-flex min-w-max whitespace-nowrap gap-2 p-2">
                         {(
                           [
                             { key: 'overview', label: 'Overview' },
@@ -919,7 +974,7 @@ export const BookingDetailPage = () => {
                             key={tab.key}
                             type="button"
                             onClick={() => setDetailsTab(tab.key)}
-                            className={`inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                            className={`inline-flex shrink-0 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition ${
                               detailsTab === tab.key
                                 ? 'bg-brand-700 text-white shadow-sm'
                                 : 'text-slate-700 hover:bg-slate-50'
@@ -929,24 +984,25 @@ export const BookingDetailPage = () => {
                             {tab.label}
                           </button>
                         ))}
+                        </div>
                       </div>
                     </div>
 
                     {detailsTab === 'overview' ? (
-                    <div className="grid gap-6 md:grid-cols-2">
-                      <div className="space-y-6">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-8">
+                    <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
+                      <div className="min-w-0 space-y-5 sm:space-y-6">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:p-8">
                       <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Contact</p>
                       <p className="mt-2 text-xl font-semibold text-slate-900">{booking.full_name}</p>
                       <div className="mt-2 flex flex-col gap-2 text-sm text-slate-600">
                         <a
-                          className="inline-flex items-center gap-2 text-slate-700 underline-offset-2 hover:text-brand-700 hover:underline"
+                          className="flex min-w-0 items-start gap-2 text-slate-700 underline-offset-2 hover:text-brand-700 hover:underline"
                           href={`mailto:${booking.email}`}
                           title="Email customer"
                         >
                           <svg
                             viewBox="0 0 24 24"
-                            className="h-4 w-4 text-slate-500"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2"
@@ -955,16 +1011,16 @@ export const BookingDetailPage = () => {
                             <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16v11H4v-11Z" />
                             <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
                           </svg>
-                          <span className="break-words">{booking.email}</span>
+                          <span className="min-w-0 break-all">{booking.email}</span>
                         </a>
                         <a
-                          className="inline-flex items-center gap-2 text-slate-700 underline-offset-2 hover:text-brand-700 hover:underline"
+                          className="inline-flex min-w-0 items-center gap-2 text-slate-700 underline-offset-2 hover:text-brand-700 hover:underline"
                           href={telHref}
                           title="Call customer"
                         >
                           <svg
                             viewBox="0 0 24 24"
-                            className="h-4 w-4 text-slate-500"
+                            className="h-4 w-4 shrink-0 text-slate-500"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2"
@@ -981,7 +1037,7 @@ export const BookingDetailPage = () => {
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-8">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:p-8">
                       <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Appointment</p>
                       <p className="mt-2 text-xl font-semibold text-slate-900">
                         {formatLongDateTime(booking.date, booking.time_window)}
@@ -992,9 +1048,9 @@ export const BookingDetailPage = () => {
                     </div>
                       </div>
 
-                      <div className="space-y-6">
+                      <div className="min-w-0 space-y-5 sm:space-y-6">
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-8">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:p-8">
                       <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Service</p>
                       <p className="mt-2 text-xl font-semibold text-slate-900">{booking.service_type}</p>
                       <p className="mt-1 text-sm text-slate-500">
@@ -1023,7 +1079,7 @@ export const BookingDetailPage = () => {
                       </p>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-8">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:p-8">
                       <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Onsite evaluation</p>
                       {!onsiteRequiredEffective ? (
                         <div className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
@@ -1043,7 +1099,7 @@ export const BookingDetailPage = () => {
                           </p>
                         </div>
                       ) : !editingOnsiteEval ? (
-                        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="space-y-1 text-sm text-ink">
                             <p>
                               <span className="text-slate-500">Date:</span>{' '}
@@ -1056,69 +1112,76 @@ export const BookingDetailPage = () => {
                               {booking.onsite_eval_time_window ?? 'Not scheduled'}
                             </p>
                           </div>
-                          <button className="button-outline h-9 px-3" onClick={() => setEditingOnsiteEval(true)}>
+                          <button
+                            className="button-outline h-11 w-full px-4 sm:h-9 sm:w-auto"
+                            onClick={() => setEditingOnsiteEval(true)}
+                          >
                             {booking.onsite_eval_date && booking.onsite_eval_time_window ? 'Change' : 'Set'}
                           </button>
                         </div>
                       ) : (
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <div className="w-full max-w-none">
-                            <DatePicker
-                              value={onsiteEvalDate}
-                              maxDate={
-                                booking.date
-                                  ? new Date(new Date(`${booking.date}T00:00:00`).getTime() - 24 * 60 * 60 * 1000)
-                                  : undefined
-                              }
-                              onChange={(value) => {
-                                setOnsiteEvalDate(value);
-                                if (!value) setOnsiteEvalTimeWindow('');
-                              }}
-                            />
+                        <div className="mt-3 space-y-3">
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="w-full min-w-0 max-w-full">
+                              <DatePicker
+                                value={onsiteEvalDate}
+                                maxDate={
+                                  booking.date
+                                    ? new Date(new Date(`${booking.date}T00:00:00`).getTime() - 24 * 60 * 60 * 1000)
+                                    : undefined
+                                }
+                                onChange={(value) => {
+                                  setOnsiteEvalDate(value);
+                                  if (!value) setOnsiteEvalTimeWindow('');
+                                }}
+                              />
+                            </div>
+                            <select
+                              className="input select-input h-11 w-full max-w-full"
+                              value={onsiteEvalTimeWindow}
+                              onChange={(event) => setOnsiteEvalTimeWindow(event.target.value)}
+                            >
+                              <option value="">Select time</option>
+                              {timeWindows.map((option) => (
+                                <option key={option} value={option}>
+                                  {option}
+                                </option>
+                              ))}
+                            </select>
                           </div>
-                          <select
-                            className="input select-input w-full"
-                            value={onsiteEvalTimeWindow}
-                            onChange={(event) => setOnsiteEvalTimeWindow(event.target.value)}
-                          >
-                            <option value="">Select time</option>
-                            {timeWindows.map((option) => (
-                              <option key={option} value={option}>
-                                {option}
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            className="button-outline h-9 px-3 disabled:cursor-not-allowed disabled:opacity-50"
-                            onClick={handleOnsiteEvalSave}
-                            disabled={!onsiteEvalDate || !onsiteEvalTimeWindow}
-                            title={
-                              onsiteEvalDate && onsiteEvalTimeWindow
-                                ? 'Save onsite evaluation'
-                                : 'Select a date and time first.'
-                            }
-                          >
-                            Save
-                          </button>
-                          <button
-                            className="button-outline h-9 px-3"
-                            onClick={handleOnsiteEvalClear}
-                            disabled={!booking.onsite_eval_date && !booking.onsite_eval_time_window}
-                          >
-                            Clear
-                          </button>
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <button
+                              className="button-outline h-11 w-full px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
+                              onClick={handleOnsiteEvalSave}
+                              disabled={!onsiteEvalDate || !onsiteEvalTimeWindow}
+                              title={
+                                onsiteEvalDate && onsiteEvalTimeWindow
+                                  ? 'Save onsite evaluation'
+                                  : 'Select a date and time first.'
+                              }
+                            >
+                              Save
+                            </button>
+                            <button
+                              className="button-outline h-11 w-full px-4 sm:h-9"
+                              onClick={handleOnsiteEvalClear}
+                              disabled={!booking.onsite_eval_date && !booking.onsite_eval_time_window}
+                            >
+                              Clear
+                            </button>
+                          </div>
                         </div>
                       )}
                       {booking.status !== 'completed' ? (
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
-                          <label className="flex items-center gap-2">
+                        <div className="mt-3 flex flex-col gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+                          <label className="flex min-w-0 items-center gap-2">
                             <input
                               type="checkbox"
                               className="h-4 w-4 rounded border-slate-300 text-brand-700"
                               checked={onsiteRequiredEffective}
                               onChange={(event) => handleOnsiteRequiredChange(event.target.checked)}
                             />
-                            Onsite evaluation required
+                            <span className="min-w-0 break-words">Onsite evaluation required</span>
                           </label>
                           <span className="text-[11px] text-slate-500">
                             Default: {defaultOnsiteRequired ? 'Required' : 'Optional'}
@@ -1135,13 +1198,13 @@ export const BookingDetailPage = () => {
 
                     {detailsTab === 'agreement' ? (
                     <div className="grid gap-6 md:grid-cols-2">
-                      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                      <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6">
                         <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Agreement</p>
                         <p className="mt-2 text-sm text-ink">
                           {booking.agreement_accepted ? 'Accepted' : 'Not accepted'}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                      <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6">
                         <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Manage link</p>
                         <p className="mt-2 text-sm text-ink">
                           {booking.status === 'completed'
@@ -1158,29 +1221,29 @@ export const BookingDetailPage = () => {
 
                     <div className="space-y-8">
                     {detailsTab === 'overview' ? (
-                    <div className="rounded-2xl border border-slate-200/70 bg-slate-50 p-8">
+                    <div className="rounded-2xl border border-slate-200/70 bg-slate-50 p-5 sm:p-6 lg:p-8">
                       <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Notes</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="mt-3 flex min-w-0 flex-wrap gap-2">
                         {notesParsed.preferredContact ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
+                          <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
                             Contact:{' '}
-                            <span className="font-medium text-slate-600">{notesParsed.preferredContact}</span>
+                            <span className="min-w-0 break-words font-medium text-slate-600">{notesParsed.preferredContact}</span>
                           </span>
                         ) : null}
                         {notesParsed.homeAccess ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
-                            Access: <span className="font-medium text-slate-600">{notesParsed.homeAccess}</span>
+                          <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
+                            Access: <span className="min-w-0 break-words font-medium text-slate-600">{notesParsed.homeAccess}</span>
                           </span>
                         ) : null}
                         {notesParsed.addOns ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
-                            Add-ons: <span className="font-medium text-slate-600">{notesParsed.addOns}</span>
+                          <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
+                            Add-ons: <span className="min-w-0 break-words font-medium text-slate-600">{notesParsed.addOns}</span>
                           </span>
                         ) : null}
                       </div>
 
                       {notesParsed.remainingText ? (
-                        <div className="mt-3 whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
+                        <div className="mt-3 max-w-full whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
                           {notesParsed.remainingText}
                         </div>
                       ) : (
@@ -1190,70 +1253,71 @@ export const BookingDetailPage = () => {
                     ) : null}
 
                     {detailsTab === 'signature' ? (
-                    <div className="rounded-2xl border border-slate-200/70 bg-slate-50 p-8">
+                    <div className="rounded-2xl border border-slate-200/70 bg-slate-50 p-5 sm:p-6 lg:p-8">
                       <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Signature</p>
-                      <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-5">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">
-                          Signature status
-                        </p>
-                        <div className="mt-3 space-y-2 text-sm">
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="text-slate-500">Signed</span>
-                            <span className="font-semibold text-slate-900">
-                              {booking.final_price_approved ? 'Yes' : 'No'}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="text-slate-500">Signed on</span>
-                            <span className="font-semibold text-slate-900">
-                              {booking.final_price_approved_at
-                                ? new Date(booking.final_price_approved_at).toLocaleString()
-                                : '—'}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="text-slate-500">Captured</span>
-                            <span className="font-semibold text-slate-900">
-                              {booking.signature_image || booking.signature ? 'Yes' : 'No'}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="mt-5">
+                      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                        <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
                           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                            Signature preview
+                            Signed
                           </p>
-                          <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                            {booking.signature_image ? (
-                              <img
-                                src={booking.signature_image}
-                                alt="Customer signature"
-                                className="h-28 w-full object-contain"
-                              />
-                            ) : (
-                              <div className="flex items-center justify-between gap-4">
-                                <div className="min-w-0">
-                                  <p className="text-sm text-slate-500">
-                                    {booking.signature ? (
-                                      <span className="font-medium text-slate-900">{booking.signature}</span>
-                                    ) : (
-                                      'No signature on file yet.'
-                                    )}
-                                  </p>
-                                </div>
-                                <div
-                                  className="hidden h-10 w-24 rounded-lg border border-dashed border-slate-300 bg-white/60 sm:block"
-                                  aria-hidden="true"
-                                />
+                          <p className="mt-1 text-sm font-semibold text-slate-900">
+                            {booking.final_price_approved ? 'Yes' : 'No'}
+                          </p>
+                        </div>
+                        <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                            Signed on
+                          </p>
+                          <p className="mt-1 break-words text-sm font-semibold text-slate-900">
+                            {booking.final_price_approved_at
+                              ? new Date(booking.final_price_approved_at).toLocaleString()
+                              : '—'}
+                          </p>
+                        </div>
+                        <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                            Captured
+                          </p>
+                          <p className="mt-1 text-sm font-semibold text-slate-900">
+                            {booking.signature_image || booking.signature ? 'Yes' : 'No'}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-6">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                          Signature preview
+                        </p>
+                        <div className="mt-2 rounded-xl border border-slate-200 bg-white p-4">
+                          {booking.signature_image ? (
+                            <img
+                              src={booking.signature_image}
+                              alt="Customer signature"
+                              className="h-28 w-full max-w-full object-contain"
+                            />
+                          ) : (
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="min-w-0">
+                                <p className="break-words text-sm text-slate-500">
+                                  {booking.signature ? (
+                                    <span className="font-medium text-slate-900">{booking.signature}</span>
+                                  ) : (
+                                    'No signature on file yet.'
+                                  )}
+                                </p>
                               </div>
-                            )}
-                          </div>
+                              <div
+                                className="hidden h-10 w-24 shrink-0 rounded-lg border border-dashed border-slate-300 bg-slate-50 sm:block"
+                                aria-hidden="true"
+                              />
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
                     ) : null}
 
-                    <div className="rounded-2xl border border-slate-200/70 bg-white/70 p-6">
+                    <div className="rounded-2xl border border-slate-200/70 bg-white/70 p-5 sm:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-xs text-slate-500">
                           Created {new Date(booking.created_at).toLocaleString()}
