@@ -31,6 +31,7 @@ body {
   transform: translateY(14px);
   transition: opacity 700ms ease-out, transform 700ms ease-out;
   will-change: transform, opacity;
+  pointer-events: none;
 }
 
 .reveal-pop {
@@ -44,6 +45,7 @@ body {
 .reveal-visible {
   opacity: 1;
   transform: translateY(0);
+  pointer-events: auto;
 }
 
 .page-enter {
@@ -65,6 +67,32 @@ body {
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
 }
 
+.button:hover,
+.button-outline:hover {
+  transform: translateY(-1px);
+}
+
+.card:hover {
+  border-color: rgba(1, 54, 98, 0.2);
+}
+
+.edge-card {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease;
+}
+
+.edge-card:hover {
+  border-color: rgba(1, 54, 98, 0.22);
+}
+
+.micro-icon {
+  transition: transform 180ms ease;
+  transform-origin: center;
+}
+
+.icon-hover:hover .micro-icon {
+  transform: rotate(3deg);
+}
+
 
 @media (prefers-reduced-motion: reduce) {
 .reveal,
@@ -74,6 +102,15 @@ body {
 .page-enter {
     transition: none;
     animation: none;
+  }
+
+  .button:hover,
+  .button-outline:hover {
+    transform: none;
+  }
+
+  .icon-hover:hover .micro-icon {
+    transform: none;
   }
 
   html {
@@ -87,10 +124,18 @@ body {
 
 .section-surface {
   background: var(--color-bg-light);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(1, 54, 98, 0.03) 1px, transparent 0),
+    repeating-linear-gradient(135deg, rgba(134, 170, 96, 0.014) 0 12px, rgba(1, 54, 98, 0.002) 12px 24px);
+  background-size: 24px 24px, 100% 100%;
 }
 
 .section-muted {
   background: var(--color-bg-alt);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(1, 54, 98, 0.024) 1px, transparent 0),
+    repeating-linear-gradient(135deg, rgba(134, 170, 96, 0.012) 0 12px, rgba(1, 54, 98, 0.002) 12px 24px);
+  background-size: 24px 24px, 100% 100%;
 }
 
 .section-tint {

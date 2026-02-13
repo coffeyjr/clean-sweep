@@ -59,9 +59,9 @@ export const PublicFooter = () => {
 
         <div className="grid gap-2.5">
           <p className="text-xs uppercase tracking-[0.28em] text-brand-200">Contact</p>
-          <a href="tel:+14234701429" className="inline-flex items-center gap-2 text-sm text-brand-100 transition hover:text-white">
+          <a href="tel:+14234701429" className="icon-hover inline-flex items-center gap-2 text-sm text-brand-100 transition hover:text-white">
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-500/20 text-brand-50">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="micro-icon">
                 <path
                   d="M6.5 4H9L10.2 7.2L8.8 9.1C9.6 10.9 11.1 12.4 12.9 13.2L14.8 11.8L18 13V15.5C18 16.3 17.3 17 16.5 17C9.6 17 4 11.4 4 4.5C4 3.7 4.7 3 5.5 3H8"
                   stroke="currentColor"
@@ -73,9 +73,9 @@ export const PublicFooter = () => {
             </span>
             (423) 470-1429
           </a>
-          <a href="mailto:hello@cleansweep-tn.com" className="inline-flex items-center gap-2 text-sm text-brand-100 transition hover:text-white">
+          <a href="mailto:hello@cleansweep-tn.com" className="icon-hover inline-flex items-center gap-2 text-sm text-brand-100 transition hover:text-white">
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-500/20 text-brand-50">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="micro-icon">
                 <path
                   d="M4 6H20V18H4V6Z"
                   stroke="currentColor"
@@ -103,9 +103,9 @@ export const PublicFooter = () => {
             <a
               href="https://www.facebook.com/profile.php?id=61586205366259"
               aria-label="Facebook"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/20 text-brand-50 transition-all duration-200 hover:scale-105 hover:bg-brand-400/45 hover:text-white"
+              className="icon-hover inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/20 text-brand-50 transition-all duration-200 hover:scale-105 hover:bg-brand-400/45 hover:text-white"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="micro-icon">
                 <path
                   d="M14 9H16V6H14C11.8 6 10 7.8 10 10V12H8V15H10V21H13V15H15L16 12H13V10C13 9.4 13.4 9 14 9Z"
                   fill="currentColor"
@@ -115,9 +115,9 @@ export const PublicFooter = () => {
             <a
               href="#"
               aria-label="Instagram"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/20 text-brand-50 transition-all duration-200 hover:scale-105 hover:bg-brand-400/45 hover:text-white"
+              className="icon-hover inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/20 text-brand-50 transition-all duration-200 hover:scale-105 hover:bg-brand-400/45 hover:text-white"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="micro-icon">
                 <path
                   d="M7 3H17C19.2 3 21 4.8 21 7V17C21 19.2 19.2 21 17 21H7C4.8 21 3 19.2 3 17V7C3 4.8 4.8 3 7 3Z"
                   stroke="currentColor"
