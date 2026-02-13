@@ -11,24 +11,182 @@ import { formatPhone } from '../../lib/formatPhone';
 
 const statusOptions: Array<BookingStatus | 'all'> = ['all', 'new', 'confirmed', 'in_progress', 'completed', 'cancelled'];
 const serviceOptions = ['all', 'Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
+type StageFilter =
+  | 'all'
+  | 'request_received'
+  | 'onsite_evaluation'
+  | 'awaiting_approval'
+  | 'confirmed'
+  | 'in_progress'
+  | 'completed';
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState<'all' | BookingStatus>('all');
+  const [status, setStatus] = useState<'all' | BookingStatus>('new');
+  const [stage, setStage] = useState<StageFilter>('request_received');
   const [serviceType, setServiceType] = useState('all');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [search, setSearch] = useState('');
-  const [showUpcomingOnly, setShowUpcomingOnly] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [summaryCounts, setSummaryCounts] = useState({
+    requestReceived: 0,
+    onsiteEvaluation: 0,
+    awaitingApproval: 0,
+    confirmed: 0,
+    inProgress: 0,
+    completed: 0
+  });
 
   const filteredCount = useMemo(() => totalCount, [totalCount]);
   const totalPages = useMemo(() => Math.max(1, Math.ceil(totalCount / pageSize)), [totalCount, pageSize]);
+
+  const getManageLink = (booking: Booking) =>
+    booking.manage_token ? `${window.location.origin}/manage?token=${booking.manage_token}` : null;
+
+  const isManageLinkExpired = (booking: Booking) => {
+    if (!booking.manage_token_expires_at) return false;
+    return new Date(booking.manage_token_expires_at).getTime() <= Date.now();
+  };
+
+  const handleQuickStatusUpdate = async (booking: Booking, next: BookingStatus) => {
+    if (next === 'confirmed' && !booking.final_price_approved) {
+      toast.error('Final price must be approved before confirming.');
+      return;
+    }
+    if (next === 'in_progress' && booking.status !== 'confirmed') {
+      toast.error('Mark as confirmed before moving to in progress.');
+      return;
+    }
+    if (next === 'completed' && booking.status !== 'in_progress') {
+      toast.error('Mark as in progress before completing.');
+      return;
+    }
+
+    const expiresAt = next === 'completed' ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null;
+    const { error } = await supabase
+      .from('bookings')
+      .update({ status: next, manage_token_expires_at: expiresAt })
+      .eq('id', booking.id);
+
+    if (error) {
+      console.error(error);
+      toast.error('Unable to update status.');
+      return;
+    }
+
+    toast.success('Status updated.');
+    setBookings((prev) =>
+      prev.map((b) => (b.id === booking.id ? { ...b, status: next, manage_token_expires_at: expiresAt } : b))
+    );
+    await loadBookings();
+    await loadSummary();
+  };
+
+  const getStageLabel = (booking: Booking) => {
+    if (booking.status === 'cancelled') return 'cancelled';
+    if (booking.status === 'completed') return 'completed';
+    if (booking.status === 'in_progress') return 'in progress';
+    if (booking.approval_requested_at && booking.final_price_approved !== true) return 'awaiting approval';
+    if (booking.status === 'confirmed') return 'confirmed';
+    if (booking.onsite_eval_date) return 'onsite evaluation';
+    return 'request received';
+  };
+
+  const getStagePillClass = (booking: Booking) => {
+    const label = getStageLabel(booking);
+    if (label === 'cancelled') return 'bg-rose-100 text-rose-700';
+    if (label === 'completed') return 'bg-green-100 text-green-800';
+    return 'bg-blue-100 text-blue-800';
+  };
+
+  const resetAll = () => {
+    setStage('request_received');
+    setStatus('new');
+    setServiceType('all');
+    setStartDate('');
+    setEndDate('');
+    setSearch('');
+    setFiltersOpen(false);
+    setExpandedId(null);
+  };
+
+  const applyBaseFilters = (query: any) => {
+    let q = query;
+    if (serviceType !== 'all') {
+      q = q.eq('service_type', serviceType);
+    }
+    if (startDate) {
+      q = q.gte('date', startDate);
+    }
+    if (endDate) {
+      q = q.lte('date', endDate);
+    }
+    if (search.trim()) {
+      const term = search.trim();
+      q = q.or(`full_name.ilike.%${term}%,email.ilike.%${term}%`);
+    }
+    return q;
+  };
+
+  const applyStageFilter = (query: any) => {
+    let q = query;
+    if (stage === 'request_received') {
+      q = q.eq('status', 'new').is('onsite_eval_date', null).is('approval_requested_at', null);
+    } else if (stage === 'onsite_evaluation') {
+      q = q.eq('status', 'new').not('onsite_eval_date', 'is', null).is('approval_requested_at', null);
+    } else if (stage === 'awaiting_approval') {
+      // Treat NULL as "not approved" (older rows may not have this set explicitly).
+      q = q.not('approval_requested_at', 'is', null).or('final_price_approved.is.null,final_price_approved.eq.false');
+    } else if (stage === 'confirmed') {
+      // Confirmed, excluding "awaiting approval" requests.
+      q = q.eq('status', 'confirmed').or('approval_requested_at.is.null,final_price_approved.eq.true');
+    } else if (stage === 'in_progress') {
+      q = q.eq('status', 'in_progress');
+    } else if (stage === 'completed') {
+      q = q.eq('status', 'completed');
+    }
+    return q;
+  };
+
+  const loadSummary = async () => {
+    setSummaryLoading(true);
+    try {
+      const base = () => applyBaseFilters(supabase.from('bookings').select('id', { count: 'exact', head: true }));
+
+      const queries = await Promise.all([
+        base().eq('status', 'new').is('onsite_eval_date', null).is('approval_requested_at', null),
+        base().eq('status', 'new').not('onsite_eval_date', 'is', null).is('approval_requested_at', null),
+        base().not('approval_requested_at', 'is', null).or('final_price_approved.is.null,final_price_approved.eq.false'),
+        base().eq('status', 'confirmed').or('approval_requested_at.is.null,final_price_approved.eq.true'),
+        base().eq('status', 'in_progress'),
+        base().eq('status', 'completed')
+      ]);
+
+      const [receivedRes, onsiteRes, awaitingRes, confirmedRes, inProgressRes, completedRes] = queries as any[];
+
+      setSummaryCounts({
+        requestReceived: receivedRes.count ?? 0,
+        onsiteEvaluation: onsiteRes.count ?? 0,
+        awaitingApproval: awaitingRes.count ?? 0,
+        confirmed: confirmedRes.count ?? 0,
+        inProgress: inProgressRes.count ?? 0,
+        completed: completedRes.count ?? 0
+      });
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setSummaryLoading(false);
+    }
+  };
 
   const loadBookings = async () => {
     setLoading(true);
@@ -37,26 +195,14 @@ export const DashboardPage = () => {
       .select('*', { count: 'exact' })
       .order('date', { ascending: true });
 
-    if (status !== 'all') {
-      query = query.eq('status', status);
-    }
-    if (serviceType !== 'all') {
-      query = query.eq('service_type', serviceType);
-    }
-    if (startDate) {
-      query = query.gte('date', startDate);
-    }
-    if (endDate) {
-      query = query.lte('date', endDate);
-    }
-    if (search.trim()) {
-      const term = search.trim();
-      query = query.or(`full_name.ilike.%${term}%,email.ilike.%${term}%`);
-    }
-    if (showUpcomingOnly) {
-      const today = new Date().toISOString().split('T')[0];
-      query = query.gte('date', today);
-      query = query.not('status', 'in', '(cancelled,completed)');
+    query = applyBaseFilters(query);
+
+    if (stage === 'all') {
+      if (status !== 'all') {
+        query = query.eq('status', status);
+      }
+    } else {
+      query = applyStageFilter(query);
     }
 
     const from = (page - 1) * pageSize;
@@ -77,11 +223,15 @@ export const DashboardPage = () => {
 
   useEffect(() => {
     loadBookings();
-  }, [status, serviceType, startDate, endDate, search, showUpcomingOnly, page, pageSize]);
+  }, [status, stage, serviceType, startDate, endDate, search, page, pageSize]);
+
+  useEffect(() => {
+    loadSummary();
+  }, [serviceType, startDate, endDate, search]);
 
   useEffect(() => {
     setPage(1);
-  }, [status, serviceType, startDate, endDate, search, showUpcomingOnly, pageSize]);
+  }, [status, stage, serviceType, startDate, endDate, search, pageSize]);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -119,12 +269,195 @@ export const DashboardPage = () => {
           </div>
         </div>
 
+        <div className="mt-4 flex flex-wrap gap-2">
+          {(
+            [
+              { key: 'request_received', label: 'Request received', count: summaryCounts.requestReceived },
+              { key: 'onsite_evaluation', label: 'Onsite evaluation', count: summaryCounts.onsiteEvaluation },
+              { key: 'awaiting_approval', label: 'Awaiting approval', count: summaryCounts.awaitingApproval },
+              { key: 'confirmed', label: 'Confirmed', count: summaryCounts.confirmed },
+              { key: 'in_progress', label: 'In progress', count: summaryCounts.inProgress },
+              { key: 'completed', label: 'Completed', count: summaryCounts.completed }
+            ] as Array<{ key: StageFilter; label: string; count: number }>
+          ).map((chip) => {
+            const active = stage === chip.key;
+            const completedChip = chip.key === 'completed';
+            return (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={() => {
+                  setStage((prev) => (prev === chip.key ? 'all' : chip.key));
+                  // Keep the dropdown feeling coherent (chips are the quick filter).
+                  if (chip.key === 'request_received') setStatus('new');
+                  else if (chip.key === 'onsite_evaluation') setStatus('new');
+                  else if (chip.key === 'awaiting_approval') setStatus('all');
+                  else if (chip.key === 'confirmed') setStatus('confirmed');
+                  else if (chip.key === 'in_progress') setStatus('in_progress');
+                  else if (chip.key === 'completed') setStatus('completed');
+                }}
+                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? completedChip
+                      ? 'border-brand-500 bg-brand-500 text-white'
+                      : 'border-brand-700 bg-brand-700 text-white'
+                    : completedChip
+                      ? 'border-brand-200 bg-white text-brand-700 hover:bg-brand-50'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-brand-200'
+                }`}
+                disabled={summaryLoading}
+                title={summaryLoading ? 'Loading…' : `Filter: ${chip.label}`}
+              >
+                <span className="tabular-nums">{chip.count}</span>
+                <span>{chip.label}</span>
+              </button>
+            );
+          })}
+
+          {stage !== 'all' ? (
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+              onClick={() => setStage('all')}
+            >
+              Clear quick filter
+            </button>
+          ) : null}
+        </div>
+
         <Reveal className="relative z-50">
           <section className="mt-6 card relative z-30 p-4">
-            <div className="flex flex-wrap items-end gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Filters</p>
+                <p className="mt-1 text-sm text-slate-600 md:hidden">
+                  {filtersOpen ? 'Tap to collapse' : 'Tap to expand'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  className="hidden text-sm font-semibold text-slate-600 underline-offset-4 hover:underline md:inline-flex"
+                  onClick={resetAll}
+                >
+                  Reset all
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 md:hidden"
+                  onClick={() => setFiltersOpen((prev) => !prev)}
+                  aria-expanded={filtersOpen}
+                >
+                  {filtersOpen ? 'Collapse filters' : 'Expand filters'}
+                  <svg
+                    viewBox="0 0 24 24"
+                    className={`h-4 w-4 transition ${filtersOpen ? 'rotate-180' : ''}`}
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M6 9L12 15L18 9"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            {(stage !== 'request_received' ||
+              serviceType !== 'all' ||
+              startDate ||
+              endDate ||
+              search.trim() ||
+              (stage === 'all' && status !== 'all')) && (
+              <div className="mt-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Active filters</p>
+                  <button
+                    type="button"
+                    className="ml-auto text-xs font-semibold text-slate-600 underline-offset-4 hover:underline"
+                    onClick={resetAll}
+                  >
+                    Reset all
+                  </button>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {stage !== 'all' && stage !== 'request_received' ? (
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      onClick={() => setStage('request_received')}
+                    >
+                      Stage: {stage.replace('_', ' ')}
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  ) : null}
+
+                  {stage === 'all' && status !== 'all' ? (
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      onClick={() => setStatus('all')}
+                    >
+                      Status: {status.replace('_', ' ')}
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  ) : null}
+
+                  {serviceType !== 'all' ? (
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      onClick={() => setServiceType('all')}
+                    >
+                      Service: {serviceType}
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  ) : null}
+
+                  {startDate || endDate ? (
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      onClick={() => {
+                        setStartDate('');
+                        setEndDate('');
+                      }}
+                    >
+                      Date: {startDate || '…'}–{endDate || '…'}
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  ) : null}
+
+                  {search.trim() ? (
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      onClick={() => setSearch('')}
+                    >
+                      Search: {search.trim()}
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            )}
+
+            <div className={`${filtersOpen ? 'mt-5' : 'hidden'} md:mt-5 md:block`}>
+              <div className="flex flex-wrap items-end gap-3">
               <div className="min-w-[160px] flex-1">
                 <label className="label">Status</label>
-                <select className="input select-input" value={status} onChange={(e) => setStatus(e.target.value as any)}>
+                <select
+                  className="input select-input"
+                  value={status}
+                  onChange={(e) => {
+                    setStatus(e.target.value as any);
+                    setStage('all');
+                  }}
+                >
                   {statusOptions.map((option) => (
                     <option key={option} value={option}>
                       {option}
@@ -165,31 +498,13 @@ export const DashboardPage = () => {
               <div className="flex flex-1 flex-wrap items-end gap-2">
                 <button
                   type="button"
-                  className={`inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
-                    showUpcomingOnly
-                      ? 'border-brand-700 bg-brand-700 text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-brand-50'
-                  }`}
-                  onClick={() => setShowUpcomingOnly((prev) => !prev)}
-                >
-                  <span className={`h-2.5 w-2.5 rounded-full ${showUpcomingOnly ? 'bg-white' : 'bg-brand-700'}`} />
-                  Upcoming only
-                </button>
-                <button
-                  type="button"
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-                  onClick={() => {
-                    setStatus('all');
-                    setServiceType('all');
-                    setStartDate('');
-                    setEndDate('');
-                    setSearch('');
-                    setShowUpcomingOnly(true);
-                  }}
+                  onClick={resetAll}
                 >
                   Clear
                 </button>
               </div>
+            </div>
             </div>
           </section>
         </Reveal>
@@ -209,122 +524,322 @@ export const DashboardPage = () => {
                 booking.has_pets === null || booking.has_pets === undefined
                   ? '—'
                   : booking.has_pets
-                  ? [
-                      booking.pet_dogs ? `Dogs: ${booking.pet_dogs}` : null,
-                      booking.pet_cats ? `Cats: ${booking.pet_cats}` : null,
-                      booking.pet_other
-                        ? `Other: ${booking.pet_other}${booking.pet_other_details ? ` (${booking.pet_other_details})` : ''}`
-                        : null
-                    ]
-                      .filter(Boolean)
-                      .join(', ')
-                  : 'No';
+                    ? [
+                        booking.pet_dogs ? `${booking.pet_dogs} dog${booking.pet_dogs === 1 ? '' : 's'}` : null,
+                        booking.pet_cats ? `${booking.pet_cats} cat${booking.pet_cats === 1 ? '' : 's'}` : null,
+                        booking.pet_other
+                          ? `${booking.pet_other} ${booking.pet_other_details ? booking.pet_other_details : 'other'}`
+                          : null
+                      ]
+                        .filter(Boolean)
+                        .join(', ') || '—'
+                    : 'No';
+
+              const stageLabel = getStageLabel(booking);
+              const expanded = expandedId === booking.id;
+
+              const mapsQuery = `${booking.address}, ${booking.city}, ${booking.state} ${booking.zip}`;
+              const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
+              const manageLink = getManageLink(booking);
+              const manageExpired = isManageLinkExpired(booking);
+              const canConfirm = booking.final_price_approved === true && booking.status !== 'confirmed';
+              const canMarkInProgress = booking.status === 'confirmed';
+
               return (
-                <button
-                  key={booking.id}
-                  type="button"
-                  onClick={() => navigate(`/dashboard/bookings/${booking.id}`)}
-                  className="card w-full p-4 text-left transition hover:border-brand-100 hover:shadow-soft"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs text-slate-500">{new Date(booking.created_at).toLocaleString()}</p>
-                      <p className="mt-1 text-base font-semibold text-ink">{booking.full_name}</p>
-                      <p className="text-xs text-slate-500">{booking.email}</p>
-                      <p className="text-xs text-slate-500">{formatPhone(booking.phone)}</p>
-                    </div>
-                    <span
-                      className={`badge ${
-                        booking.status === 'cancelled'
-                          ? 'bg-rose-100 text-rose-700'
-                          : booking.status === 'completed'
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-blue-100 text-blue-800'
-                      }`}
+                <div key={booking.id} className="card w-full overflow-hidden p-0 text-left">
+                  <div className="flex w-full items-stretch gap-3 px-4 py-3 transition hover:bg-slate-50">
+                    <button
+                      type="button"
+                      className="min-w-0 flex-1 text-left"
+                      onClick={() => setExpandedId((prev) => (prev === booking.id ? null : booking.id))}
+                      aria-expanded={expanded}
+                      aria-controls={`booking-row-${booking.id}`}
                     >
-                      {booking.status === 'cancelled'
-                        ? 'cancelled'
-                        : booking.status === 'completed'
-                        ? 'completed'
-                        : booking.status === 'in_progress'
-                        ? 'in progress'
-                        : booking.status === 'confirmed'
-                        ? 'confirmed'
-                        : booking.approval_requested_at && !booking.final_price_approved
-                        ? 'awaiting approval'
-                        : booking.onsite_eval_date
-                        ? 'onsite evaluation'
-                        : 'request received'}
-                    </span>
-                  </div>
-                  <div className="mt-3 grid gap-3 text-sm text-slate-600 lg:grid-cols-3">
-                    <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                      <p className="text-xs uppercase tracking-wide text-slate-500">Appointment</p>
-                      <p className="mt-1 text-sm text-ink">{formatShortDate(booking.date)}</p>
-                      <p className="text-xs text-slate-500">{booking.time_window}</p>
-                      <p className="mt-2 text-xs text-slate-500">
-                        {booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time request'}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                      <p className="text-xs uppercase tracking-wide text-slate-500">Service</p>
-                      <p className="mt-1 text-sm text-ink">{booking.service_type}</p>
-                      <div className="mt-2 grid gap-3 text-xs text-slate-500 sm:grid-cols-2">
-                        <div className="space-y-1">
-                          <p>Beds: {booking.bedrooms ?? '—'}</p>
-                          <p>Baths: {booking.bathrooms ?? '—'}</p>
-                          <p>Sq ft: {booking.square_feet ?? '—'}</p>
+                      <div className="flex min-w-0 items-center justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                            <p className="min-w-0 truncate text-sm font-semibold text-ink">{booking.full_name}</p>
+
+                            <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500">
+                              <a
+                                href={`mailto:${booking.email}`}
+                                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 font-medium text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
+                                onClick={(e) => e.stopPropagation()}
+                                title="Email customer"
+                              >
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  className="h-3.5 w-3.5"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  aria-hidden="true"
+                                >
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16v11H4v-11Z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
+                                </svg>
+                                <span className="max-w-[160px] truncate">{booking.email}</span>
+                              </a>
+                              <a
+                                href={`tel:${booking.phone}`}
+                                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 font-medium text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
+                                onClick={(e) => e.stopPropagation()}
+                                title="Call customer"
+                              >
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  className="h-3.5 w-3.5"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M2.7 5.3c-.4 1.3-.1 3 .8 4.8 1.2 2.4 3.3 4.9 5.8 7.4 2.5 2.5 5 4.6 7.4 5.8 1.8.9 3.5 1.2 4.8.8.7-.2 1.1-1 1.3-1.7l.4-1.6a2 2 0 0 0-1.1-2.3l-2.5-1.1a2 2 0 0 0-2.5.8l-.6 1c-.3.5-.9.7-1.4.5-1.5-.6-3.3-2-5.4-4.1-2.1-2.1-3.5-3.9-4.1-5.4-.2-.5 0-1.1.5-1.4l1-.6a2 2 0 0 0 .8-2.5L6.8 3.9A2 2 0 0 0 4.5 2.8L2.9 3.2c-.7.2-1.5.6-1.8 2.1Z"
+                                  />
+                                </svg>
+                                <span className="whitespace-nowrap">{formatPhone(booking.phone)}</span>
+                              </a>
+                            </div>
+                          </div>
+
+                          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 font-semibold text-slate-700">
+                              {booking.service_type}
+                            </span>
+                            <span className="whitespace-nowrap">
+                              {formatShortDate(booking.date)} • {booking.time_window}
+                            </span>
+                            <span className="whitespace-nowrap">
+                              {booking.final_price
+                                ? `Final: $${booking.final_price}`
+                                : booking.estimated_price
+                                  ? `Estimate: $${estimateRange}`
+                                  : 'Price: —'}
+                            </span>
+                          </div>
                         </div>
-                        <div className="space-y-1">
-                          <p>Pets:</p>
-                          <p className="text-slate-500">
-                            {booking.has_pets === null || booking.has_pets === undefined
-                              ? '—'
-                              : booking.has_pets
-                              ? [
-                                  booking.pet_dogs ? `${booking.pet_dogs} dog${booking.pet_dogs === 1 ? '' : 's'}` : null,
-                                  booking.pet_cats ? `${booking.pet_cats} cat${booking.pet_cats === 1 ? '' : 's'}` : null,
-                                  booking.pet_other
-                                    ? `${booking.pet_other} ${booking.pet_other_details ? booking.pet_other_details : 'other'}`
-                                    : null
-                                ]
-                                  .filter(Boolean)
-                                  .join(', ') || '—'
-                              : 'No'}
+                      </div>
+                    </button>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                      <div className="hidden items-center gap-1 md:flex">
+                        <button
+                          type="button"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
+                          onClick={() => navigate(`/dashboard/bookings/${booking.id}`)}
+                          title="View request"
+                        >
+                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6.5h7m-7 5h7m-7 5h7" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 6.5h.01M6.5 11.5h.01M6.5 16.5h.01" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 4h16v16H4z" />
+                          </svg>
+                        </button>
+
+                        <button
+                          type="button"
+                          className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-white transition ${
+                            !manageLink || manageExpired
+                              ? 'border-slate-200 text-slate-300 cursor-not-allowed'
+                              : 'border-slate-200 text-slate-600 hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700'
+                          }`}
+                          onClick={async () => {
+                            if (!manageLink || manageExpired) return;
+                            await navigator.clipboard.writeText(manageLink);
+                            toast.success('Manage link copied.');
+                          }}
+                          title={
+                            !manageLink
+                              ? 'No manage link available'
+                              : manageExpired
+                                ? 'Manage link has expired'
+                                : 'Copy manage link'
+                          }
+                          disabled={!manageLink || manageExpired}
+                        >
+                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 9h11v11H9z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+                          </svg>
+                        </button>
+
+                        <button
+                          type="button"
+                          className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-white transition ${
+                            !booking.phone
+                              ? 'border-slate-200 text-slate-300 cursor-not-allowed'
+                              : 'border-slate-200 text-slate-600 hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700'
+                          }`}
+                          onClick={async () => {
+                            if (!booking.phone) return;
+                            const phone = booking.phone;
+                            const isSmall = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+                            if (isSmall) {
+                              window.location.href = `sms:${phone}`;
+                              return;
+                            }
+                            await navigator.clipboard.writeText(phone);
+                            toast.success('Phone number copied.');
+                          }}
+                          title="Text customer"
+                          disabled={!booking.phone}
+                        >
+                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+                          </svg>
+                        </button>
+
+                        <a
+                          href={`mailto:${booking.email}`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
+                          title="Email customer"
+                        >
+                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16v11H4v-11Z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
+                          </svg>
+                        </a>
+
+                        {canConfirm ? (
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
+                            onClick={() => handleQuickStatusUpdate(booking, 'confirmed')}
+                            title="Mark as confirmed"
+                          >
+                            Confirm
+                          </button>
+                        ) : canMarkInProgress ? (
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
+                            onClick={() => handleQuickStatusUpdate(booking, 'in_progress')}
+                            title="Mark as in progress"
+                          >
+                            In progress
+                          </button>
+                        ) : null}
+                      </div>
+
+                      <span className={`badge ${getStagePillClass(booking)}`}>{stageLabel}</span>
+
+                      <button
+                        type="button"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
+                        onClick={() => setExpandedId((prev) => (prev === booking.id ? null : booking.id))}
+                        title={expanded ? 'Collapse' : 'Expand'}
+                        aria-expanded={expanded}
+                        aria-controls={`booking-row-${booking.id}`}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          className={`h-4 w-4 transition ${expanded ? 'rotate-180' : ''}`}
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  {expanded ? (
+                    <div id={`booking-row-${booking.id}`} className="border-t border-slate-100 bg-white px-4 py-4">
+                      <div className="grid gap-3 text-sm text-slate-700 md:grid-cols-2">
+                        <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Location</p>
+                          <a
+                            className="mt-2 block break-words font-medium text-brand-700 underline-offset-2 hover:underline"
+                            href={mapsHref}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {mapsQuery}
+                          </a>
+                          <p className="mt-3 text-xs text-slate-500">
+                            Created: {new Date(booking.created_at).toLocaleString()}
+                          </p>
+                        </div>
+
+                        <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Notes</p>
+                          <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-700">
+                            {booking.notes || '—'}
                           </p>
                         </div>
                       </div>
+
+                      <div className="mt-3 grid gap-3 text-sm text-slate-700 md:grid-cols-3">
+                        <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Home</p>
+                          <p className="mt-2 text-sm text-slate-700">
+                            Beds: {booking.bedrooms ?? '—'} • Baths: {booking.bathrooms ?? '—'}
+                          </p>
+                          <p className="mt-1 text-sm text-slate-700">Sq ft: {booking.square_feet ?? '—'}</p>
+                        </div>
+                        <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Pets</p>
+                          <p className="mt-2 break-words text-sm text-slate-700">{petSummary}</p>
+                        </div>
+                        <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Actions</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              className="button"
+                              onClick={() => navigate(`/dashboard/bookings/${booking.id}`)}
+                            >
+                              Open request
+                            </button>
+                            <button
+                              type="button"
+                              className="button-outline"
+                              onClick={async () => {
+                                if (!manageLink || manageExpired) {
+                                  toast.error(!manageLink ? 'No manage link available.' : 'Manage link has expired.');
+                                  return;
+                                }
+                                await navigator.clipboard.writeText(manageLink);
+                                toast.success('Manage link copied.');
+                              }}
+                              disabled={!manageLink || manageExpired}
+                              title={!manageLink ? 'No manage link available' : manageExpired ? 'Manage link has expired' : 'Copy manage link'}
+                            >
+                              Copy manage link
+                            </button>
+                            <a className="button-outline" href={`mailto:${booking.email}`}>
+                              Email
+                            </a>
+                            {booking.phone ? (
+                              <a className="button-outline" href={`sms:${booking.phone}`}>
+                                Text
+                              </a>
+                            ) : null}
+                            {canConfirm ? (
+                              <button type="button" className="button-outline" onClick={() => handleQuickStatusUpdate(booking, 'confirmed')}>
+                                Mark confirmed
+                              </button>
+                            ) : canMarkInProgress ? (
+                              <button type="button" className="button-outline" onClick={() => handleQuickStatusUpdate(booking, 'in_progress')}>
+                                Mark in progress
+                              </button>
+                            ) : null}
+                            <button
+                              type="button"
+                              className="button-outline"
+                              onClick={() => setExpandedId(null)}
+                            >
+                              Collapse
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                      <p className="text-xs uppercase tracking-wide text-slate-500">Pricing</p>
-                      <p className="mt-1 text-sm text-ink">
-                        {booking.final_price
-                          ? `Final: $${booking.final_price}`
-                          : booking.estimated_price
-                          ? `Estimate: $${estimateRange}`
-                          : '—'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                    <span className="font-semibold text-slate-700">Location:</span>{' '}
-                    <a
-                      className="text-brand-700 hover:text-brand-800 underline-offset-2 hover:underline"
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        `${booking.address}, ${booking.city}, ${booking.state} ${booking.zip}`
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(event) => event.stopPropagation()}
-                    >
-                      {booking.address}, {booking.city}, {booking.state} {booking.zip}
-                    </a>
-                  </div>
-                  <div className="mt-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                    <span className="font-semibold text-slate-700">Notes:</span>{' '}
-                    {booking.notes ? `${booking.notes.slice(0, 120)}${booking.notes.length > 120 ? '…' : ''}` : '—'}
-                  </div>
-                </button>
+                  ) : null}
+                </div>
               );
             })
           )}

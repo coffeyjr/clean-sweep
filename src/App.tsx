@@ -15,6 +15,7 @@ import { DeepCleanPage } from './pages/services/DeepCleanPage';
 import { MoveInOutPage } from './pages/services/MoveInOutPage';
 import { OfficeRefreshPage } from './pages/services/OfficeRefreshPage';
 import { LoginPage } from './pages/dashboard/LoginPage';
+import { ResetPasswordPage } from './pages/dashboard/ResetPasswordPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { BookingDetailPage } from './pages/dashboard/BookingDetailPage';
 import { NewBookingPage } from './pages/dashboard/NewBookingPage';
@@ -64,6 +65,7 @@ const App = () => {
           <Route path="/book" element={<BookingPage />} />
           <Route path="/manage" element={<ManageBookingPage />} />
           <Route path="/dashboard/login" element={<LoginPage />} />
+          <Route path="/dashboard/reset-password" element={<ResetPasswordPage />} />
           <Route
             path="/dashboard"
             element={

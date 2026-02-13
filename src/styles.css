@@ -39,6 +39,44 @@ body {
   }
 }
 
+.admin-auth-bg {
+  position: relative;
+  background:
+    radial-gradient(900px 520px at 12% 10%, rgba(1, 54, 98, 0.13), transparent 60%),
+    radial-gradient(820px 520px at 92% 86%, rgba(134, 170, 96, 0.12), transparent 62%),
+    linear-gradient(140deg, rgba(248, 250, 252, 1) 0%, rgba(255, 255, 255, 1) 48%, rgba(248, 250, 252, 1) 100%);
+}
+
+.admin-auth-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.10;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(1, 54, 98, 0.55) 1px, transparent 0),
+    repeating-linear-gradient(135deg, rgba(134, 170, 96, 0.12) 0 12px, rgba(1, 54, 98, 0.06) 12px 24px);
+  background-size: 26px 26px, 100% 100%;
+}
+
+.admin-auth-card {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(1, 54, 98, 0.14);
+  border-radius: 1rem; /* match rounded-2xl */
+  box-shadow: 0 18px 50px rgba(2, 38, 69, 0.08);
+}
+
+.admin-auth-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: rgba(1, 54, 98, 1);
+}
+
 .reveal {
   opacity: 0;
   transform: translateY(14px);
@@ -86,6 +124,11 @@ body {
   transform: translateY(-1px);
 }
 
+.button:active,
+.button-outline:active {
+  transform: translateY(0.5px);
+}
+
 .card:hover {
   border-color: rgba(1, 54, 98, 0.2);
 }
@@ -120,6 +163,11 @@ body {
 
   .button:hover,
   .button-outline:hover {
+    transform: none;
+  }
+
+  .button:active,
+  .button-outline:active {
     transform: none;
   }
 
@@ -232,6 +280,14 @@ svg[aria-hidden='true'] {
 
 .input {
   @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200;
+}
+
+.input.admin-auth-input {
+  padding-left: 2.75rem;
+}
+
+.input.admin-auth-input-password {
+  padding-right: 3rem;
 }
 
 .select-input {
