@@ -968,9 +968,7 @@ export const DashboardPage = () => {
                                 </button>
                               </>
                             ) : (
-                              !(notesParsed.preferredContact || notesParsed.homeAccess || notesParsed.addOns) ? (
-                                <p className="text-sm text-slate-600">No additional notes provided.</p>
-                              ) : null
+                              <p className="text-sm text-slate-600">No additional notes provided.</p>
                             )}
                           </div>
                         </div>
