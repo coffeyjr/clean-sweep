@@ -3,10 +3,12 @@
 A complete Vite + React + TypeScript + Tailwind app for a small cleaning company.
 
 ## Features
-- Public marketing site with online booking form
+- Public marketing site with request form + estimate range
 - Bookings stored in Supabase Postgres
+- Customer "Manage your booking" page via secure token link
+- Final price approval flow (agreement + signature)
 - Owner-only dashboard with Supabase Auth login
-- RLS enforced: anonymous users can only insert
+- RLS enforced: anonymous users can only insert bookings
 
 ## Tech Stack
 - Vite + React + TypeScript + Tailwind CSS
@@ -28,6 +30,16 @@ create table public.bookings (
   city text,
   state text,
   zip text,
+  preferred_contact_method text,
+  home_access_method text,
+  has_pets boolean,
+  pet_count integer,
+  pet_dogs integer,
+  pet_cats integer,
+  pet_other integer,
+  pet_other_details text,
+  product_sensitivity boolean,
+  product_sensitivity_details text,
   square_feet integer,
   service_type text not null,
   bedrooms integer,
@@ -39,18 +51,29 @@ create table public.bookings (
   agreement_accepted boolean not null default false,
   signature text,
   signature_image text,
+  manage_token text,
+  manage_token_expires_at timestamptz,
   is_recurring boolean default false,
   recurrence_pattern text,
   recurrence_series_id uuid,
   recurrence_end_date date,
   estimated_price numeric,
-  final_price numeric
+  final_price numeric,
+  final_price_approved boolean,
+  final_price_approved_at timestamptz,
+  approval_requested_at timestamptz,
+  onsite_eval_date date,
+  onsite_eval_time_window text,
+  onsite_eval_required boolean
 );
 
 create unique index if not exists bookings_unique_date_time
   on public.bookings (date, time_window)
   where status <> 'cancelled';
 ```
+
+### Apply incremental migrations
+If you're setting up an existing Supabase project, also run the SQL files in `supabase/migrations/` (these add newer columns used by the UI and Edge Functions).
 
 ### Create the `booked_slots` availability table
 This table exposes only date + time window so the public booking form can hide unavailable slots.
@@ -192,12 +215,23 @@ The app will be at `http://localhost:5173`.
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 4. Deploy.
 
+## 5) Supabase Edge Functions
+This project uses Supabase Edge Functions for customer manage links + approval updates.
+
+Deploy functions (from repo root):
+
+```bash
+supabase login
+supabase functions deploy manage-booking --no-verify-jwt
+supabase functions deploy send-booking-email --no-verify-jwt
+```
+
 ## Notes
 - Public users can only insert bookings due to RLS.
 - The public booking flow inserts without a follow-up select (anon role cannot read), so the confirmation screen uses the generated booking ID client-side.
 - Owners can create bookings from the dashboard at `/dashboard/new`.
 - Dashboard pages only load bookings for authenticated sessions.
-- The booking form collects a drawn signature (required).
+- The customer manage page (`/manage?token=...`) is backed by an Edge Function and a secure token stored on the booking (`manage_token`).
 
 ### Add square footage to existing projects
 If you already created the table, run:

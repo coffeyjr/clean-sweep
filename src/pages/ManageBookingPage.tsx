@@ -11,6 +11,13 @@ import { formatPhone } from '../lib/formatPhone';
 import { SignaturePad } from '../components/SignaturePad';
 
 const timeWindows = ['8:00 AM - 12:00 PM', '1:00 PM - 5:00 PM'];
+const addOnPriceMap: Record<string, number> = {
+  'Inside Oven': 35,
+  'Inside Fridge': 30,
+  'Interior Windows': 45,
+  'Laundry Fold': 25,
+  'Pet Hair Treatment': 40
+};
 
 type BookingSnapshot = {
   id: string;
@@ -22,6 +29,7 @@ type BookingSnapshot = {
   time_window: string;
   notes: string | null;
   status: string;
+  estimated_price?: number | null;
   final_price?: number | null;
   final_price_approved?: boolean | null;
   final_price_approved_at?: string | null;
@@ -36,6 +44,7 @@ export const ManageBookingPage = () => {
   const token = searchParams.get('token') ?? '';
   const [loading, setLoading] = useState(true);
   const [booking, setBooking] = useState<BookingSnapshot | null>(null);
+  const [bookingIdCopied, setBookingIdCopied] = useState(false);
   const [date, setDate] = useState('');
   const [timeWindow, setTimeWindow] = useState('');
   const [hasEditedSchedule, setHasEditedSchedule] = useState(false);
@@ -45,6 +54,10 @@ export const ManageBookingPage = () => {
   const [approvalSignature, setApprovalSignature] = useState('');
   const [approvalError, setApprovalError] = useState('');
   const [approving, setApproving] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelReasonDetails, setCancelReasonDetails] = useState('');
+  const [cancelling, setCancelling] = useState(false);
   const onsiteRequired = booking?.onsite_eval_required ?? false;
   const approvalPending =
     Boolean(booking?.approval_requested_at) &&
@@ -52,6 +65,12 @@ export const ManageBookingPage = () => {
     booking?.status !== 'cancelled' &&
     booking?.status !== 'completed';
   const hasOnsiteScheduled = Boolean(booking?.onsite_eval_date);
+  const estimateRange = useMemo(() => {
+    if (!booking?.estimated_price) return null;
+    const low = Math.round(booking.estimated_price * 0.9);
+    const high = Math.round(booking.estimated_price * 1.1);
+    return { low, high };
+  }, [booking?.estimated_price]);
   const currentStage = booking?.status === 'cancelled'
     ? 'cancelled'
     : booking?.status === 'completed'
@@ -74,23 +93,68 @@ export const ManageBookingPage = () => {
       : Math.min(1, stageIndex / (stageOrder.length - 1));
   const statusLabel =
     booking?.status === 'cancelled'
-      ? 'cancelled'
+      ? 'Cancelled'
       : booking?.status === 'completed'
-      ? 'completed'
+      ? 'Completed'
       : booking?.status === 'in_progress'
-      ? 'in progress'
+      ? 'In progress'
       : booking?.status === 'confirmed'
-      ? 'confirmed'
+      ? 'Confirmed'
       : approvalPending
-      ? 'awaiting approval'
+      ? 'Awaiting approval'
       : onsiteRequired && hasOnsiteScheduled
-      ? 'onsite evaluation'
-      : 'request received';
+      ? 'Onsite evaluation'
+      : 'Request received';
+  const pricingStatus =
+    booking?.status === 'cancelled'
+      ? 'Cancelled'
+      : booking?.status === 'completed'
+      ? 'Completed'
+      : booking?.final_price && !booking?.final_price_approved
+      ? 'Awaiting approval'
+      : booking?.final_price_approved
+      ? 'Approved'
+      : onsiteRequired && hasOnsiteScheduled
+      ? 'Onsite evaluation scheduled'
+      : onsiteRequired
+      ? 'Awaiting onsite evaluation'
+      : 'Pending';
   const isRescheduleLocked = Boolean(booking?.final_price_approved || booking?.final_price_approved_at);
+  const addOnSummary = useMemo(() => {
+    const notes = booking?.notes ?? '';
+    const match = notes.match(/Add-ons requested:\s*([^\n\r]+)/i);
+    if (!match?.[1]) {
+      return { items: [] as Array<{ name: string; price: number | null }>, knownTotal: 0, hasUnknown: false };
+    }
+    const names = match[1]
+      .split(',')
+      .map((name) => name.trim())
+      .filter(Boolean);
+    const items = names.map((name) => ({
+      name,
+      price: Object.prototype.hasOwnProperty.call(addOnPriceMap, name) ? addOnPriceMap[name] : null
+    }));
+    const knownTotal = items.reduce((sum, item) => sum + (item.price ?? 0), 0);
+    const hasUnknown = items.some((item) => item.price == null);
+    return { items, knownTotal, hasUnknown };
+  }, [booking?.notes]);
   const minDate = useMemo(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
   }, []);
+
+  const handleCopyBookingId = async () => {
+    if (!booking?.id) return;
+    try {
+      await navigator.clipboard.writeText(booking.id);
+      setBookingIdCopied(true);
+      window.setTimeout(() => setBookingIdCopied(false), 1200);
+      toast.success('Booking ID copied.');
+    } catch (error) {
+      console.error('Clipboard error:', error);
+      toast.error('Unable to copy. Please select and copy manually.');
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -164,23 +228,48 @@ export const ManageBookingPage = () => {
       toast.error(data?.error ?? error?.message ?? 'Unable to update booking.');
       return;
     }
-    toast.success('Booking updated.');
+    toast.custom(
+      (t) => (
+        <div
+          className={`${
+            t.visible ? 'animate-enter' : 'animate-leave'
+          } rounded-xl border border-emerald-200 bg-white px-4 py-3 shadow-soft`}
+        >
+          <p className="text-sm font-semibold text-emerald-700">✓ Changes submitted</p>
+          <p className="mt-1 text-xs text-slate-600">We&apos;ll confirm your updated appointment shortly.</p>
+        </div>
+      ),
+      { duration: 3200 }
+    );
     setAdditionalNotes('');
     setBooking((prev) => (prev ? { ...prev, date, time_window: timeWindow, notes: data.booking.notes } : prev));
   };
 
   const handleCancel = async () => {
-    const confirmed = window.confirm('Are you sure you want to cancel your booking?');
-    if (!confirmed) return;
+    if (cancelling) return;
+    setCancelling(true);
+    const reason = cancelReason.trim();
+    const details = cancelReasonDetails.trim();
+
     const { data, error } = await supabase.functions.invoke('manage-booking', {
-      body: { action: 'cancel', token }
+      body: {
+        action: 'cancel',
+        token,
+        cancel_reason: reason || undefined,
+        cancel_details: details || undefined
+      }
     });
     if (error || !data?.ok) {
       toast.error(data?.error ?? error?.message ?? 'Unable to cancel booking.');
+      setCancelling(false);
       return;
     }
     toast.success('Booking cancelled.');
+    setShowCancelModal(false);
+    setCancelReason('');
+    setCancelReasonDetails('');
     setBooking((prev) => (prev ? { ...prev, status: 'cancelled' } : prev));
+    setCancelling(false);
   };
 
   const handleApprove = async () => {
@@ -218,13 +307,131 @@ export const ManageBookingPage = () => {
     setApproving(false);
   };
 
+  const handlePrintAgreement = () => {
+    if (!booking?.final_price) return;
+    const agreementPoints = [
+      'We will clean during the scheduled service window.',
+      'Cancellations require at least 24 hours’ notice.',
+      `The final price is $${booking.final_price}.`,
+      'Access instructions must be provided before the appointment.'
+    ];
+
+    const escapeHtml = (value: string) =>
+      value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+
+    const html = `<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Service Agreement</title>
+    <style>
+      :root { color-scheme: light; }
+      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; margin: 0; background: #f8fafc; color: #0f172a; }
+      .page { max-width: 760px; margin: 0 auto; padding: 28px 18px 40px; }
+      .card { background: #fff; border: 1px solid rgba(15, 23, 42, 0.12); border-radius: 14px; padding: 20px; }
+      h1 { font-size: 20px; margin: 0 0 6px; }
+      .sub { font-size: 12px; color: rgba(15, 23, 42, 0.7); margin: 0 0 18px; }
+      .meta { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 16px 0 0; }
+      .row { display: flex; justify-content: space-between; gap: 14px; font-size: 13px; border-top: 1px solid rgba(15, 23, 42, 0.08); padding-top: 10px; }
+      .label { color: rgba(15, 23, 42, 0.65); }
+      ul { margin: 14px 0 0; padding: 0 0 0 18px; }
+      li { margin: 8px 0; font-size: 13px; line-height: 1.45; }
+      .price { font-size: 26px; font-weight: 700; margin: 12px 0 0; }
+      .footer { margin-top: 16px; font-size: 12px; color: rgba(15, 23, 42, 0.65); }
+      @media print {
+        body { background: #fff; }
+        .page { padding: 0; }
+        .card { border: none; border-radius: 0; padding: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="card">
+        <h1>Service Agreement</h1>
+        <p class="sub">Generated from your secure manage link.</p>
+
+        <div class="row"><span class="label">Booking ID</span><span>${escapeHtml(booking.id)}</span></div>
+        <div class="row"><span class="label">Customer</span><span>${escapeHtml(booking.full_name)}</span></div>
+        <div class="row"><span class="label">Service</span><span>${escapeHtml(booking.service_type)}</span></div>
+        <div class="row"><span class="label">Appointment</span><span>${escapeHtml(
+          formatLongDateTime(booking.date, booking.time_window)
+        )}</span></div>
+
+        <div class="price">Final Price: $${escapeHtml(String(booking.final_price))}</div>
+
+        <ul>
+          ${agreementPoints.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
+        </ul>
+
+        <div class="footer">
+          Tip: Choose “Save as PDF” in your print dialog to download a PDF copy.
+        </div>
+      </div>
+    </div>
+    <script>
+      window.addEventListener('load', () => {
+        setTimeout(() => window.print(), 50);
+      });
+    </script>
+  </body>
+</html>`;
+
+    const printWindow = window.open('', '_blank', 'noopener,noreferrer');
+    if (!printWindow) {
+      toast.error('Popup blocked. Please allow popups to download the agreement.');
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="mx-auto max-w-4xl flex-1 px-6 py-12">
         <Reveal>
           <div className="card p-8">
-            <h1 className="font-display text-3xl text-ink">Manage your booking</h1>
+            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div>
+                <h1 className="font-display text-3xl text-ink">Manage your booking</h1>
+                {!loading && booking ? (
+                  <div className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-700">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-600">
+                        Booking ID
+                      </p>
+                      <p className="mt-1 font-mono text-[13px] font-semibold text-ink">{booking.id}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyBookingId}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-brand-200 bg-white text-brand-700 transition hover:border-brand-300 hover:bg-brand-100"
+                      aria-label="Copy booking ID"
+                      title={bookingIdCopied ? 'Copied!' : 'Copy booking ID'}
+                    >
+                      {bookingIdCopied ? (
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.25">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                          <rect x="9" y="9" width="11" height="11" rx="2" />
+                          <path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
             {loading ? (
               <p className="mt-4 text-slate-600">Loading booking details...</p>
             ) : !booking ? (
@@ -237,64 +444,75 @@ export const ManageBookingPage = () => {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-500">
-                    <div
-                      className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
-                        currentStage === 'request' || stageIndex >= 0
-                          ? 'bg-[#022645] text-white'
-                          : 'bg-slate-100 text-slate-500'
-                      } ${stageIndex < 0 ? 'opacity-50' : ''} ${currentStage === 'request' ? 'ring-1 ring-[#022645]/30' : ''}`}
-                    >
-                      {isStageComplete('request') ? '✓ Request received' : 'Request received'}
-                    </div>
-                    <div
-                      className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
-                        !onsiteRequired && !hasOnsiteScheduled
-                          ? 'bg-slate-100 text-slate-400 line-through opacity-60'
-                          : currentStage === 'onsite' || stageIndex >= 1
-                          ? 'bg-[#022645] text-white'
-                          : 'bg-slate-100 text-slate-500'
-                      } ${stageIndex < 1 && onsiteRequired ? 'opacity-60' : ''} ${currentStage === 'onsite' ? 'ring-1 ring-[#022645]/30' : ''}`}
-                    >
-                      {isStageComplete('onsite')
-                        ? '✓ Onsite evaluation'
-                        : 'Onsite evaluation'}
-                    </div>
-                    <div
-                      className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
-                        currentStage === 'awaiting' || stageIndex >= 2
-                          ? 'bg-[#022645] text-white'
-                          : 'bg-slate-100 text-slate-500'
-                      } ${stageIndex < 2 ? 'opacity-60' : ''} ${currentStage === 'awaiting' ? 'ring-1 ring-[#022645]/30' : ''}`}
-                    >
-                      {isStageComplete('awaiting') ? '✓ Awaiting approval' : 'Awaiting approval'}
-                    </div>
-                    <div
-                      className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
-                        currentStage === 'confirmed' || stageIndex >= 3
-                          ? 'bg-[#022645] text-white'
-                          : 'bg-slate-100 text-slate-500'
-                      } ${stageIndex < 3 ? 'opacity-60' : ''} ${currentStage === 'confirmed' ? 'ring-1 ring-[#022645]/30' : ''}`}
-                    >
-                      {isStageComplete('confirmed') ? '✓ Confirmed' : 'Confirmed'}
-                    </div>
-                    <div
-                      className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
-                        currentStage === 'in_progress' || stageIndex >= 4
-                          ? 'bg-[#022645] text-white'
-                          : 'bg-slate-100 text-slate-500'
-                      } ${stageIndex < 4 ? 'opacity-60' : ''} ${currentStage === 'in_progress' ? 'ring-1 ring-[#022645]/30' : ''}`}
-                    >
-                      {isStageComplete('in_progress') ? '✓ In progress' : 'In progress'}
-                    </div>
-                    <div
-                      className={`rounded-full px-3 py-1 text-center whitespace-nowrap ${
-                        currentStage === 'completed' || stageIndex >= 5
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-slate-100 text-slate-500'
-                      } ${stageIndex < 5 ? 'opacity-60' : ''} ${currentStage === 'completed' ? 'ring-1 ring-green-200' : ''}`}
-                    >
-                      {currentStage === 'completed' ? '✓ Completed' : 'Completed'}
+                  <div className="mt-4 overflow-x-auto pb-1">
+                    <div className="relative min-w-[720px] px-2">
+                      <div className="absolute left-5 right-5 top-[14px] h-px bg-slate-200" aria-hidden="true" />
+                      <div
+                        className={`absolute left-5 top-[14px] h-px rounded-full ${
+                          currentStage === 'completed' ? 'bg-green-600' : 'bg-[#013662]'
+                        }`}
+                        style={{
+                          width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
+                          boxShadow:
+                            currentStage === 'completed'
+                              ? '0 0 12px rgba(134,170,96,0.5)'
+                              : undefined
+                        }}
+                        aria-hidden="true"
+                      />
+                      <div className="relative flex items-start justify-between gap-3">
+                        {(
+                          [
+                            { key: 'request', label: 'Request received' },
+                            { key: 'onsite', label: 'Onsite evaluation' },
+                            { key: 'awaiting', label: 'Awaiting approval' },
+                            { key: 'confirmed', label: 'Confirmed' },
+                            { key: 'in_progress', label: 'In progress' },
+                            { key: 'completed', label: 'Completed' }
+                          ] as const
+                        ).map((stage, index) => {
+                          const isCurrent = currentStage === stage.key;
+                          const completed = isStageComplete(stage.key);
+                          const isSkipped = stage.key === 'onsite' && !onsiteRequired && !hasOnsiteScheduled;
+                          const isFuture = stageIndex < index;
+
+                          const circleClass = isSkipped
+                            ? 'border-slate-200 bg-slate-100 text-slate-400'
+                            : completed
+                            ? 'border-transparent bg-[#022645] text-white'
+                            : isCurrent
+                            ? 'border-[#022645] bg-white text-[#022645] ring-2 ring-[#022645]/15'
+                            : 'border-slate-200 bg-white text-slate-400';
+
+                          const labelClass = isSkipped
+                            ? 'text-slate-400 line-through'
+                            : isCurrent
+                            ? 'text-slate-900'
+                            : completed
+                            ? 'text-slate-700'
+                            : 'text-slate-400';
+
+                          return (
+                            <div key={stage.key} className={`flex min-w-0 flex-1 flex-col items-center ${isFuture ? 'opacity-70' : ''}`}>
+                              <div
+                                className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass}`}
+                                aria-label={stage.label}
+                              >
+                                {isSkipped ? (
+                                  '—'
+                                ) : completed ? (
+                                  '✓'
+                                ) : (
+                                  index + 1
+                                )}
+                              </div>
+                              <span className={`mt-2 text-center text-[11px] font-semibold leading-tight ${labelClass}`}>
+                                {stage.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                   <div
@@ -319,32 +537,135 @@ export const ManageBookingPage = () => {
                     {booking.status === 'cancelled'
                       ? 'Cancelled. No further action is needed.'
                       : approvalPending
-                      ? 'Final price is ready—please review and sign to confirm.'
+                      ? 'Final price is ready. Please review and sign to confirm.'
                     : booking.status === 'confirmed'
-                    ? 'Confirmed. We’re scheduled and ready to serve.'
+                    ? 'Confirmed. You are scheduled, and we are ready to serve.'
                     : booking.status === 'in_progress'
-                    ? 'In progress. We’re taking care of the cleaning now.'
+                    ? 'In progress. We are currently cleaning.'
                     : booking.status === 'completed'
-                    ? 'Completed. Thanks for choosing Clean Sweep!'
+                    ? 'Completed. Thank you for choosing us!'
                     : onsiteRequired && booking.onsite_eval_date
-                    ? `Onsite evaluation scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
+                    ? `Onsite evaluation is scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
                         booking.onsite_eval_time_window ? ` (${booking.onsite_eval_time_window})` : ''
                       }.`
                     : onsiteRequired
-                    ? 'Request received. We’ll contact you to schedule the onsite evaluation.'
-                    : 'Request received. Onsite evaluation is not required for this request.'}
+                    ? 'Request received. We will contact you within 1 business day to schedule an onsite evaluation.'
+                    : 'Request received. No onsite evaluation is required for this request.'}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-600">
-                  <p>
-                    <strong>Current appointment:</strong> {formatLongDateTime(booking.date, booking.time_window)}
+                <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-600">Next step</p>
+                  <p className="mt-2 text-sm text-slate-700">
+                    {booking.status === 'cancelled'
+                      ? 'No further action is needed.'
+                      : booking.status === 'completed'
+                      ? 'This request is complete. Submit a new request anytime.'
+                      : approvalPending
+                      ? 'Please review the final price and sign the service agreement to confirm your appointment.'
+                      : onsiteRequired && !hasOnsiteScheduled
+                      ? 'We will contact you within 1 business day to schedule an onsite evaluation.'
+                      : onsiteRequired && hasOnsiteScheduled
+                      ? 'We will complete the onsite evaluation, then send your final price for approval.'
+                      : booking.status === 'confirmed'
+                      ? 'You are confirmed. We will arrive during your scheduled window.'
+                      : booking.status === 'in_progress'
+                      ? 'We are currently cleaning. We will mark this complete when finished.'
+                      : 'We will confirm your appointment details within 1 business day.'}
                   </p>
-                  <p className="mt-1">
-                    Contact: {booking.email} | {formatPhone(booking.phone)}
-                  </p>
-                  <p className="mt-1">
-                    <strong>Status:</strong> {statusLabel}
-                  </p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="h-4 w-4 text-slate-400"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M8 3v2M16 3v2" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16" />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M6 5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
+                          />
+                        </svg>
+                        Appointment
+                      </p>
+                      <p className="mt-1 font-medium text-ink">
+                        {formatLongDateTime(booking.date, booking.time_window)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="h-4 w-4 text-slate-400"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M4 6h16v12H4V6Z"
+                          />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
+                        </svg>
+                        Contact
+                      </p>
+                      <p className="mt-1 font-medium text-ink">
+                        {booking.email} • {formatPhone(booking.phone)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="h-4 w-4 text-slate-400"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M4 19h16"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M7 19V7.5A2.5 2.5 0 0 1 9.5 5h5A2.5 2.5 0 0 1 17 7.5V19"
+                          />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M10 9h4" />
+                        </svg>
+                        Service
+                      </p>
+                      <p className="mt-1 font-medium text-ink">{booking.service_type}</p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="h-4 w-4 text-slate-400"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M12 22a10 10 0 1 0-10-10A10 10 0 0 0 12 22Z"
+                          />
+                        </svg>
+                        Status
+                      </p>
+                      <p className="mt-1 font-medium text-ink">{statusLabel}</p>
+                    </div>
+                  </div>
                 </div>
 
                 {booking.status === 'cancelled' ? (
@@ -357,82 +678,233 @@ export const ManageBookingPage = () => {
                   </div>
                 ) : (
                   <>
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <div>
-                        <label className="label">New date</label>
-                        <DatePicker
-                          value={date}
-                          minDate={minDate}
-                          disableWeekends
-                          disabled={isRescheduleLocked}
-                          onChange={(value) => {
-                            setDate(value);
-                            setHasEditedSchedule(true);
-                          }}
-                        />
-                        <p className="mt-2 text-xs text-slate-500">
-                          Weekdays only. Select a date at least 3 days (72 hours) out.
-                        </p>
+                    <div className="rounded-xl border border-slate-200 bg-white p-5">
+                      <div className="flex items-center gap-3">
+                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3M4 11h16" />
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M6 5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
+                            />
+                          </svg>
+                        </span>
+                        <div>
+                          <h2 className="text-base font-semibold text-ink">Reschedule Request</h2>
+                          <p className="mt-1 text-sm text-slate-600">
+                            Choose a new date and time window. We will confirm any changes.
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <label className="label">New time window</label>
-                        <select
-                          className="input select-input"
-                          value={timeWindow}
-                          disabled={isRescheduleLocked}
-                          onChange={(e) => {
-                            setTimeWindow(e.target.value);
-                            setHasEditedSchedule(true);
-                          }}
-                        >
-                          <option value="" disabled>
-                            Select a time window
-                          </option>
-                          {timeWindows.map((option) => {
-                            const isBooked = bookedWindows.includes(option) && option !== booking.time_window;
-                            return (
-                              <option key={option} value={option} disabled={isBooked}>
-                                {option} {isBooked ? '(Booked)' : ''}
+                      <div className="mt-5 space-y-5">
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <label className="label mb-0">New date</label>
+                              <span className="group relative inline-flex">
+                                <span
+                                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
+                                  aria-label="Why can't I pick sooner?"
+                                >
+                                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 17h.01" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 13a2 2 0 1 0-2-2" />
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                                    />
+                                  </svg>
+                                </span>
+                                <div className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-72 -translate-x-1/2 translate-y-1 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-600 opacity-0 shadow-soft transition group-hover:translate-y-0 group-hover:opacity-100">
+                                  Appointments require at least 72 hours&apos; notice to ensure availability.
+                                </div>
+                              </span>
+                            </div>
+                            <DatePicker
+                              value={date}
+                              minDate={minDate}
+                              disableWeekends
+                              disabled={isRescheduleLocked}
+                              onChange={(value) => {
+                                setDate(value);
+                                setHasEditedSchedule(true);
+                              }}
+                            />
+                            <p className="mt-2 text-xs text-slate-500">
+                              Weekdays only. Select a date at least 3 days (72 hours) out.
+                            </p>
+                          </div>
+                          <div>
+                            <label className="label">New time window</label>
+                            <select
+                              className="input select-input"
+                              value={timeWindow}
+                              disabled={isRescheduleLocked}
+                              onChange={(e) => {
+                                setTimeWindow(e.target.value);
+                                setHasEditedSchedule(true);
+                              }}
+                            >
+                              <option value="" disabled>
+                                Select a time window
                               </option>
-                            );
-                          })}
-                        </select>
-                      </div>
-                    </div>
+                              {timeWindows.map((option) => {
+                                const isBooked = bookedWindows.includes(option) && option !== booking.time_window;
+                                return (
+                                  <option key={option} value={option} disabled={isBooked}>
+                                    {option} {isBooked ? '(Booked)' : ''}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          </div>
+                        </div>
 
-                    <div>
-                      <label className="label">Additional notes (optional)</label>
-                      <textarea
-                        className="input min-h-[120px]"
-                        value={additionalNotes}
-                        disabled={isRescheduleLocked}
-                        onChange={(e) => setAdditionalNotes(e.target.value)}
-                        placeholder="Add any updates or requests"
-                      />
-                    </div>
-                    {isRescheduleLocked ? (
-                      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-                        Date/time changes are locked after final price approval and signature. Contact us directly if
-                        you need a scheduling adjustment.
-                      </div>
-                    ) : (
-                      <p className="text-xs text-slate-500">
-                        Scheduling changes remain available until final price approval is signed.
-                      </p>
-                    )}
+                        <div>
+                          <label className="label">Additional notes (optional)</label>
+                          <textarea
+                            className="input min-h-[120px]"
+                            value={additionalNotes}
+                            disabled={isRescheduleLocked}
+                            onChange={(e) => setAdditionalNotes(e.target.value)}
+                            placeholder="Add any updates or requests"
+                          />
+                        </div>
+                        {isRescheduleLocked ? (
+                          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                            Date/time changes are locked after final price approval and signature. Contact us directly
+                            if you need a scheduling adjustment.
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2 text-xs text-slate-700">
+                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+                              <svg
+                                viewBox="0 0 24 24"
+                                className="h-3.5 w-3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 17h.01" />
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M11 11h1v5h1" />
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                                />
+                              </svg>
+                            </span>
+                            <span className="leading-5">Schedule changes can be requested until pricing is approved.</span>
+                          </div>
+                        )}
 
                     <div className="flex flex-wrap gap-3">
                       <button className="button" onClick={handleReschedule} disabled={isRescheduleLocked}>
                         Save changes
                       </button>
-                      <button className="button-outline" onClick={handleCancel}>
+                      <button className="button-outline" onClick={() => setShowCancelModal(true)}>
                         Cancel booking
                       </button>
                     </div>
+                  </div>
+                    </div>
                     {booking.final_price ? (
                       <div className="rounded-xl border border-brand-100 bg-brand-50 p-5 text-sm text-brand-700">
-                        <p className="text-xs uppercase tracking-[0.25em] text-brand-600">Final price approval</p>
-                        <p className="mt-2 text-2xl font-semibold text-ink">${booking.final_price}</p>
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                              booking.final_price_approved
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-brand-700/10 text-brand-700'
+                            }`}
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              className="h-5 w-5"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.5"
+                            >
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                          </span>
+                          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-600">
+                            {booking.final_price_approved ? 'Final price approved' : 'Final price ready for approval'}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 grid gap-4 md:grid-cols-2">
+                          <div className="rounded-xl border border-slate-200 bg-white p-4">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                              Final price
+                            </p>
+                            <p className="mt-2 text-4xl font-semibold tabular-nums text-ink">
+                              ${booking.final_price}
+                            </p>
+                            <p className="mt-2 text-xs text-slate-600">Includes all agreed services and add-ons.</p>
+                          </div>
+
+                          <div className="rounded-xl border border-slate-200 bg-white p-4">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                              Price summary
+                            </p>
+                            <div className="mt-3 space-y-2 text-sm">
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="text-slate-600">{booking.service_type}</span>
+                                <span className="font-semibold tabular-nums text-ink">
+                                  {addOnSummary.items.length > 0 &&
+                                  !addOnSummary.hasUnknown &&
+                                  booking.final_price >= addOnSummary.knownTotal
+                                    ? `$${booking.final_price - addOnSummary.knownTotal}`
+                                    : 'Included'}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="text-slate-600">Add-ons</span>
+                                <span className="font-semibold tabular-nums text-ink">
+                                  {addOnSummary.items.length === 0
+                                    ? '$0'
+                                    : addOnSummary.hasUnknown
+                                      ? 'Included'
+                                      : `$${addOnSummary.knownTotal}`}
+                                </span>
+                              </div>
+                              {addOnSummary.items.length > 0 ? (
+                                <ul className="mt-2 space-y-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                                  {addOnSummary.items.map((item) => (
+                                    <li key={item.name} className="flex items-center justify-between gap-3">
+                                      <span className="inline-flex items-center gap-2">
+                                        <span
+                                          className="h-1.5 w-1.5 rounded-full bg-slate-400"
+                                          aria-hidden="true"
+                                        />
+                                        {item.name}
+                                      </span>
+                                      <span className="tabular-nums text-slate-600">
+                                        {item.price != null ? `$${item.price}` : ''}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                              <div className="h-px bg-slate-200/70" />
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="font-semibold text-slate-700">Total</span>
+                                <span className="text-base font-semibold tabular-nums text-ink">
+                                  ${booking.final_price}
+                                </span>
+                              </div>
+                            </div>
+                            {addOnSummary.hasUnknown ? (
+                              <p className="mt-3 text-xs text-slate-500">
+                                Some add-ons do not have a listed price in this summary. The total above is the agreed
+                                final price.
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
                         {booking.final_price_approved ? (
                           <>
                             <p className="mt-2 text-xs text-slate-600">
@@ -444,48 +916,364 @@ export const ManageBookingPage = () => {
                           </>
                         ) : (
                           <>
-                            <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 text-xs text-slate-600">
-                              By approving, you authorize Clean Sweep to perform the agreed cleaning during the
-                              scheduled window, understand cancellations require at least 24-hour notice, and agree
-                              to pay the final price shown. If access instructions change, please notify us before
-                              the appointment.
+                            <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+                              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                                Appointment summary
+                              </p>
+                              <div className="mt-3 space-y-2">
+                                <p className="flex items-start gap-2">
+                                  <span className="mt-0.5 text-slate-500" aria-hidden="true">
+                                    <svg
+                                      viewBox="0 0 24 24"
+                                      className="h-4 w-4"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M8 3v2M16 3v2" />
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16" />
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M6 5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
+                                      />
+                                    </svg>
+                                  </span>
+                                  <span>
+                                    <span className="font-semibold text-slate-700">Appointment:</span>{' '}
+                                    <span className="font-medium text-ink">{formatLongDateTime(booking.date, booking.time_window)}</span>
+                                  </span>
+                                </p>
+                                <p className="flex items-start gap-2">
+                                  <span className="mt-0.5 text-slate-500" aria-hidden="true">
+                                    <svg
+                                      viewBox="0 0 24 24"
+                                      className="h-4 w-4"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 19h16" />
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M7 19V7.5A2.5 2.5 0 0 1 9.5 5h5A2.5 2.5 0 0 1 17 7.5V19"
+                                      />
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M10 9h4" />
+                                    </svg>
+                                  </span>
+                                  <span>
+                                    <span className="font-semibold text-slate-700">Service:</span>{' '}
+                                    <span className="font-medium text-ink">{booking.service_type}</span>
+                                  </span>
+                                </p>
+                                <p className="flex items-start gap-2">
+                                  <span className="mt-0.5 text-slate-500" aria-hidden="true">
+                                    <svg
+                                      viewBox="0 0 24 24"
+                                      className="h-4 w-4"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M12 21s7-5 7-11a7 7 0 1 0-14 0c0 6 7 11 7 11Z"
+                                      />
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 10.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
+                                    </svg>
+                                  </span>
+                                  <span>
+                                    <span className="font-semibold text-slate-700">Address:</span>{' '}
+                                    <span className="font-medium text-ink">
+                                      {booking.address ? (
+                                        <>
+                                          {booking.address}
+                                          {booking.city ? `, ${booking.city}` : ''}
+                                          {booking.state ? `, ${booking.state}` : ''}
+                                          {booking.zip ? ` ${booking.zip}` : ''}
+                                        </>
+                                      ) : (
+                                        '—'
+                                      )}
+                                    </span>
+                                  </span>
+                                </p>
+                              </div>
+                            </div>
+                            <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 text-xs text-slate-700">
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <p className="font-semibold text-slate-800">By approving, you agree that:</p>
+                                <button
+                                  type="button"
+                                  onClick={handlePrintAgreement}
+                                  className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                                >
+                                  <svg
+                                    viewBox="0 0 24 24"
+                                    className="h-4 w-4 text-slate-500"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                  >
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 9V4h12v5" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18h12v2H6z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 14h12v6H6z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 14v-3h8v3" />
+                                  </svg>
+                                  Download agreement (PDF)
+                                </button>
+                              </div>
+                              <ul className="mt-3 space-y-2">
+                                {[
+                                  'We will clean during the scheduled service window.',
+                                  'Cancellations require at least 24 hours’ notice.',
+                                  `The final price is $${booking.final_price}.`,
+                                  'Access instructions must be provided before the appointment.'
+                                ].map((item) => (
+                                  <li key={item} className="flex items-start gap-2">
+                                    <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-700/10 text-[10px] font-bold text-brand-700">
+                                      ✓
+                                    </span>
+                                    <span className="leading-5">{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
                             </div>
                             <p className="mt-2 text-xs text-slate-600">
                               Once signed, the scheduled date/time is locked and any changes must be requested by
                               contacting us directly.
                             </p>
-                            <label className="mt-3 flex items-center gap-2 text-xs text-slate-700">
-                              <input
-                                type="checkbox"
-                                checked={approvalAccepted}
-                                onChange={(event) => setApprovalAccepted(event.target.checked)}
-                              />
-                              I agree to the final price and service agreement above.
-                            </label>
+                            <div className="mt-4">
+                              <label className="flex items-start gap-3 text-sm text-slate-800">
+                                <span className="relative mt-0.5 inline-flex">
+                                  <input
+                                    type="checkbox"
+                                    checked={approvalAccepted}
+                                    onChange={(event) => setApprovalAccepted(event.target.checked)}
+                                    className="peer sr-only"
+                                  />
+                                  <span
+                                    className={`inline-flex h-6 w-6 items-center justify-center rounded-md border transition ${
+                                      approvalAccepted
+                                        ? 'border-[#022645] bg-[#022645] text-white'
+                                        : 'border-slate-300 bg-white text-transparent'
+                                    } ${approvalError && !approvalAccepted ? 'ring-2 ring-rose-200' : ''}`}
+                                    aria-hidden="true"
+                                  >
+                                    <svg
+                                      viewBox="0 0 24 24"
+                                      className={`h-4 w-4 transition ${approvalAccepted ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2.6"
+                                    >
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                  </span>
+                                </span>
+                                <span className="leading-6">
+                                  I agree to the final price and service agreement above <span className="text-rose-500">*</span>
+                                </span>
+                              </label>
+                              {!approvalAccepted ? (
+                                <div className="mt-2 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 text-amber-800">
+                                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4" />
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 17h.01" />
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M10.3 4.3a2 2 0 0 1 3.4 0l7.2 12.5A2 2 0 0 1 19.2 20H4.8a2 2 0 0 1-1.7-3.2l7.2-12.5Z"
+                                      />
+                                    </svg>
+                                  </span>
+                                  This checkbox is required to approve the final price.
+                                </div>
+                              ) : null}
+                            </div>
                             <div className="mt-4">
                               <label className="label">Signature</label>
+                              <p className="mt-2 text-xs text-slate-600">
+                                <span className="font-semibold text-slate-700">Signature required</span> to approve the final
+                                price. Signing confirms your agreement and locks the appointment time.
+                              </p>
                               <SignaturePad onChange={(value) => setApprovalSignature(value ?? '')} />
                             </div>
                             {approvalError && <p className="mt-2 text-xs text-rose-500">{approvalError}</p>}
-                            <button className="button mt-4" onClick={handleApprove} disabled={approving}>
-                              {approving ? 'Approving...' : 'Approve final price'}
+                            <button
+                              className="button mt-4"
+                              onClick={handleApprove}
+                              disabled={approving || !approvalAccepted || !approvalSignature}
+                            >
+                              {approving ? 'Approving...' : 'Approve & Confirm Appointment'}
                             </button>
+                            <p className="mt-2 text-xs text-slate-500">
+                              After approval, you&apos;ll receive a confirmation email with your signed agreement.
+                            </p>
                           </>
                         )}
                       </div>
                     ) : (
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-                        Final price will appear here after the onsite evaluation.
+                      <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm">
+                        <p className="text-xs uppercase tracking-[0.25em] text-slate-500">Pricing</p>
+                        <div className="mt-4 grid gap-3">
+                          <div className="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                            <div>
+                              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                                Estimated range
+                              </p>
+                              <p className="mt-1 font-semibold text-ink">
+                                {estimateRange ? `$${estimateRange.low} – $${estimateRange.high}` : '—'}
+                              </p>
+                            </div>
+                            <p className="text-xs text-slate-500">
+                              {booking?.estimated_price ? 'Preliminary' : 'Not available'}
+                            </p>
+                          </div>
+                          <div className="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                            <div>
+                              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                                Final price
+                              </p>
+                              <p className="mt-1 font-semibold text-ink">Pending</p>
+                            </div>
+                            <p className="text-xs text-slate-500">
+                              Set after evaluation
+                            </p>
+                          </div>
+                          <div className="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                            <div>
+                              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                                Status
+                              </p>
+                              <p className="mt-1 font-semibold text-ink">{pricingStatus}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <p className="mt-4 text-xs text-slate-500">
+                          Final pricing is confirmed after the onsite evaluation (if required).
+                        </p>
                       </div>
                     )}
                   </>
                 )}
+
+                <div className="rounded-xl border border-slate-200 bg-white p-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Need help?</p>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Need to update something else or have a question? Contact us and we&apos;ll help.
+                  </p>
+                  <div className="mt-4 grid gap-2 text-sm">
+                    <a
+                      href="tel:+14234701429"
+                      className="inline-flex items-center gap-2 font-medium text-ink underline-offset-4 hover:underline"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M2.7 5.3c-.4 1.3-.1 3 .8 4.8 1.2 2.4 3.3 4.9 5.8 7.4 2.5 2.5 5 4.6 7.4 5.8 1.8.9 3.5 1.2 4.8.8.7-.2 1.1-1 1.3-1.7l.4-1.6a2 2 0 0 0-1.1-2.3l-2.5-1.1a2 2 0 0 0-2.5.8l-.6 1c-.3.5-.9.7-1.4.5-1.5-.6-3.3-2-5.4-4.1-2.1-2.1-3.5-3.9-4.1-5.4-.2-.5 0-1.1.5-1.4l1-.6a2 2 0 0 0 .8-2.5L6.8 3.9A2 2 0 0 0 4.5 2.8L2.9 3.2c-.7.2-1.5.6-1.8 2.1Z"
+                        />
+                      </svg>
+                      Call/Text (423) 470-1429
+                    </a>
+                    <a
+                      href="mailto:hello@cleansweep-tn.com"
+                      className="inline-flex items-center gap-2 font-medium text-ink underline-offset-4 hover:underline"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16v12H4V6Z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
+                      </svg>
+                      hello@cleansweep-tn.com
+                    </a>
+                  </div>
+                </div>
               </div>
             )}
           </div>
         </Reveal>
       </main>
       <PublicFooter />
+
+      {showCancelModal ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Cancel booking"
+          onClick={() => (cancelling ? null : setShowCancelModal(false))}
+        >
+          <div className="card w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold text-ink">Cancel booking?</h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  This will cancel your request. If you still want service, you can submit a new request anytime.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="text-slate-500 transition hover:text-slate-700"
+                onClick={() => setShowCancelModal(false)}
+                disabled={cancelling}
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <div>
+                <label className="label">Reason (optional)</label>
+                <select
+                  className="input select-input"
+                  value={cancelReason}
+                  disabled={cancelling}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                >
+                  <option value="">Select a reason (optional)</option>
+                  <option value="Scheduling conflict">Scheduling conflict</option>
+                  <option value="No longer needed">No longer needed</option>
+                  <option value="Price">Price</option>
+                  <option value="Found another service">Found another service</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              {cancelReason === 'Other' ? (
+                <div>
+                  <label className="label">Details (optional)</label>
+                  <textarea
+                    className="input min-h-[110px]"
+                    value={cancelReasonDetails}
+                    disabled={cancelling}
+                    onChange={(e) => setCancelReasonDetails(e.target.value)}
+                    placeholder="Share any details (optional)"
+                  />
+                </div>
+              ) : null}
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                className="button-outline"
+                onClick={() => setShowCancelModal(false)}
+                disabled={cancelling}
+              >
+                Keep booking
+              </button>
+              <button type="button" className="button" onClick={handleCancel} disabled={cancelling}>
+                {cancelling ? 'Cancelling...' : 'Yes, cancel booking'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

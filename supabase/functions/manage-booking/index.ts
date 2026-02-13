@@ -15,6 +15,8 @@ type RequestBody = {
   time_window?: string;
   additional_notes?: string;
   signature_image?: string;
+  cancel_reason?: string;
+  cancel_details?: string;
 };
 
 const isExpired = (booking: { status?: string | null; manage_token_expires_at?: string | null }) => {
@@ -89,6 +91,7 @@ serve(async (req) => {
             time_window: booking.time_window,
             notes: booking.notes,
             status: booking.status,
+            estimated_price: booking.estimated_price,
             final_price: booking.final_price,
             final_price_approved: booking.final_price_approved,
             final_price_approved_at: booking.final_price_approved_at,
@@ -103,9 +106,18 @@ serve(async (req) => {
     }
 
     if (body.action === 'cancel') {
+      const reason = body.cancel_reason?.trim();
+      const details = body.cancel_details?.trim();
+      const reasonText = reason ? `Reason: ${reason}` : '';
+      const detailsText = details ? `Details: ${details}` : '';
+      const cancellationNote = [reasonText, detailsText].filter(Boolean).join(' | ');
+      const combinedNotes = cancellationNote
+        ? `${booking.notes ?? ''}${booking.notes ? '\n\n' : ''}Customer cancellation (${new Date().toLocaleString()}): ${cancellationNote}`
+        : booking.notes;
+
       const { error: updateError } = await supabase
         .from('bookings')
-        .update({ status: 'cancelled' })
+        .update({ status: 'cancelled', notes: combinedNotes })
         .eq('id', booking.id);
 
       if (updateError) {
