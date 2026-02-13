@@ -886,22 +886,47 @@ export const DashboardPage = () => {
                     >
                       <div className="grid gap-3 text-sm text-slate-700 md:grid-cols-2">
                         <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Location</p>
+                          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                            <svg
+                              viewBox="0 0 24 24"
+                              className="h-4 w-4"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              aria-hidden="true"
+                            >
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M12 22s7-4.4 7-11a7 7 0 1 0-14 0c0 6.6 7 11 7 11Z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M12 11.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" />
+                            </svg>
+                            Location
+                          </p>
                           <a
-                            className="mt-2 block break-words font-medium text-brand-700 underline-offset-2 hover:underline"
+                            className="mt-2 block break-words text-sm font-semibold text-brand-700 underline-offset-2 hover:underline"
                             href={mapsHref}
                             target="_blank"
                             rel="noreferrer"
                           >
                             {mapsQuery}
                           </a>
-                          <p className="mt-3 text-xs text-slate-500">
+                          <p className="mt-3 text-[11px] text-slate-500">
                             Created: {new Date(booking.created_at).toLocaleString()}
                           </p>
                         </div>
 
                         <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Notes</p>
+                          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                            <svg
+                              viewBox="0 0 24 24"
+                              className="h-4 w-4"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              aria-hidden="true"
+                            >
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+                            </svg>
+                            Notes
+                          </p>
                           {(notesParsed.preferredContact || notesParsed.homeAccess || notesParsed.addOns) && (
                             <div className="mt-2 flex flex-wrap gap-2">
                               {notesParsed.preferredContact ? (
@@ -943,7 +968,9 @@ export const DashboardPage = () => {
                                 </button>
                               </>
                             ) : (
-                              <p className="text-sm text-slate-600">—</p>
+                              !(notesParsed.preferredContact || notesParsed.homeAccess || notesParsed.addOns) ? (
+                                <p className="text-sm text-slate-600">No additional notes provided.</p>
+                              ) : null
                             )}
                           </div>
                         </div>
