@@ -275,7 +275,8 @@ svg[aria-hidden='true'] {
 }
 
 .card {
-  @apply max-w-full bg-white rounded-2xl shadow-soft border border-slate-100;
+  @apply max-w-full rounded-2xl border border-slate-200/70 bg-white shadow-soft;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 28px rgba(2, 38, 69, 0.08);
 }
 
 .input {
@@ -380,11 +381,20 @@ svg[aria-hidden='true'] {
 }
 
 .button {
-  @apply inline-flex items-center justify-center rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800;
+  @apply inline-flex items-center justify-center rounded-2xl bg-brand-700 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-800 hover:shadow-[0_16px_30px_rgba(2,38,69,0.20)] focus:outline-none focus:ring-4 focus:ring-brand-200/70;
 }
 
 .button-outline {
-  @apply inline-flex items-center justify-center rounded-xl border border-brand-700 px-5 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50;
+  /* Soft-fill secondary (more modern than a stark outline). */
+  @apply inline-flex items-center justify-center rounded-2xl border border-brand-200 bg-brand-50 px-6 py-3.5 text-sm font-semibold text-brand-800 transition hover:border-brand-300 hover:bg-brand-100 hover:shadow-sm focus:outline-none focus:ring-4 focus:ring-brand-200/60;
+}
+
+.button-danger {
+  @apply inline-flex items-center justify-center rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-700;
+}
+
+.button-danger-outline {
+  @apply inline-flex items-center justify-center rounded-xl border border-rose-600 px-5 py-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50;
 }
 
 @media (max-width: 768px) {

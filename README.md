@@ -8,6 +8,7 @@ A complete Vite + React + TypeScript + Tailwind app for a small cleaning company
 - Customer "Manage your booking" page via secure token link
 - Final price approval flow (agreement + signature)
 - Owner-only dashboard with Supabase Auth login
+- Workflow-focused admin UI: stage filters, expandable request rows, and a tabbed request detail view
 - RLS enforced: anonymous users can only insert bookings
 
 ## Tech Stack

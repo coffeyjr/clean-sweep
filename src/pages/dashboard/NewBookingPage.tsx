@@ -210,7 +210,7 @@ export const NewBookingPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-gradient-to-b from-slate-100/70 to-white">
       <DashboardHeader />
       <main className="mx-auto max-w-4xl px-6 py-10">
         <h1 className="font-display text-3xl text-ink">Create request</h1>
