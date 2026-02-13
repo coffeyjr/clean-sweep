@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
@@ -20,8 +21,8 @@ const MAP_HEIGHT = 360;
 const MAP_PADDING = 18;
 const WASHINGTON_X_OFFSET = 0;
 const MAP_GEOMETRY_ZOOM = 1.2;
-const GREENE_FILL = '#95b872';
-const WASHINGTON_FILL = '#769f4e';
+const GREENE_FILL = '#769f4e';
+const WASHINGTON_FILL = '#a7c489';
 const COUNTY_OPACITY = 0.3;
 const COUNTY_STROKE = '#013662';
 const CITY_MARKERS: CityMarker[] = [
@@ -36,6 +37,8 @@ const CITY_MARKERS: CityMarker[] = [
   { name: 'Gray', lat: 36.4184, lon: -82.4726, county: 'washington', labelDx: -8, labelDy: 6, labelAnchor: 'end' },
   { name: 'Boone’s Creek', lat: 36.3656, lon: -82.4141, county: 'washington', labelDx: -10, labelDy: 14, labelAnchor: 'end' }
 ];
+const GREENE_CITIES = ['Greeneville', 'Tusculum', 'Mosheim', 'Baileyton', 'Chuckey'];
+const WASHINGTON_CITIES = ['Johnson City', 'Jonesborough', 'Oak Grove', 'Gray', 'Boone’s Creek'];
 
 const parseCsvPoints = (content: string): GeoPoint[] =>
   content
@@ -69,6 +72,7 @@ const getBounds = (points: Array<{ x: number; y: number }>) => {
 export const ServiceAreaPage = () => {
   const [greenePoints, setGreenePoints] = useState<GeoPoint[]>([]);
   const [washingtonPoints, setWashingtonPoints] = useState<GeoPoint[]>([]);
+  const [hoveredCity, setHoveredCity] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -163,12 +167,17 @@ export const ServiceAreaPage = () => {
     };
   }, [greenePoints, washingtonPoints]);
 
+  const hoveredCounty = useMemo(() => {
+    if (!hoveredCity) return null;
+    return CITY_MARKERS.find((city) => city.name === hoveredCity)?.county ?? null;
+  }, [hoveredCity]);
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <PublicHeader />
       <main className="flex-1">
         <section className="relative overflow-hidden section-surface">
-          <div className="relative mx-auto max-w-6xl px-6 py-16">
+          <div className="relative mx-auto max-w-6xl px-6 py-12">
             <Reveal>
               <div className="inline-flex items-center gap-3">
                 <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
@@ -181,27 +190,41 @@ export const ServiceAreaPage = () => {
                 We focus locally so your appointments get faster confirmations and consistent care. Washington County
                 requests are welcome while we expand coverage.
               </p>
+              <div className="mt-6">
+                <Link to="/book" className="button">
+                  Request a Cleaning
+                </Link>
+              </div>
             </Reveal>
           </div>
         </section>
 
         <section className="section-muted">
-          <div className="mx-auto max-w-6xl px-6 py-16">
+          <div className="mx-auto max-w-6xl px-6 py-10">
             <Reveal>
               <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
                 <div className="rounded-3xl bg-gradient-to-br from-[#022645] via-[#3b6c95] to-[#86AA60] p-[1.5px] shadow-[0_18px_38px_rgba(2,38,69,0.16)]">
                   <div className="rounded-[calc(1.5rem-1.5px)] bg-white p-6">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">
-                      Primary coverage
-                    </p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Coverage Area</p>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold text-brand-700">
+                      <button
+                        type="button"
+                        aria-pressed="true"
+                        className="inline-flex items-center gap-2 rounded-full border border-brand-700 bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(2,38,69,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(2,38,69,0.34)]"
+                      >
                         Greene County
-                      </span>
-                      <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold text-brand-700">
+                        <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+                          Primary
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed="false"
+                        className="inline-flex items-center rounded-full border border-brand-300 bg-white px-4 py-2 text-sm font-semibold text-brand-700 shadow-[0_4px_12px_rgba(2,38,69,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-[0_8px_18px_rgba(2,38,69,0.2)]"
+                      >
                         Washington County
-                      </span>
+                      </button>
                     </div>
                   </div>
                   <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_18px_rgba(2,38,69,0.08)]">
@@ -229,7 +252,11 @@ export const ServiceAreaPage = () => {
                             d={mapGeometry.washingtonPath}
                             fill="none"
                             stroke={COUNTY_STROKE}
-                            strokeWidth="1.5"
+                            strokeWidth={hoveredCounty === 'washington' ? '1.9' : '1.5'}
+                            style={{
+                              filter:
+                                hoveredCounty === 'washington' ? 'drop-shadow(0 0 6px rgba(2,38,69,0.28))' : undefined
+                            }}
                           />
                         </>
                       ) : null}
@@ -251,37 +278,52 @@ export const ServiceAreaPage = () => {
                             d={mapGeometry.greenePath}
                             fill="none"
                             stroke={COUNTY_STROKE}
-                            strokeWidth="1.5"
+                            strokeWidth={hoveredCounty === 'greene' ? '1.9' : '1.5'}
+                            style={{
+                              filter: hoveredCounty === 'greene' ? 'drop-shadow(0 0 6px rgba(2,38,69,0.28))' : undefined
+                            }}
                           />
                         </>
                       ) : null}
-                      {mapGeometry.cityMarkers.map((city) => (
+                      {mapGeometry.cityMarkers.map((city) => {
+                        const isHovered = hoveredCity === city.name;
+                        return (
                         <g key={city.name}>
+                          {isHovered ? (
+                            <circle
+                              cx={city.x}
+                              cy={city.y}
+                              r="7"
+                              fill={city.county === 'washington' ? '#022645' : '#013662'}
+                              opacity="0.14"
+                            />
+                          ) : null}
                           <circle
                             cx={city.x}
                             cy={city.y}
-                            r="2.8"
-                            fill={city.county === 'washington' ? '#022645' : '#013662'}
+                            r={isHovered ? '4.2' : '2.8'}
+                            fill={isHovered ? '#013662' : city.county === 'washington' ? '#022645' : '#013662'}
                           />
                           <text
                             x={city.x + city.labelDx}
                             y={city.y + city.labelDy}
                             textAnchor={city.labelAnchor}
-                            fill="#013662"
+                            fill={isHovered ? '#022645' : '#013662'}
                             fontSize="11"
-                            fontWeight="600"
+                            fontWeight={isHovered ? '700' : '600'}
                             fontFamily="Plus Jakarta Sans, sans-serif"
                           >
                             {city.name}
                           </text>
                         </g>
-                      ))}
+                        );
+                      })}
                     </svg>
                   </div>
                   </div>
                 </div>
                 <div>
-                  <h2 className="section-title">Primary coverage</h2>
+                  <h2 className="section-title">Coverage Area</h2>
                   <p className="mt-3 text-slate-600">
                     We prioritize Greene County and nearby areas so we can keep schedules consistent and response
                     times fast. If you are just outside the map, reach out and we will try to fit you in.
@@ -289,38 +331,76 @@ export const ServiceAreaPage = () => {
                   <div className="mt-6">
                     <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Cities and communities</p>
                     <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft">
+                      <div
+                        className={`rounded-2xl border bg-white p-4 shadow-soft transition-all duration-200 ${
+                          hoveredCounty === 'greene'
+                            ? 'border-brand-300 shadow-[0_12px_28px_rgba(2,38,69,0.16)]'
+                            : 'border-slate-200'
+                        }`}
+                      >
                         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">Greene County</p>
                         <div className="mt-3 grid gap-2">
-                          {['Greeneville', 'Tusculum', 'Mosheim', 'Baileyton', 'Chuckey'].map((city) => (
-                            <div
+                          {GREENE_CITIES.map((city) => (
+                            <button
+                              type="button"
                               key={city}
-                              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700"
+                              onMouseEnter={() => setHoveredCity(city)}
+                              onMouseLeave={() => setHoveredCity(null)}
+                              onFocus={() => setHoveredCity(city)}
+                              onBlur={() => setHoveredCity(null)}
+                              className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm font-semibold transition-all duration-200 ${
+                                hoveredCity === city
+                                  ? 'border-brand-400 bg-white text-brand-700 shadow-[0_10px_20px_rgba(2,38,69,0.14)]'
+                                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-brand-300 hover:bg-white hover:shadow-[0_8px_16px_rgba(2,38,69,0.1)]'
+                              }`}
                             >
                               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
                                 <MapPinIcon className="h-3.5 w-3.5" />
                               </span>
                               {city}
-                            </div>
+                            </button>
                           ))}
                         </div>
                       </div>
-                      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft">
+                      <div
+                        className={`rounded-2xl border bg-white p-4 shadow-soft transition-all duration-200 ${
+                          hoveredCounty === 'washington'
+                            ? 'border-brand-300 shadow-[0_12px_28px_rgba(2,38,69,0.16)]'
+                            : 'border-slate-200'
+                        }`}
+                      >
                         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">Washington County</p>
                         <div className="mt-3 grid gap-2">
-                          {['Johnson City', 'Jonesborough', 'Oak Grove', 'Gray', 'Boone’s Creek'].map((city) => (
-                            <div
+                          {WASHINGTON_CITIES.map((city) => (
+                            <button
+                              type="button"
                               key={city}
-                              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700"
+                              onMouseEnter={() => setHoveredCity(city)}
+                              onMouseLeave={() => setHoveredCity(null)}
+                              onFocus={() => setHoveredCity(city)}
+                              onBlur={() => setHoveredCity(null)}
+                              className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm font-semibold transition-all duration-200 ${
+                                hoveredCity === city
+                                  ? 'border-brand-400 bg-white text-brand-700 shadow-[0_10px_20px_rgba(2,38,69,0.14)]'
+                                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-brand-300 hover:bg-white hover:shadow-[0_8px_16px_rgba(2,38,69,0.1)]'
+                              }`}
                             >
                               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
                                 <MapPinIcon className="h-3.5 w-3.5" />
                               </span>
                               {city}
-                            </div>
+                            </button>
                           ))}
                         </div>
                       </div>
+                    </div>
+                    <div className="mt-4 rounded-2xl border border-brand-200/70 bg-gradient-to-r from-brand-700/[0.04] to-[#86AA60]/[0.08] p-4 shadow-soft">
+                      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-700">
+                        More areas by request
+                      </p>
+                      <p className="mt-2 text-sm font-medium text-slate-700">
+                        Also serving nearby areas: Afton • Midway • Limestone • Telford • Chuckey
+                      </p>
                     </div>
                     <p className="mt-3 text-xs text-slate-500">
                       Serving Greene County and Washington County communities by request.
