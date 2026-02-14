@@ -3,14 +3,9 @@ export const PublicFooter = () => {
     <footer className="border-t border-brand-800 bg-brand-700">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 text-sm text-brand-100 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
-          <div className="flex items-center gap-3">
-            <img
-              src="/clean-sweep-logo-512.png"
-              alt="Clean Sweep logo"
-              className="h-10 w-10 rounded-full bg-white p-1"
-            />
+          <div className="flex items-center">
             <div>
-              <p className="font-display text-lg text-white">Clean Sweep</p>
+              <p className="font-display text-lg text-white">Rise &amp; Shine Housekeeping</p>
               <p className="text-xs text-brand-200">Residential & light commercial cleaning</p>
             </div>
           </div>
@@ -46,8 +41,8 @@ export const PublicFooter = () => {
           <a href="tel:+14234701429" className="text-sm text-brand-100 transition hover:text-white">
             (423) 470-1429
           </a>
-          <a href="mailto:hello@cleansweep-tn.com" className="text-sm text-brand-100 transition hover:text-white">
-            hello@cleansweep-tn.com
+          <a href="mailto:hello@riseandshinetn.com" className="text-sm text-brand-100 transition hover:text-white">
+            hello@riseandshinetn.com
           </a>
           <div className="mt-2 text-sm text-brand-100">
             <span className="text-xs uppercase tracking-[0.28em] text-brand-200">Social</span>
@@ -89,7 +84,7 @@ export const PublicFooter = () => {
       </div>
       <div className="border-t border-brand-800/80">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-4 text-xs text-brand-200 md:flex-row">
-          <p>© {new Date().getFullYear()} Clean Sweep. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Rise &amp; Shine Housekeeping. All rights reserved.</p>
           <p>Questions? Call or text anytime.</p>
         </div>
       </div>

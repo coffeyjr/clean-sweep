@@ -5,9 +5,9 @@ const resendKey = Deno.env.get('RESEND_API_KEY') ?? '';
 const supabaseUrl = Deno.env.get('PROJECT_URL') ?? '';
 const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY') ?? '';
 const ownerEmail = Deno.env.get('OWNER_EMAIL') ?? '';
-const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'bookings@cleansweep-tn.com';
-const replyToEmail = Deno.env.get('REPLY_TO_EMAIL') ?? 'hello@cleansweep-tn.com';
-const contactEmail = Deno.env.get('CONTACT_EMAIL') ?? 'hello@cleansweep-tn.com';
+const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'hello@riseandshinetn.com';
+const replyToEmail = Deno.env.get('REPLY_TO_EMAIL') ?? 'hello@riseandshinetn.com';
+const contactEmail = Deno.env.get('CONTACT_EMAIL') ?? 'hello@riseandshinetn.com';
 const siteUrl = Deno.env.get('SITE_URL') ?? '';
 const googleReviewUrl = Deno.env.get('GOOGLE_REVIEW_URL') ?? '';
 const facebookReviewUrl = Deno.env.get('FACEBOOK_REVIEW_URL') ?? '';
@@ -151,7 +151,6 @@ serve(async (req) => {
     const manageLink = booking.manage_token && siteUrl ? `${siteUrl}/manage?token=${booking.manage_token}` : '';
     const canManage = Boolean(manageLink) && booking.status !== 'completed';
 
-    const logoUrl = siteUrl ? `${siteUrl}/clean-sweep-logo-512.png` : '';
     const emailShell = (
       title: string,
       body: string,
@@ -162,9 +161,8 @@ serve(async (req) => {
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e5e7eb;">
           <div style="padding:22px 26px;background:#013662;color:#ffffff;">
             <div style="display:flex;align-items:center;gap:12px;">
-              ${logoUrl ? `<img src="${logoUrl}" alt="Clean Sweep" style="width:40px;height:40px;border-radius:999px;background:#ffffff;padding:4px;object-fit:contain;" />` : ''}
               <div>
-                <div style="font-size:18px;font-weight:700;letter-spacing:0.4px;">Clean Sweep</div>
+                <div style="font-size:18px;font-weight:700;letter-spacing:0.4px;">Rise &amp; Shine Housekeeping</div>
                 <div style="font-size:12px;color:#dbe7f1;margin-top:2px;">Dust Bunnies Don&apos;t Have A Prayer</div>
               </div>
             </div>
@@ -180,7 +178,7 @@ serve(async (req) => {
             })()}
           </div>
           <div style="padding:14px 26px;background:#f8fafc;font-size:12px;color:#6b7280;">
-            Clean Sweep | (423) 470-1429 | ${contactEmail}
+            Rise &amp; Shine Housekeeping | (423) 470-1429 | ${contactEmail}
           </div>
         </div>
       </div>
@@ -277,7 +275,7 @@ serve(async (req) => {
 
           await sendEmail({
             to: booking.email,
-            subject: 'Thank you for choosing Clean Sweep',
+            subject: 'Thank you for choosing Rise & Shine Housekeeping',
             html: emailShell(
               'Thanks for having us',
               `

@@ -1,4 +1,4 @@
-# Clean Sweep Booking App
+# Rise & Shine Housekeeping Booking App
 
 A complete Vite + React + TypeScript + Tailwind app for a small cleaning company.
 
@@ -249,7 +249,7 @@ create unique index if not exists bookings_unique_date_time
 ### 1) Create a Resend account
 1. Sign up at Resend and verify a sending domain (recommended).
 2. Copy your API key.
-3. Set a sending address on your verified domain (example: `bookings@cleansweep-tn.com`).
+3. Set a sending address on your verified domain (example: `hello@riseandshinetn.com`).
 
 ### 2) Configure the Edge Function
 Environment variables (see `supabase/functions/.env.example`):

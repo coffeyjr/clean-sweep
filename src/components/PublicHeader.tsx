@@ -50,13 +50,10 @@ export const PublicHeader = () => {
   return (
     <header className="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-100">
       <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center px-6 py-5">
-        <Link to="/" className="flex items-center gap-3">
-          <img
-            src="/clean-sweep-logo-512.png"
-            alt="Clean Sweep logo"
-            className="h-10 w-10 rounded-full object-contain"
-          />
-          <span className="font-display text-lg leading-none text-ink sm:text-[1.4rem]">Clean Sweep</span>
+        <Link to="/" className="flex items-center">
+          <span className="font-display text-lg leading-none text-ink sm:text-[1.4rem]">
+            Rise &amp; Shine Housekeeping
+          </span>
         </Link>
         <nav className="hidden items-center justify-center gap-1 text-sm font-semibold tracking-[0.02em] md:flex">
           <NavLink to="/" className={navLinkClass}>

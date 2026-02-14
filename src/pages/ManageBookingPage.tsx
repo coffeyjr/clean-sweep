@@ -320,7 +320,7 @@ export const ManageBookingPage = () => {
                     : booking.status === 'in_progress'
                     ? 'In progress. We’re taking care of the cleaning now.'
                     : booking.status === 'completed'
-                    ? 'Completed. Thanks for choosing Clean Sweep!'
+                    ? 'Completed. Thanks for choosing Rise & Shine Housekeeping!'
                     : onsiteRequired && booking.onsite_eval_date
                     ? `Onsite evaluation scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
                         booking.onsite_eval_time_window ? ` (${booking.onsite_eval_time_window})` : ''
@@ -422,7 +422,7 @@ export const ManageBookingPage = () => {
                         ) : (
                           <>
                             <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 text-xs text-slate-600">
-                              By approving, you authorize Clean Sweep to perform the agreed cleaning during the
+                              By approving, you authorize Rise &amp; Shine Housekeeping to perform the agreed cleaning during the
                               scheduled window, understand cancellations require at least 24-hour notice, and agree
                               to pay the final price shown. If access instructions change, please notify us before
                               the appointment.

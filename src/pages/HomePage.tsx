@@ -13,7 +13,7 @@ const testimonials = [
   {
     name: 'Amanda Wright',
     quote:
-      'Absolutely the best experience. Dependable and trustworthy. We have 4 dogs and 8 cats, and Clean Sweep treated them like family. Reasonable prices for excellent work. Highly recommend. Get your appointment today. I am already scheduled every two weeks for cleaning. Clean Sweep will book up fast!'
+      'Absolutely the best experience. Dependable and trustworthy. We have 4 dogs and 8 cats, and Rise & Shine Housekeeping treated them like family. Reasonable prices for excellent work. Highly recommend. Get your appointment today. I am already scheduled every two weeks for cleaning. Rise & Shine Housekeeping will book up fast!'
   }
 ];
 
