@@ -91,8 +91,9 @@ const MaintenancePage = () => {
           </svg>
           COMING SOON
         </div>
+        <p className="mt-3 text-xs text-slate-500">Now accepting early bookings.</p>
 
-        <h1 className="mt-6 font-display text-5xl leading-tight text-ink">A Fresh Start Is Coming.</h1>
+        <h1 className="mt-6 font-display text-5xl leading-tight text-ink">Thoughtful Home Care. Launching Soon.</h1>
         <p className="mt-3 font-display text-xl text-slate-700">Rise &amp; Shine Housekeeping</p>
         <p className="mt-4 text-base text-slate-600">Premium home care services in Greeneville, TN.</p>
         <p className="mt-2 text-sm text-slate-600">Thoughtful. Detailed. Reliable.</p>
@@ -103,7 +104,7 @@ const MaintenancePage = () => {
             { title: 'Trusted care', copy: 'Thoughtful, detailed service.' },
             { title: 'Gallery', copy: 'See recent work.' }
           ].map((item) => (
-            <div key={item.title} className="rounded-2xl border border-slate-200/80 bg-white/60 p-4">
+            <div key={item.title} className="maint-feature rounded-2xl border border-slate-200/80 bg-white/60 p-4">
               <p className="font-semibold text-ink">{item.title}</p>
               <p className="mt-1 text-xs text-slate-600">{item.copy}</p>
             </div>
@@ -113,12 +114,12 @@ const MaintenancePage = () => {
         <p className="mt-8 text-sm text-slate-600">Until then, we&apos;re still scheduling by phone and email.</p>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <a className="maint-action" href="tel:+14234701429">
-            <span className="text-slate-500 font-semibold">Call</span>
+          <a className="maint-action maint-action-primary" href="tel:+14234701429">
+            <span className="maint-action-kicker font-semibold">Call now</span>
             (423) 470-1429
           </a>
           <a className="maint-action" href="mailto:sgosnell81317@gmail.com">
-            <span className="text-slate-500 font-semibold">Email</span>
+            <span className="maint-action-kicker text-slate-500 font-semibold">Email</span>
             sgosnell81317@gmail.com
           </a>
           <a
@@ -127,7 +128,7 @@ const MaintenancePage = () => {
             target="_blank"
             rel="noreferrer"
           >
-            <span className="text-slate-500 font-semibold">Updates</span>
+            <span className="maint-action-kicker text-slate-500 font-semibold">Updates</span>
             Facebook
           </a>
         </div>
