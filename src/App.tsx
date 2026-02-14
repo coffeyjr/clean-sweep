@@ -100,7 +100,7 @@ const MaintenancePage = () => {
         <div className="mt-7 grid gap-3 text-left text-sm text-slate-700 sm:grid-cols-3">
           {[
             { title: 'Online booking', copy: 'Request in minutes.' },
-            { title: 'Clear pricing', copy: 'Upfront estimates.' },
+            { title: 'Trusted care', copy: 'Thoughtful, detailed service.' },
             { title: 'Gallery', copy: 'See recent work.' }
           ].map((item) => (
             <div key={item.title} className="rounded-2xl border border-slate-200/80 bg-white/60 p-4">
