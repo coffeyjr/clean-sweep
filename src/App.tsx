@@ -16,14 +16,20 @@ const MaintenancePage = () => {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-amber-50 via-white to-emerald-50 px-6 py-16">
+    <div className="maint-bg relative min-h-screen overflow-hidden px-6 py-16">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute -top-24 left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-amber-200/35 blur-3xl" />
         <div className="absolute -left-24 top-24 h-[420px] w-[420px] rounded-full bg-rose-200/30 blur-3xl" />
         <div className="absolute -bottom-28 right-[-80px] h-[520px] w-[520px] rounded-full bg-emerald-200/30 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto max-w-2xl rounded-[32px] border border-slate-200/70 bg-white/70 px-10 py-12 text-center shadow-[0_20px_60px_rgba(0,0,0,0.06),0_2px_10px_rgba(0,0,0,0.04)] ring-1 ring-amber-200/40 backdrop-blur">
+      <div aria-hidden="true" className="maint-sparkles">
+        {Array.from({ length: 8 }).map((_, index) => (
+          <span key={index} className="sparkle" />
+        ))}
+      </div>
+
+      <div className="maint-enter relative mx-auto max-w-2xl rounded-[32px] border border-slate-200/70 bg-white/70 px-10 py-12 text-center shadow-[0_20px_60px_rgba(0,0,0,0.06),0_2px_10px_rgba(0,0,0,0.04)] ring-1 ring-amber-200/40 backdrop-blur">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-xs font-semibold tracking-[0.2em] text-slate-600">
           <svg
             width="16"
@@ -105,30 +111,25 @@ const MaintenancePage = () => {
         </div>
 
         <p className="mt-8 text-sm text-slate-600">Until then, we&apos;re still scheduling by phone and email.</p>
-        <div className="mt-6 grid gap-3 text-sm text-slate-700">
-          <p>
-            <span className="text-slate-500">Phone:</span>{' '}
-            <a className="font-semibold text-brand-700 hover:underline" href="tel:+14234701429">
-              (423) 470-1429
-            </a>
-          </p>
-          <p>
-            <span className="text-slate-500">Email:</span>{' '}
-            <a className="font-semibold text-brand-700 hover:underline" href="mailto:sgosnell81317@gmail.com">
-              sgosnell81317@gmail.com
-            </a>
-          </p>
-          <p>
-            <span className="text-slate-500">Updates:</span>{' '}
-            <a
-              className="font-semibold text-brand-700 hover:underline"
-              href="https://www.facebook.com/profile.php?id=61586205366259"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Facebook
-            </a>
-          </p>
+
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <a className="maint-action" href="tel:+14234701429">
+            <span className="text-slate-500 font-semibold">Call</span>
+            (423) 470-1429
+          </a>
+          <a className="maint-action" href="mailto:sgosnell81317@gmail.com">
+            <span className="text-slate-500 font-semibold">Email</span>
+            sgosnell81317@gmail.com
+          </a>
+          <a
+            className="maint-action"
+            href="https://www.facebook.com/profile.php?id=61586205366259"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span className="text-slate-500 font-semibold">Updates</span>
+            Facebook
+          </a>
         </div>
       </div>
     </div>
