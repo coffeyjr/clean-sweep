@@ -29,8 +29,8 @@ const MaintenancePage = () => {
           </p>
           <p>
             Email:{' '}
-            <a className="font-semibold text-brand-700 hover:underline" href="mailto:hello@riseandshinetn.com">
-              hello@riseandshinetn.com
+            <a className="font-semibold text-brand-700 hover:underline" href="mailto:sgosnell81317@gmail.com">
+              sgosnell81317@gmail.com
             </a>
           </p>
         </div>
