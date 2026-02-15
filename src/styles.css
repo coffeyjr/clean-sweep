@@ -112,23 +112,6 @@ body {
   will-change: transform, box-shadow;
 }
 
-.maint-action-primary {
-  border-color: rgba(134, 170, 96, 0.65);
-  background: rgba(1, 54, 98, 0.95);
-  color: #ffffff;
-  box-shadow: 0 18px 46px rgba(1, 54, 98, 0.22), 0 2px 10px rgba(0, 0, 0, 0.04);
-}
-
-.maint-action-primary:hover {
-  border-color: rgba(255, 220, 150, 0.7);
-  background: rgba(1, 54, 98, 1);
-  box-shadow: 0 22px 56px rgba(1, 54, 98, 0.28), 0 2px 10px rgba(0, 0, 0, 0.04);
-}
-
-.maint-action-primary .maint-action-kicker {
-  color: rgba(255, 255, 255, 0.78);
-}
-
 .maint-action:hover {
   transform: translateY(-1px);
   box-shadow: 0 18px 46px rgba(15, 23, 42, 0.12);

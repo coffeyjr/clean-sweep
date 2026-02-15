@@ -114,8 +114,8 @@ const MaintenancePage = () => {
         <p className="mt-8 text-sm text-slate-600">Until then, we&apos;re still scheduling by phone and email.</p>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <a className="maint-action maint-action-primary" href="tel:+14234701429">
-            <span className="maint-action-kicker font-semibold">Call now</span>
+          <a className="maint-action" href="tel:+14234701429">
+            <span className="maint-action-kicker text-slate-500 font-semibold">Call now</span>
             (423) 470-1429
           </a>
           <a className="maint-action" href="mailto:sgosnell81317@gmail.com">
