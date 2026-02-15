@@ -48,7 +48,7 @@ export const PublicFooter = () => {
             <span className="text-xs uppercase tracking-[0.28em] text-brand-200">Social</span>
             <div className="mt-3 flex items-center gap-3">
             <a
-              href="https://www.facebook.com/profile.php?id=61586205366259&locale=ne_NP"
+              href="https://www.facebook.com/profile.php?id=61586205366259&locale=en_US"
               aria-label="Facebook"
               className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/20 text-brand-50 transition hover:bg-brand-500/35 hover:text-white"
             >

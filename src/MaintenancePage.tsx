@@ -68,7 +68,7 @@ export const MaintenancePage = () => {
           </a>
           <a
             className="maint-action"
-            href="https://www.facebook.com/profile.php?id=61586205366259&locale=ne_NP"
+            href="https://www.facebook.com/profile.php?id=61586205366259&locale=en_US"
             target="_blank"
             rel="noreferrer"
           >
