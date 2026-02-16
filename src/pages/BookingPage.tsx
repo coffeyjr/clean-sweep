@@ -141,7 +141,7 @@ export const BookingPage = () => {
       id: 'preview-booking-id',
       created_at: now.toISOString(),
       full_name: 'Preview Customer',
-      email: 'preview@example.com',
+      email: 'hello@riseandshinetn.com',
       phone: '(423) 555-0123',
       address: '123 Main St',
       city: 'Greeneville',
@@ -683,7 +683,7 @@ export const BookingPage = () => {
         'PRODID:-//CleanSweep//Booking//EN',
         'CALSCALE:GREGORIAN',
         'BEGIN:VEVENT',
-        `UID:${confirmation.id}@cleansweep`,
+        `UID:${confirmation.id}@riseandshinehousekeeping`,
         `DTSTAMP:${nowStamp}`,
         `DTSTART:${formatCalendarDate(eventStart)}`,
         `DTEND:${formatCalendarDate(eventEnd)}`,
@@ -909,13 +909,13 @@ export const BookingPage = () => {
                   </a>
                   <a
                     className="flex items-center gap-2 font-medium text-ink underline-offset-4 hover:underline"
-                    href="mailto:hello@cleansweep-tn.com"
+                    href="mailto:hello@riseandshinetn.com"
                   >
                     <svg viewBox="0 0 24 24" className="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth="2">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16v12H4z" />
                       <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
                     </svg>
-                    hello@cleansweep-tn.com
+                    hello@riseandshinetn.com
                   </a>
                   <div className="flex items-center gap-2 text-slate-600">
                     <svg viewBox="0 0 24 24" className="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1094,7 +1094,7 @@ export const BookingPage = () => {
                     type="email"
                     value={form.email}
                     onChange={(event) => updateField('email', event.target.value)}
-                    placeholder="jamie@email.com"
+                    placeholder="hello@riseandshinetn.com"
                   />
                   {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email}</p>}
                 </div>

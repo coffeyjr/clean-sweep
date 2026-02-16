@@ -15,11 +15,11 @@ export const DashboardHeader = () => {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link to="/dashboard" className="flex min-w-0 items-center gap-3">
           <img
-            src="/clean-sweep-logo-512.png"
-            alt="Clean Sweep logo"
+            src="/rise-and-shine-logo-512.png"
+            alt="Rise & Shine Housekeeping logo"
             className="h-9 w-9 rounded-full object-contain"
           />
-          <span className="min-w-0 truncate font-display text-2xl text-ink">Clean Sweep Admin</span>
+          <span className="min-w-0 truncate font-display text-2xl text-ink">Rise & Shine Housekeeping Admin</span>
         </Link>
         <button className="button-outline w-full sm:w-auto" onClick={handleLogout}>
           Log out

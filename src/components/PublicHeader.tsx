@@ -52,12 +52,12 @@ export const PublicHeader = () => {
       <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center px-4 py-4 sm:px-6 sm:py-5">
         <Link to="/" className="flex min-w-0 items-center gap-3">
           <img
-            src="/clean-sweep-logo-512.png"
-            alt="Clean Sweep logo"
+            src="/rise-and-shine-logo-512.png"
+            alt="Rise & Shine Housekeeping logo"
             className="h-10 w-10 rounded-full object-contain"
           />
           <span className="max-w-[160px] truncate font-display text-lg leading-none text-ink sm:max-w-none sm:text-[1.4rem]">
-            Clean Sweep
+            Rise & Shine Housekeeping
           </span>
         </Link>
         <nav className="hidden items-center justify-center gap-1 text-sm font-semibold tracking-[0.02em] md:flex">

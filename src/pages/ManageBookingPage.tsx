@@ -1181,14 +1181,14 @@ export const ManageBookingPage = () => {
                       Call/Text (423) 470-1429
                     </a>
                     <a
-                      href="mailto:hello@cleansweep-tn.com"
+                      href="mailto:hello@riseandshinetn.com"
                       className="inline-flex items-center gap-2 font-medium text-ink underline-offset-4 hover:underline"
                     >
                       <svg viewBox="0 0 24 24" className="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth="2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16v12H4V6Z" />
                         <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
                       </svg>
-                      hello@cleansweep-tn.com
+                      hello@riseandshinetn.com
                     </a>
                   </div>
                 </div>

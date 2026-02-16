@@ -68,8 +68,8 @@ export const LoginPage = () => {
           <div className="card admin-auth-card p-8">
             <div className="flex flex-col items-center text-center">
               <img
-                src="/clean-sweep-logo-512.png"
-                alt="Clean Sweep logo"
+                src="/rise-and-shine-logo-512.png"
+                alt="Rise & Shine Housekeeping logo"
                 className="h-12 w-12 rounded-full border border-slate-200 bg-white object-contain shadow-sm"
               />
               <p className="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-brand-600">Owner Portal</p>

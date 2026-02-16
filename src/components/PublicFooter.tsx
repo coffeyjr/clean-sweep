@@ -5,12 +5,12 @@ export const PublicFooter = () => {
         <div>
           <div className="flex items-center gap-3">
             <img
-              src="/clean-sweep-logo-512.png"
-              alt="Clean Sweep logo"
+              src="/rise-and-shine-logo-512.png"
+              alt="Rise & Shine Housekeeping logo"
               className="h-10 w-10 rounded-full bg-white p-1"
             />
             <div>
-              <p className="font-display text-lg text-white">Clean Sweep</p>
+              <p className="font-display text-lg text-white">Rise & Shine Housekeeping</p>
               <p className="text-xs text-brand-200">Residential & light commercial cleaning</p>
             </div>
           </div>
@@ -73,7 +73,7 @@ export const PublicFooter = () => {
             </span>
             (423) 470-1429
           </a>
-          <a href="mailto:hello@cleansweep-tn.com" className="icon-hover inline-flex items-center gap-2 text-sm text-brand-100 transition hover:text-white">
+          <a href="mailto:hello@riseandshinetn.com" className="icon-hover inline-flex items-center gap-2 text-sm text-brand-100 transition hover:text-white">
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-500/20 text-brand-50">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="micro-icon">
                 <path
@@ -91,7 +91,7 @@ export const PublicFooter = () => {
                 />
               </svg>
             </span>
-            hello@cleansweep-tn.com
+            hello@riseandshinetn.com
           </a>
           <div className="mt-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-200">Business Hours</p>
@@ -137,7 +137,7 @@ export const PublicFooter = () => {
       </div>
       <div className="border-t border-white/12 bg-brand-800/35">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-2.5 text-xs text-brand-200 md:flex-row">
-          <p>© {new Date().getFullYear()} Clean Sweep. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Rise & Shine Housekeeping. All rights reserved.</p>
           <a href="tel:+14234701429" className="text-brand-100 transition hover:text-white">
             Questions? Call or text anytime.
           </a>
