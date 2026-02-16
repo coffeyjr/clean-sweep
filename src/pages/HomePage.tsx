@@ -259,7 +259,7 @@ export const HomePage = () => {
                 ].map((item, index) => (
                   <Reveal key={item.title} delay={index * 80}>
                     <div className="group flex items-center gap-3 rounded-2xl border border-brand-100 bg-gradient-to-br from-white to-brand-700/[0.03] px-4 py-4 shadow-soft transition-all duration-200 hover:border-brand-300 hover:shadow-[0_14px_28px_rgba(2,38,69,0.12)]">
-                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-700/10 text-brand-700 transition-transform duration-200 group-hover:scale-105">
+                      <span className="inline-flex h-12 w-12 shrink-0 aspect-square items-center justify-center rounded-full bg-brand-700/10 text-brand-700 transition-transform duration-200 group-hover:scale-105">
                         {item.icon}
                       </span>
                       <div>
