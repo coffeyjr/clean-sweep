@@ -465,7 +465,7 @@ export const ServicesPage = () => {
               </button>
             </div>
 
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="mt-6 grid gap-4">
               <div>
                 <label className="label">Service type</label>
                 <select
@@ -537,7 +537,7 @@ export const ServicesPage = () => {
                 </p>
               </div>
               {quoteHasPets === 'yes' ? (
-                <div className="md:col-span-2">
+                <div>
                   <label className="label">Pets in the home</label>
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div>
@@ -586,7 +586,7 @@ export const ServicesPage = () => {
                   </div>
                 </div>
               ) : null}
-              <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 md:col-span-2">
+              <div className="rounded-xl border border-brand-100 bg-brand-50 p-4">
                 <p className="text-sm text-brand-700">Estimated range</p>
                 <p
                   className={`mt-2 text-2xl font-semibold text-ink transition-all duration-300 ${
