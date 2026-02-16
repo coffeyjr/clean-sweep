@@ -448,8 +448,8 @@ export const ServicesPage = () => {
 
       {showQuote && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
-          <Reveal>
-          <div className="card w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
+          <Reveal className="w-[min(92vw,28rem)]">
+          <div className="card max-h-[90vh] overflow-y-auto p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-xl font-semibold text-ink">Instant quote estimate</h3>
