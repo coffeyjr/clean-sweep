@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
@@ -34,6 +34,9 @@ export const ServicesPage = () => {
   const [quotePetCats, setQuotePetCats] = useState('');
   const [quotePetOther, setQuotePetOther] = useState('');
   const [quotePetOtherDetails, setQuotePetOtherDetails] = useState('');
+  const [quoteEstimateAnimating, setQuoteEstimateAnimating] = useState(false);
+  const [quoteAnimatedEstimate, setQuoteAnimatedEstimate] = useState({ estimate: 0, low: 0, high: 0 });
+  const quoteAnimatedEstimateRef = useRef({ estimate: 0, low: 0, high: 0 });
 
   const quote = (() => {
     const perBed = 25;
@@ -78,6 +81,46 @@ export const ServicesPage = () => {
     const high = estimate * 1.1;
     return { estimate, low, high };
   })();
+
+  useEffect(() => {
+    if (quote.estimate <= 0) {
+      quoteAnimatedEstimateRef.current = { estimate: 0, low: 0, high: 0 };
+      setQuoteAnimatedEstimate({ estimate: 0, low: 0, high: 0 });
+      setQuoteEstimateAnimating(false);
+      return;
+    }
+
+    const from = quoteAnimatedEstimateRef.current;
+    const to = { estimate: Math.round(quote.estimate), low: Math.round(quote.low), high: Math.round(quote.high) };
+
+    if (from.estimate === to.estimate && from.low === to.low && from.high === to.high) return;
+
+    setQuoteEstimateAnimating(true);
+    const start = window.performance.now();
+    const duration = 320;
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - elapsed) ** 3;
+      const next = {
+        estimate: Math.round(from.estimate + (to.estimate - from.estimate) * eased),
+        low: Math.round(from.low + (to.low - from.low) * eased),
+        high: Math.round(from.high + (to.high - from.high) * eased)
+      };
+      quoteAnimatedEstimateRef.current = next;
+      setQuoteAnimatedEstimate(next);
+
+      if (elapsed < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setQuoteEstimateAnimating(false);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [quote.estimate, quote.low, quote.high]);
 
   const quoteIncludedByService: Record<
     string,
@@ -404,7 +447,8 @@ export const ServicesPage = () => {
       <PublicFooter />
 
       {showQuote && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
+          <Reveal>
           <div className="card w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -544,8 +588,12 @@ export const ServicesPage = () => {
               ) : null}
               <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 md:col-span-2">
                 <p className="text-sm text-brand-700">Estimated range</p>
-                <p className="mt-2 text-2xl font-semibold text-ink">
-                  ${Math.round(quote.low)} – ${Math.round(quote.high)}
+                <p
+                  className={`mt-2 text-2xl font-semibold text-ink transition-all duration-300 ${
+                    quoteEstimateAnimating ? 'translate-y-[-2px] opacity-75' : 'translate-y-0 opacity-100'
+                  }`}
+                >
+                  ${quoteAnimatedEstimate.low} – ${quoteAnimatedEstimate.high}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">Estimate updates as you fill in details</p>
               </div>
@@ -600,6 +648,7 @@ export const ServicesPage = () => {
               </button>
             </div>
           </div>
+          </Reveal>
         </div>
       )}
     </div>
