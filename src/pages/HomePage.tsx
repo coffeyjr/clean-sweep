@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
@@ -73,6 +73,15 @@ export const HomePage = () => {
     testimonials.slice(index * reviewsPerSlide, index * reviewsPerSlide + reviewsPerSlide)
   );
   const [activeSlide, setActiveSlide] = useState(0);
+  const mobileReviewsRef = useRef<HTMLDivElement | null>(null);
+  const [activeMobileReview, setActiveMobileReview] = useState(0);
+
+  const scrollToMobileReview = (index: number) => {
+    const container = mobileReviewsRef.current;
+    if (!container) return;
+    const clampedIndex = Math.max(0, Math.min(index, testimonials.length - 1));
+    container.scrollTo({ left: container.clientWidth * clampedIndex, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -332,7 +341,77 @@ export const HomePage = () => {
             </Reveal>
             <div className="mt-8 bg-transparent">
               <Reveal>
-                <div className="relative overflow-hidden bg-transparent">
+                <div className="relative overflow-hidden bg-transparent md:hidden">
+                  <div
+                    ref={mobileReviewsRef}
+                    className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    onScroll={(event) => {
+                      const element = event.currentTarget;
+                      const width = element.clientWidth || 1;
+                      const index = Math.round(element.scrollLeft / width);
+                      if (index !== activeMobileReview) {
+                        setActiveMobileReview(index);
+                      }
+                    }}
+                  >
+                    {testimonials.map((item) => (
+                      <div key={`mobile-${item.name}`} className="w-full shrink-0 snap-center pr-1">
+                        <div className="relative flex h-[320px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6">
+                          <span className="pointer-events-none absolute -right-1 top-1 text-6xl font-serif leading-none text-brand-200/35">
+                            “
+                          </span>
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="text-xs font-semibold tracking-[0.18em] text-[#86AA60]">
+                              {'★'.repeat(item.rating)}
+                            </p>
+                            <div className="flex items-center gap-2 text-xs text-slate-500">
+                              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
+                                {item.source === 'Google' ? 'G' : 'f'}
+                              </span>
+                              <span>{item.source}</span>
+                              <span>•</span>
+                              <span>{item.date}</span>
+                            </div>
+                          </div>
+                          <p
+                            className="mt-3 flex-1 overflow-hidden text-sm text-slate-600"
+                            style={{
+                              display: '-webkit-box',
+                              WebkitLineClamp: 6,
+                              WebkitBoxOrient: 'vertical'
+                            }}
+                          >
+                            “{item.quote}”
+                          </p>
+                          <div className="mt-4 flex items-end justify-between gap-3">
+                            <div>
+                              <p className="text-sm font-semibold text-ink">{item.name}</p>
+                              <p className="text-xs font-medium text-slate-500">{item.town}</p>
+                            </div>
+                            {item.verified ? (
+                              <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-emerald-800">
+                                Verified customer
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex items-center justify-center gap-2">
+                    {testimonials.map((_, index) => (
+                      <button
+                        key={`mobile-dot-${index}`}
+                        type="button"
+                        onClick={() => scrollToMobileReview(index)}
+                        className={`h-2.5 rounded-full transition-all ${activeMobileReview === index ? 'w-6 bg-brand-700' : 'w-2.5 bg-brand-200 hover:bg-brand-400'}`}
+                        aria-label={`Show review ${index + 1}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="relative hidden overflow-hidden bg-transparent md:block">
                   <div
                     className="flex transition-transform duration-500 ease-out"
                     style={{ transform: `translateX(-${activeSlide * 100}%)` }}
@@ -389,7 +468,7 @@ export const HomePage = () => {
                     ))}
                   </div>
                 </div>
-                <div className="mt-4 flex items-center justify-between">
+                <div className="mt-4 hidden items-center justify-between md:flex">
                   <div className="flex items-center gap-2">
                     {reviewSlides.map((_, index) => (
                       <button
