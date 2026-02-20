@@ -76,6 +76,29 @@ create unique index if not exists bookings_unique_date_time
 ### Apply incremental migrations
 If you're setting up an existing Supabase project, also run the SQL files in `supabase/migrations/` (these add newer columns used by the UI and Edge Functions).
 
+### Verify booking columns used by the UI
+Run this check in the Supabase SQL editor to confirm required columns exist:
+
+```sql
+select column_name
+from information_schema.columns
+where table_schema = 'public'
+  and table_name = 'bookings'
+  and column_name in (
+    'product_sensitivity',
+    'product_sensitivity_details',
+    'onsite_eval_date',
+    'onsite_eval_time_window',
+    'onsite_eval_required',
+    'approval_requested_at',
+    'final_price_approved',
+    'final_price_approved_at'
+  )
+order by column_name;
+```
+
+Expected: all listed column names are returned. If any are missing, run the SQL files in `supabase/migrations/`.
+
 ### Create the `booked_slots` availability table
 This table exposes only date + time window so the public booking form can hide unavailable slots.
 
