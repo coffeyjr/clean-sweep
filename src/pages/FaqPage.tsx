@@ -8,23 +8,23 @@ import { QuestionIcon } from '../components/ListIcons';
 const faqs = [
   {
     q: 'How does the request process work?',
-    a: 'Submit your request online and we will follow up within one business day. We confirm details, complete any needed onsite evaluation, send final price approval when required, and then lock in your cleaning date.'
+    a: 'Submit your request online and we will follow up within one business day. We confirm details, complete any needed onsite evaluation, and then lock in your cleaning date.'
   },
   {
-    q: 'Is the online price an estimate or a final quote?',
-    a: 'The online number is an estimate range. Final pricing is confirmed after review of your request and onsite evaluation when needed.'
+    q: 'How is my service scope confirmed?',
+    a: 'We review your request and confirm service details after review and onsite evaluation when needed.'
   },
   {
     q: 'When is onsite evaluation required?',
     a: 'Onsite evaluation may be required for first-time or one-time requests, and may be skipped for established recurring clients. If needed, we will schedule it directly with you.'
   },
   {
-    q: 'Why do I need to approve and sign the final price?',
-    a: 'Final price approval and signature confirms scope, scheduling, and service terms before we proceed. This protects both you and the owner.'
+    q: 'Why do I need to approve and sign before service?',
+    a: 'Final approval and signature confirms scope, scheduling, and service terms before we proceed. This protects both you and the owner.'
   },
   {
     q: 'Can I reschedule after I approve and sign?',
-    a: 'Once final price approval is signed, date/time changes are locked in the manage link. If you need a change after signing, contact us directly.'
+    a: 'Once final approval is signed, date/time changes are locked in the manage link. If you need a change after signing, contact us directly.'
   },
   {
     q: 'How do I reschedule or cancel before approval?',
@@ -144,7 +144,7 @@ export const FaqPage = () => {
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-600">Need more help?</p>
               <h3 className="mt-3 text-2xl font-semibold text-ink">Still have questions?</h3>
               <p className="mt-2 text-sm text-slate-600">
-                We can walk you through service options, scheduling, and pricing details based on your home.
+                We can walk you through service options, scheduling, and home-specific details.
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <a href="tel:+14234701429" className="button-outline">

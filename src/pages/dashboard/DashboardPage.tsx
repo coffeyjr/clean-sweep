@@ -674,9 +674,6 @@ export const DashboardPage = () => {
             </div>
           ) : (
             bookings.map((booking) => {
-              const estimateRange = booking.estimated_price
-                ? `${Math.round(booking.estimated_price * 0.9)}–${Math.round(booking.estimated_price * 1.1)}`
-                : null;
               const notesParsed = parseStructuredNotes(booking.notes);
               const petSummary =
                 booking.has_pets === null || booking.has_pets === undefined
@@ -706,9 +703,7 @@ export const DashboardPage = () => {
               const nextStep = getNextStep(booking);
               const priceLabel = booking.final_price
                 ? `Final: $${booking.final_price}`
-                : booking.estimated_price
-                  ? `Estimate: $${estimateRange}`
-                  : 'Price: —';
+                : 'Price: —';
 
               return (
                 <div key={booking.id} className="card w-full overflow-hidden p-0 text-left">

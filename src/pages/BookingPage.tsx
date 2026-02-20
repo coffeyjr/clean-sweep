@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
@@ -40,13 +39,7 @@ const recurrenceOptions = [
   { label: 'Bi-monthly', value: 'bimonthly' },
   { label: 'Quarterly', value: 'quarterly' }
 ];
-const addOnOptions = [
-  { value: 'Inside Oven', price: 35 },
-  { value: 'Inside Fridge', price: 30 },
-  { value: 'Interior Windows', price: 45 },
-  { value: 'Laundry Fold', price: 25 },
-  { value: 'Pet Hair Treatment', price: 40 }
-];
+const addOnOptions = ['Inside Oven', 'Inside Fridge', 'Interior Windows', 'Laundry Fold', 'Pet Hair Treatment'];
 
 const formatPhoneInput = (value: string) => {
   const digits = value.replace(/\D/g, '').slice(0, 10);
@@ -79,7 +72,6 @@ const initialState = {
   date: '',
   time_window: '',
   recurrence_pattern: '',
-  estimated_price: '',
   notes: '',
   agreement_accepted: false,
   signature_image: ''
@@ -96,15 +88,11 @@ export const BookingPage = () => {
   const [confirmation, setConfirmation] = useState<Booking | null>(null);
   const [bookedWindows, setBookedWindows] = useState<string[]>([]);
   const [fullyBookedDates, setFullyBookedDates] = useState<Set<string>>(new Set());
-  const [showMobileEstimate, setShowMobileEstimate] = useState(false);
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
-  const [estimateAnimating, setEstimateAnimating] = useState(false);
   const [bookingIdCopied, setBookingIdCopied] = useState(false);
   const [showManageModal, setShowManageModal] = useState(false);
   const [manageTokenInput, setManageTokenInput] = useState('');
-  const [animatedEstimate, setAnimatedEstimate] = useState({ estimate: 0, low: 0, high: 0 });
   const notesRef = useRef<HTMLTextAreaElement | null>(null);
-  const animatedEstimateRef = useRef({ estimate: 0, low: 0, high: 0 });
   const progressSteps = useMemo(
     () => ['Contact', 'Schedule', 'Home', 'Submit'],
     []
@@ -113,20 +101,6 @@ export const BookingPage = () => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
   }, []);
-
-  useEffect(() => {
-    if (!showMobileEstimate) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowMobileEstimate(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [showMobileEstimate]);
 
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -168,9 +142,7 @@ export const BookingPage = () => {
       signature_image: null,
       is_recurring: false,
       recurrence_pattern: null,
-      recurrence_series_id: null,
-      estimated_price: 285,
-      final_price: null
+      recurrence_series_id: null
     });
   }, [searchParams, confirmation]);
 
@@ -197,7 +169,6 @@ export const BookingPage = () => {
     const beds = searchParams.get('beds');
     const baths = searchParams.get('baths');
     const sqft = searchParams.get('sqft');
-    const estimate = searchParams.get('estimate');
     const pets = searchParams.get('pets');
     const dogs = searchParams.get('dogs');
     const cats = searchParams.get('cats');
@@ -210,7 +181,6 @@ export const BookingPage = () => {
       bedrooms: beds ?? prev.bedrooms,
       bathrooms: baths ?? prev.bathrooms,
       square_feet: sqft ?? prev.square_feet,
-      estimated_price: estimate ?? prev.estimated_price,
       has_pets: pets === 'yes' || pets === 'no' ? pets : prev.has_pets,
       pet_dogs: dogs ?? prev.pet_dogs,
       pet_cats: cats ?? prev.pet_cats,
@@ -342,13 +312,6 @@ export const BookingPage = () => {
     return 3;
   }, [contactComplete, scheduleComplete, homeComplete]);
 
-  const estimatePlaceholder = (
-    <div className="mt-2 space-y-2">
-      <div className="h-6 w-40 animate-pulse rounded-md bg-slate-200/80" />
-      <div className="h-3 w-56 animate-pulse rounded bg-slate-200/70" />
-    </div>
-  );
-
   const validate = () => {
     const nextErrors: Record<string, string> = {};
     if (!form.full_name.trim()) nextErrors.full_name = 'Please enter your full name.';
@@ -408,119 +371,7 @@ export const BookingPage = () => {
     return Number.isNaN(value) ? null : value;
   }, [form.bathrooms]);
 
-  const formattedEstimatedPrice = useMemo(() => {
-    if (!form.estimated_price) return null;
-    const value = Number(form.estimated_price);
-    return Number.isNaN(value) ? null : value;
-  }, [form.estimated_price]);
-
   const isRecurring = useMemo(() => form.recurrence_pattern !== '', [form.recurrence_pattern]);
-
-  const estimate = useMemo(() => {
-    const perBed = 25;
-    const perBath = 50;
-    const sqftRateByService: Record<string, number> = {
-      'Standard Clean': 0.15,
-      'Deep Clean': 0.2,
-      'Move In/Out': 0.22,
-      'Office Refresh': 0.15
-    };
-    const baseFeeByService: Record<string, number> = {
-      'Standard Clean': 120,
-      'Deep Clean': 180,
-      'Move In/Out': 200,
-      'Office Refresh': 120
-    };
-    const perSqft = sqftRateByService[form.service_type] ?? 0.15;
-    const baseFee = baseFeeByService[form.service_type] ?? 0;
-    const petBaseFee = 50;
-    const petIncludedCount = 2;
-    const petExtraFee = 10;
-
-    const beds = form.bedrooms.trim() ? Number(form.bedrooms) : 0;
-    const baths = form.bathrooms.trim() ? Number(form.bathrooms) : 0;
-    const sqft = form.square_feet.trim() ? Number(form.square_feet) : 0;
-
-    const safeBeds = Number.isNaN(beds) ? 0 : Math.max(0, beds);
-    const safeBaths = Number.isNaN(baths) ? 0 : Math.max(0, baths);
-    const safeSqft = Number.isNaN(sqft) ? 0 : Math.max(0, sqft);
-    const dogs = form.has_pets === 'yes' && form.pet_dogs.trim() ? Number(form.pet_dogs) : 0;
-    const cats = form.has_pets === 'yes' && form.pet_cats.trim() ? Number(form.pet_cats) : 0;
-    const other = form.has_pets === 'yes' && form.pet_other.trim() ? Number(form.pet_other) : 0;
-    const petCount = [dogs, cats, other].reduce(
-      (sum, value) => sum + (Number.isNaN(value) ? 0 : Math.max(0, value)),
-      0
-    );
-    const petFee =
-      form.has_pets === 'yes'
-        ? petBaseFee + Math.max(0, petCount - petIncludedCount) * petExtraFee
-        : 0;
-    const addOnFee = addOnOptions
-      .filter((option) => selectedAddOns.includes(option.value))
-      .reduce((sum, option) => sum + option.price, 0);
-
-    const base =
-      baseFee +
-      safeBeds * perBed +
-      safeBaths * perBath +
-      safeSqft * perSqft +
-      petFee +
-      addOnFee;
-    const estimateValue = Math.max(0, Math.round(base));
-    const low = Math.round(estimateValue * 0.9);
-    const high = Math.round(estimateValue * 1.1);
-    return { estimate: estimateValue, low, high };
-  }, [
-    form.bedrooms,
-    form.bathrooms,
-    form.square_feet,
-    form.service_type,
-    form.has_pets,
-    form.pet_dogs,
-    form.pet_cats,
-    form.pet_other,
-    selectedAddOns
-  ]);
-
-  useEffect(() => {
-    if (estimate.estimate <= 0) {
-      animatedEstimateRef.current = { estimate: 0, low: 0, high: 0 };
-      setAnimatedEstimate({ estimate: 0, low: 0, high: 0 });
-      setEstimateAnimating(false);
-      return;
-    }
-
-    const from = animatedEstimateRef.current;
-    const to = { estimate: estimate.estimate, low: estimate.low, high: estimate.high };
-
-    if (from.estimate === to.estimate && from.low === to.low && from.high === to.high) return;
-
-    setEstimateAnimating(true);
-    const start = window.performance.now();
-    const duration = 320;
-    let rafId = 0;
-
-    const tick = (now: number) => {
-      const elapsed = Math.min(1, (now - start) / duration);
-      const eased = 1 - (1 - elapsed) ** 3;
-      const next = {
-        estimate: Math.round(from.estimate + (to.estimate - from.estimate) * eased),
-        low: Math.round(from.low + (to.low - from.low) * eased),
-        high: Math.round(from.high + (to.high - from.high) * eased)
-      };
-      animatedEstimateRef.current = next;
-      setAnimatedEstimate(next);
-
-      if (elapsed < 1) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        setEstimateAnimating(false);
-      }
-    };
-
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [estimate.estimate, estimate.low, estimate.high]);
 
   const summaryDate = useMemo(() => {
     if (!form.date) return 'Not selected';
@@ -556,7 +407,6 @@ export const BookingPage = () => {
 
     const bookingId = crypto.randomUUID();
     const recurrenceSeriesId = isRecurring ? bookingId : null;
-    const estimatedPriceValue = estimate.estimate || formattedEstimatedPrice;
     const petDogsValue = form.pet_dogs.trim() ? Number(form.pet_dogs) : null;
     const petCatsValue = form.pet_cats.trim() ? Number(form.pet_cats) : null;
     const petOtherValue = form.pet_other.trim() ? Number(form.pet_other) : null;
@@ -601,9 +451,7 @@ export const BookingPage = () => {
         signature_image: null,
         is_recurring: isRecurring,
         recurrence_pattern: isRecurring ? form.recurrence_pattern : null,
-        recurrence_series_id: recurrenceSeriesId,
-        estimated_price: estimatedPriceValue,
-        final_price: null
+        recurrence_series_id: recurrenceSeriesId
       });
 
     if (error) {
@@ -658,9 +506,7 @@ export const BookingPage = () => {
       signature_image: null,
       is_recurring: isRecurring,
       recurrence_pattern: isRecurring ? form.recurrence_pattern : null,
-      recurrence_series_id: recurrenceSeriesId,
-      estimated_price: estimatedPriceValue,
-      final_price: null
+      recurrence_series_id: recurrenceSeriesId
     });
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     setForm(initialState);
@@ -670,9 +516,6 @@ export const BookingPage = () => {
   };
 
   if (confirmation) {
-    const estimateRange = confirmation.estimated_price
-      ? `${Math.round(confirmation.estimated_price * 0.9)}–${Math.round(confirmation.estimated_price * 1.1)}`
-      : null;
     const noteLines = (confirmation.notes ?? '')
       .split(/\n+/)
       .map((line) => line.trim())
@@ -799,9 +642,6 @@ export const BookingPage = () => {
               Thanks, {confirmation.full_name}! We&apos;ll schedule an onsite evaluation and confirm your appointment
               within one business day.
             </p>
-            <p className="mt-2 text-sm text-slate-500">
-              Your estimate is preliminary. Final pricing is confirmed after the onsite evaluation.
-            </p>
             <div className="mt-6 flex max-w-full items-start justify-between gap-4 rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700">
               <div className="min-w-0">
                 <p className="text-xs uppercase tracking-[0.16em] text-brand-600">Booking ID</p>
@@ -834,7 +674,7 @@ export const BookingPage = () => {
                 {[
                   'We review your request (within 1 business day).',
                   'Confirm details and schedule an onsite evaluation if needed.',
-                  'Finalize the price and lock in your appointment time.'
+                  'Confirm your appointment details and time window.'
                 ].map((step, index) => (
                   <li key={step} className="flex items-start gap-3 text-sm text-slate-700">
                     <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700/10 text-xs font-bold text-brand-700">
@@ -899,11 +739,6 @@ export const BookingPage = () => {
                     ? confirmation.product_sensitivity_details || 'Yes'
                     : 'No'}
                 </p>
-                {estimateRange ? (
-                  <p className="mt-3 inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-base font-semibold text-emerald-800">
-                    Estimated price: ${estimateRange}
-                  </p>
-                ) : null}
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Service Address</p>
@@ -1103,8 +938,8 @@ export const BookingPage = () => {
               <ul className="mt-3 space-y-2">
                 {[
                   'We review your request within one business day.',
-                  'Quick onsite evaluation if needed to finalize pricing.',
-                  'Confirm appointment time and final approved price.'
+                  'Quick onsite evaluation if needed.',
+                  'Confirm appointment details and service window.'
                 ].map((step, index) => (
                   <li key={step} className="flex items-start gap-3 text-sm text-slate-600">
                     <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">
@@ -1361,7 +1196,7 @@ export const BookingPage = () => {
                     placeholder="1800"
                   />
                   <p className="mt-1 text-xs text-slate-500">
-                    Helps us estimate time and supplies accurately.
+                    Helps us plan time and supplies accurately.
                   </p>
                 </div>
                 <div>
@@ -1512,10 +1347,10 @@ export const BookingPage = () => {
                   <label className="label">Optional add-ons</label>
                   <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {addOnOptions.map((option) => {
-                      const checked = selectedAddOns.includes(option.value);
+                      const checked = selectedAddOns.includes(option);
                       return (
                         <label
-                          key={option.value}
+                          key={option}
                           className={`group grid cursor-pointer grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-1 rounded-2xl border px-4 py-3 text-sm transition ${
                             checked
                               ? 'border-brand-300 bg-brand-50 text-brand-700 shadow-sm'
@@ -1529,9 +1364,9 @@ export const BookingPage = () => {
                               checked={checked}
                               onChange={(event) => {
                                 if (event.target.checked) {
-                                  setSelectedAddOns((prev) => [...prev, option.value]);
+                                  setSelectedAddOns((prev) => [...prev, option]);
                                 } else {
-                                  setSelectedAddOns((prev) => prev.filter((item) => item !== option.value));
+                                  setSelectedAddOns((prev) => prev.filter((item) => item !== option));
                                 }
                               }}
                             />
@@ -1553,14 +1388,10 @@ export const BookingPage = () => {
                             </span>
                           </span>
                           <span className="min-w-0">
-                            <span className="block truncate font-semibold leading-snug text-ink">{option.value}</span>
+                            <span className="block truncate font-semibold leading-snug text-ink">{option}</span>
                           </span>
-                          <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-700">
-                            +${option.price}
-                          </span>
-
                           <span className="col-span-2 col-start-2 mt-0.5 block text-xs leading-snug text-slate-600">
-                            Optional add-on — we&apos;ll confirm details before the visit.
+                            Optional add-on request.
                           </span>
                         </label>
                       );
@@ -1608,12 +1439,6 @@ export const BookingPage = () => {
                   <p>Add-ons: {selectedAddOns.length > 0 ? selectedAddOns.join(', ') : 'None'}</p>
                   <p>Contact method: {form.preferred_contact_method || 'No preference'}</p>
                   <p>Home access: {form.home_access_method || 'Not provided'}</p>
-                  <p className="font-semibold text-brand-700">
-                    Estimated range:{' '}
-                    {estimate.estimate > 0
-                      ? `$${animatedEstimate.low} - $${animatedEstimate.high}`
-                      : 'Not enough details yet'}
-                  </p>
                 </div>
               </div>
 
@@ -1698,8 +1523,8 @@ export const BookingPage = () => {
                 <ul className="mt-4 space-y-3">
                   {[
                     'We review your request within one business day.',
-                    'Quick onsite evaluation if needed to finalize pricing.',
-                    'Confirm appointment time and final approved price.'
+                    'Quick onsite evaluation if needed.',
+                    'Confirm appointment details and service window.'
                   ].map((step, index) => (
                     <li key={step} className="flex items-start gap-3 text-sm text-slate-600">
                       <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">
@@ -1712,27 +1537,6 @@ export const BookingPage = () => {
                 <div className="mt-5 rounded-xl border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-700">
                   Payment note: cash or check is typically collected at the time of service.
                 </div>
-                <div className="mt-6 rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700">
-                  <p className="text-xs uppercase tracking-[0.25em] text-brand-600">Estimated price</p>
-                  {estimate.estimate > 0 ? (
-                    <>
-                      <p
-                        className={`mt-2 text-3xl font-semibold text-ink transition-all duration-300 ${
-                          estimateAnimating ? 'translate-y-[-2px] opacity-75' : 'translate-y-0 opacity-100'
-                        }`}
-                      >
-                        ${animatedEstimate.low} – ${animatedEstimate.high}
-                      </p>
-                      <p className="mt-2 text-xs text-slate-600">
-                        Updates live based on service type, beds, baths, square footage, and a $50 pet fee (up to 2
-                        pets) + $10 each additional pet, plus selected add-ons.
-                      </p>
-                    </>
-                  ) : (
-                    estimatePlaceholder
-                  )}
-                  <p className="mt-4 text-xs text-slate-600">Final pricing confirmed after onsite evaluation.</p>
-                </div>
               </div>
             </Reveal>
           </aside>
@@ -1744,27 +1548,8 @@ export const BookingPage = () => {
       <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
         <div className="mx-auto max-w-5xl px-4 pb-4">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-soft backdrop-blur">
-            <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Estimated price</p>
-              <p className="min-w-0 text-sm font-semibold text-ink">
-              <span
-                className={`inline-block transition-all duration-300 ${
-                  estimateAnimating ? 'translate-y-[-1px] opacity-75' : 'translate-y-0 opacity-100'
-                }`}
-              >
-                {estimate.estimate > 0
-                  ? `$${animatedEstimate.low} – $${animatedEstimate.high}`
-                  : 'Add details to see range'}
-              </span>
-              </p>
-              <button
-                type="button"
-                className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 underline-offset-4 hover:underline"
-                onClick={() => setShowMobileEstimate(true)}
-              >
-                View details
-                <span aria-hidden="true">→</span>
-              </button>
+            <div className="min-w-0 text-xs font-semibold uppercase tracking-[0.16em] text-slate-600">
+              Ready to submit your request?
             </div>
 
             <button
@@ -1788,67 +1573,6 @@ export const BookingPage = () => {
           </div>
         </div>
       </div>
-
-      {showMobileEstimate
-        ? createPortal(
-            <div
-              className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Estimate details"
-              onClick={() => setShowMobileEstimate(false)}
-            >
-              <div
-                className="w-full max-w-full rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Estimated price</p>
-                    <p className="mt-2 text-3xl font-semibold text-ink">
-                      {estimate.estimate > 0
-                        ? `$${animatedEstimate.low} – $${animatedEstimate.high}`
-                        : 'Add details to see a range'}
-                    </p>
-                    <p className="mt-2 text-sm text-slate-600">
-                      Updates live based on service type, beds, baths, square footage, pets, and add-ons.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="shrink-0 text-slate-500 transition hover:text-slate-700"
-                    onClick={() => setShowMobileEstimate(false)}
-                    aria-label="Close"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="mt-5 grid max-w-full gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                  <p className="font-medium text-ink">{form.service_type || 'Service not selected'}</p>
-                  <p>
-                    {form.bedrooms || '—'} bed • {form.bathrooms || '—'} bath • {form.square_feet || '—'} sq ft
-                  </p>
-                  <p>Pets: {form.has_pets === 'yes' ? 'Yes' : form.has_pets === 'no' ? 'No' : '—'}</p>
-                  <p className="break-words">
-                    Add-ons: {selectedAddOns.length > 0 ? selectedAddOns.join(', ') : 'None'}
-                  </p>
-                </div>
-
-                <p className="mt-4 text-xs text-slate-500">
-                  Final pricing is confirmed after onsite evaluation (if required).
-                </p>
-
-                <div className="mt-6">
-                  <button type="button" className="button w-full" onClick={() => setShowMobileEstimate(false)}>
-                    Close
-                  </button>
-                </div>
-              </div>
-            </div>,
-            document.body
-          )
-        : null}
     </div>
   );
 };

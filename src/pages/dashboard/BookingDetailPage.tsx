@@ -303,10 +303,6 @@ export const BookingDetailPage = () => {
   const manageLink = booking?.manage_token
     ? `${window.location.origin}/manage?token=${booking.manage_token}`
     : '';
-  const estimateRange =
-    booking?.estimated_price != null
-      ? `${Math.round(booking.estimated_price * 0.9)}–${Math.round(booking.estimated_price * 1.1)}`
-      : null;
   const approvalPending =
     Boolean(booking?.approval_requested_at) &&
     !booking?.final_price_approved &&
@@ -343,8 +339,6 @@ export const BookingDetailPage = () => {
   const priceSummary =
     booking?.final_price != null
       ? `Final $${booking.final_price}${booking.final_price_approved ? '' : ' (pending)'}`
-      : estimateRange
-      ? `Estimate $${estimateRange}`
       : 'Pending';
   const fullAddressSummary =
     booking?.address && booking?.city && booking?.state && booking?.zip
@@ -396,7 +390,7 @@ export const BookingDetailPage = () => {
         </div>
 
         <div className="mt-5 border-t border-slate-100 pt-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="order-1 min-w-0 rounded-xl bg-brand-50 p-5 shadow-sm lg:order-2">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-700">
                 Final price
@@ -409,17 +403,7 @@ export const BookingDetailPage = () => {
               </p>
             </div>
 
-            <div className="order-2 min-w-0 rounded-xl bg-white/80 p-4 shadow-sm lg:order-1">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                Estimate
-              </p>
-              <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
-                {estimateRange ? `$${estimateRange}` : 'Not set'}
-              </p>
-              <p className="mt-1 text-xs text-slate-500">Based on the request details.</p>
-            </div>
-
-            <div className="order-3 min-w-0 rounded-xl bg-white/80 p-4 shadow-sm">
+            <div className="order-2 min-w-0 rounded-xl bg-white/80 p-4 shadow-sm">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                 Approval
               </p>

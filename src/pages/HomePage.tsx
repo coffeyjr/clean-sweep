@@ -12,8 +12,8 @@ const testimonials = [
     source: 'Google',
     date: 'Jan 2026',
     rating: 5,
-    quote:
-      'I am thankful to have a godly, Christian woman who is trustworthy to come into my home and clean when I simply don’t have the time. Pricing is competitive, and my house looks amazing!'
+      quote:
+      'I am thankful to have a godly, Christian woman who is trustworthy to come into my home and clean when I simply don’t have the time. My house looks amazing!'
   },
   {
     name: 'Amanda Wright',
@@ -22,8 +22,8 @@ const testimonials = [
     source: 'Facebook',
     date: 'Dec 2025',
     rating: 5,
-    quote:
-      'Absolutely the best experience. Dependable and trustworthy. We have 4 dogs and 8 cats, and Rise & Shine Housekeeping treated them like family. Reasonable prices for excellent work. Highly recommend. Get your appointment today. I am already scheduled every two weeks for cleaning. Rise & Shine Housekeeping will book up fast!'
+      quote:
+      'Absolutely the best experience. Dependable and trustworthy. We have 4 dogs and 8 cats, and Rise & Shine Housekeeping treated them like family. Highly recommend. Get your appointment today. I am already scheduled every two weeks for cleaning. Rise & Shine Housekeeping will book up fast!'
   },
   {
     name: 'Laura Mitchell',
@@ -303,12 +303,12 @@ export const HomePage = () => {
                 {
                   step: '02',
                   title: 'Onsite evaluation',
-                  copy: 'We schedule a quick visit to confirm scope and final pricing.'
+                  copy: 'We schedule a quick visit to confirm scope and service details.'
                 },
                 {
                   step: '03',
                   title: 'Confirm & relax',
-                  copy: 'Approve the final price and enjoy a polished, refreshed home.'
+                  copy: 'Confirm your appointment and enjoy a polished, refreshed home.'
                 }
               ].map((item, index) => (
                 <Reveal key={item.step} delay={index * 90}>

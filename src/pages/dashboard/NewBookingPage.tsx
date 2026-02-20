@@ -41,7 +41,6 @@ const initialState = {
   notes: '',
   status: 'new' as BookingStatus,
   recurrence_pattern: '',
-  estimated_price: '',
   final_price: '',
   agreement_accepted: true,
   signature: ''
@@ -206,12 +205,6 @@ export const NewBookingPage = () => {
     return Number.isNaN(value) ? null : value;
   }, [form.pet_other]);
 
-  const formattedEstimatedPrice = useMemo(() => {
-    if (!form.estimated_price) return null;
-    const value = Number(form.estimated_price);
-    return Number.isNaN(value) ? null : value;
-  }, [form.estimated_price]);
-
   const formattedFinalPrice = useMemo(() => {
     if (!form.final_price) return null;
     const value = Number(form.final_price);
@@ -260,7 +253,6 @@ export const NewBookingPage = () => {
       is_recurring: isRecurring,
       recurrence_pattern: isRecurring ? form.recurrence_pattern : null,
       recurrence_series_id: recurrenceSeriesId,
-      estimated_price: formattedEstimatedPrice,
       final_price: formattedFinalPrice
     });
 
@@ -440,17 +432,6 @@ export const NewBookingPage = () => {
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="label">Estimated price (optional)</label>
-              <input
-                className="input"
-                type="number"
-                min="0"
-                step="1"
-                value={form.estimated_price}
-                onChange={(event) => updateField('estimated_price', event.target.value)}
-              />
-            </div>
             <div>
               <label className="label">Final price (optional)</label>
               <input

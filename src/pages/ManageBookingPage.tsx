@@ -29,7 +29,6 @@ type BookingSnapshot = {
   time_window: string;
   notes: string | null;
   status: string;
-  estimated_price?: number | null;
   final_price?: number | null;
   final_price_approved?: boolean | null;
   final_price_approved_at?: string | null;
@@ -65,12 +64,6 @@ export const ManageBookingPage = () => {
     booking?.status !== 'cancelled' &&
     booking?.status !== 'completed';
   const hasOnsiteScheduled = Boolean(booking?.onsite_eval_date);
-  const estimateRange = useMemo(() => {
-    if (!booking?.estimated_price) return null;
-    const low = Math.round(booking.estimated_price * 0.9);
-    const high = Math.round(booking.estimated_price * 1.1);
-    return { low, high };
-  }, [booking?.estimated_price]);
   const currentStage = booking?.status === 'cancelled'
     ? 'cancelled'
     : booking?.status === 'completed'
@@ -1120,19 +1113,6 @@ export const ManageBookingPage = () => {
                       <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm">
                         <p className="text-xs uppercase tracking-[0.25em] text-slate-500">Pricing</p>
                         <div className="mt-4 grid gap-3">
-                          <div className="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                            <div>
-                              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                                Estimated range
-                              </p>
-                              <p className="mt-1 font-semibold text-ink">
-                                {estimateRange ? `$${estimateRange.low} – $${estimateRange.high}` : '—'}
-                              </p>
-                            </div>
-                            <p className="text-xs text-slate-500">
-                              {booking?.estimated_price ? 'Preliminary' : 'Not available'}
-                            </p>
-                          </div>
                           <div className="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                             <div>
                               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
