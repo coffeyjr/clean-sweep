@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { DashboardHeader } from '../../components/DashboardHeader';
@@ -54,10 +54,81 @@ export const NewBookingPage = () => {
   const [form, setForm] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [bookedWindows, setBookedWindows] = useState<string[]>([]);
+  const [fullyBookedDates, setFullyBookedDates] = useState<Set<string>>(new Set());
   const minDate = useMemo(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
   }, []);
+
+  useEffect(() => {
+    const loadFullyBookedDates = async () => {
+      const rangeStart = new Date(minDate);
+      const rangeEnd = new Date(minDate);
+      rangeEnd.setFullYear(rangeEnd.getFullYear() + 1);
+      const formatDate = (date: Date) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      };
+
+      const { data, error } = await supabase
+        .from('booked_slots')
+        .select('date, time_window')
+        .gte('date', formatDate(rangeStart))
+        .lte('date', formatDate(rangeEnd));
+      if (error) {
+        console.error('Booked slots lookup error:', error);
+        return;
+      }
+
+      const perDate = new Map<string, Set<string>>();
+      for (const row of data ?? []) {
+        const date = String(row.date);
+        const timeWindow = String(row.time_window);
+        const windows = perDate.get(date) ?? new Set<string>();
+        windows.add(timeWindow);
+        perDate.set(date, windows);
+      }
+
+      const nextFullyBooked = new Set<string>();
+      for (const [date, windows] of perDate.entries()) {
+        if (windows.size >= timeWindows.length) {
+          nextFullyBooked.add(date);
+        }
+      }
+      setFullyBookedDates(nextFullyBooked);
+    };
+
+    loadFullyBookedDates();
+  }, [minDate]);
+
+  useEffect(() => {
+    const loadBookedWindows = async () => {
+      if (!form.date) {
+        setBookedWindows([]);
+        return;
+      }
+      const { data, error } = await supabase
+        .from('booked_slots')
+        .select('time_window')
+        .eq('date', form.date);
+      if (error) {
+        console.error('Booked slots lookup error:', error);
+        return;
+      }
+      setBookedWindows((data ?? []).map((row) => row.time_window));
+    };
+
+    loadBookedWindows();
+  }, [form.date]);
+
+  useEffect(() => {
+    if (!form.time_window) return;
+    if (!bookedWindows.includes(form.time_window)) return;
+    setForm((prev) => ({ ...prev, time_window: '' }));
+  }, [bookedWindows, form.time_window]);
 
   const updateField = (field: keyof FormState, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -313,6 +384,7 @@ export const NewBookingPage = () => {
                 minDate={minDate}
                 disableWeekends
                 onChange={(value) => updateField('date', value)}
+                isDateDisabled={(dateValue) => fullyBookedDates.has(dateValue)}
               />
               {errors.date && <p className="mt-1 text-xs text-rose-500">{errors.date}</p>}
             </div>
@@ -329,8 +401,8 @@ export const NewBookingPage = () => {
                   Select a time window
                 </option>
                 {timeWindows.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
+                  <option key={option} value={option} disabled={bookedWindows.includes(option)}>
+                    {bookedWindows.includes(option) ? `${option} (Booked)` : option}
                   </option>
                 ))}
               </select>

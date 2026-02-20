@@ -18,9 +18,18 @@ type DatePickerProps = {
   maxDate?: Date;
   disableWeekends?: boolean;
   disabled?: boolean;
+  isDateDisabled?: (dateValue: string) => boolean;
 };
 
-export const DatePicker = ({ value, onChange, minDate, maxDate, disableWeekends, disabled }: DatePickerProps) => {
+export const DatePicker = ({
+  value,
+  onChange,
+  minDate,
+  maxDate,
+  disableWeekends,
+  disabled,
+  isDateDisabled
+}: DatePickerProps) => {
   const today = startOfDay(new Date());
   const min = minDate ? startOfDay(minDate) : today;
   const max = maxDate ? startOfDay(maxDate) : null;
@@ -138,7 +147,9 @@ export const DatePicker = ({ value, onChange, minDate, maxDate, disableWeekends,
               ))}
               {Array.from({ length: days }).map((_, index) => {
                 const day = index + 1;
-                const disabled = isBeforeMin(day) || isAfterMax(day) || isWeekend(day);
+                const dateValue = formatDate(new Date(viewDate.getFullYear(), viewDate.getMonth(), day));
+                const disabled =
+                  isBeforeMin(day) || isAfterMax(day) || isWeekend(day) || Boolean(isDateDisabled?.(dateValue));
                 const selected = isSelected(day);
                 return (
                   <button
@@ -147,7 +158,7 @@ export const DatePicker = ({ value, onChange, minDate, maxDate, disableWeekends,
                     className={`date-picker-day ${selected ? 'selected' : ''}`}
                     disabled={disabled}
                     onClick={() => {
-                      onChange(formatDate(new Date(viewDate.getFullYear(), viewDate.getMonth(), day)));
+                      onChange(dateValue);
                       setOpen(false);
                     }}
                   >

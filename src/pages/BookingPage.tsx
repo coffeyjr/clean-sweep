@@ -95,6 +95,7 @@ export const BookingPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<Booking | null>(null);
   const [bookedWindows, setBookedWindows] = useState<string[]>([]);
+  const [fullyBookedDates, setFullyBookedDates] = useState<Set<string>>(new Set());
   const [showMobileEstimate, setShowMobileEstimate] = useState(false);
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
   const [estimateAnimating, setEstimateAnimating] = useState(false);
@@ -220,6 +221,49 @@ export const BookingPage = () => {
   }, [searchParams]);
 
   useEffect(() => {
+    const loadFullyBookedDates = async () => {
+      const rangeStart = new Date(minDate);
+      const rangeEnd = new Date(minDate);
+      rangeEnd.setFullYear(rangeEnd.getFullYear() + 1);
+      const formatDate = (date: Date) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      };
+
+      const { data, error } = await supabase
+        .from('booked_slots')
+        .select('date, time_window')
+        .gte('date', formatDate(rangeStart))
+        .lte('date', formatDate(rangeEnd));
+      if (error) {
+        console.error('Booked slots error:', error);
+        return;
+      }
+
+      const perDate = new Map<string, Set<string>>();
+      for (const row of data ?? []) {
+        const date = String(row.date);
+        const timeWindow = String(row.time_window);
+        const windows = perDate.get(date) ?? new Set<string>();
+        windows.add(timeWindow);
+        perDate.set(date, windows);
+      }
+
+      const nextFullyBooked = new Set<string>();
+      for (const [date, windows] of perDate.entries()) {
+        if (windows.size >= timeWindows.length) {
+          nextFullyBooked.add(date);
+        }
+      }
+      setFullyBookedDates(nextFullyBooked);
+    };
+
+    loadFullyBookedDates();
+  }, [minDate]);
+
+  useEffect(() => {
     const loadBooked = async () => {
       if (!form.date) {
         setBookedWindows([]);
@@ -237,6 +281,12 @@ export const BookingPage = () => {
     };
     loadBooked();
   }, [form.date]);
+
+  useEffect(() => {
+    if (!form.time_window) return;
+    if (!bookedWindows.includes(form.time_window)) return;
+    setForm((prev) => ({ ...prev, time_window: '' }));
+  }, [bookedWindows, form.time_window]);
 
   const contactComplete = useMemo(
     () =>
@@ -1231,6 +1281,7 @@ export const BookingPage = () => {
                     minDate={minDate}
                     disableWeekends
                     onChange={(value) => updateField('date', value)}
+                    isDateDisabled={(dateValue) => fullyBookedDates.has(dateValue)}
                   />
                   <p className="mt-2 text-xs text-slate-500">
                     Need a sooner date? Submit anyway and we&apos;ll confirm available options.
