@@ -7,3 +7,17 @@ supabase/functions/.env
 supabase/.branches/
 supabase/.temp/
 dist
+
+# Local planning/import artifacts
+launch-readiness-checklist-2026-03-02.csv
+launch-code-audit-checklist-2026-03-02.csv
+launch-daily-execution-plan-2026-03-02.csv
+github-project-import-launch-2026-03-02.csv
+trello-import-launch-2026-03-02.csv
+trello-import-launch-2026-03-02-safe.csv
+trello-phase2-dashboard-booking-backlog.csv
+trello-phase2-dashboard-booking-backlog-safe.csv
+trello-bugs-support-board-starter.csv
+GITHUB_PROJECTS_LAUNCH_IMPORT.md
+TRELLO_IMPORT_GUIDE.md
+BUG_SUPPORT_TEMPLATE.md
