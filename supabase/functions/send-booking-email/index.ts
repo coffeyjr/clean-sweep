@@ -7,8 +7,8 @@ const supabaseUrl = Deno.env.get('PROJECT_URL') ?? Deno.env.get('SUPABASE_URL') 
 const supabaseServiceKey =
   Deno.env.get('SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const ownerEmail = Deno.env.get('OWNER_EMAIL') ?? '';
-const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'hello@riseandshinetn.com';
-const replyToEmail = Deno.env.get('REPLY_TO_EMAIL') ?? 'hello@riseandshinetn.com';
+const fromEmail = Deno.env.get('FROM_EMAIL') ?? 'bookings@riseandshinetn.com';
+const replyToEmail = Deno.env.get('REPLY_TO_EMAIL') ?? 'bookings@riseandshinetn.com';
 const contactEmail = Deno.env.get('CONTACT_EMAIL') ?? 'hello@riseandshinetn.com';
 // Optional override for Resend test-mode: redirect all outgoing emails to a single address.
 // Useful while your domain/sender isn't verified in Resend.
