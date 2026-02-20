@@ -193,8 +193,6 @@ export const BookingPage = () => {
   useEffect(() => {
     const loadFullyBookedDates = async () => {
       const rangeStart = new Date(minDate);
-      const rangeEnd = new Date(minDate);
-      rangeEnd.setFullYear(rangeEnd.getFullYear() + 1);
       const formatDate = (date: Date) => {
         const y = date.getFullYear();
         const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -205,8 +203,7 @@ export const BookingPage = () => {
       const { data, error } = await supabase
         .from('booked_slots')
         .select('date, time_window')
-        .gte('date', formatDate(rangeStart))
-        .lte('date', formatDate(rangeEnd));
+        .gte('date', formatDate(rangeStart));
       if (error) {
         console.error('Booked slots error:', error);
         return;
@@ -247,7 +244,19 @@ export const BookingPage = () => {
         console.error('Booked slots error:', error);
         return;
       }
-      setBookedWindows((data ?? []).map((row) => row.time_window));
+      const windows = (data ?? []).map((row) => row.time_window);
+      setBookedWindows(windows);
+      setFullyBookedDates((prev) => {
+        const next = new Set(prev);
+        if (!form.date) return next;
+        const distinctWindows = new Set(windows);
+        if (distinctWindows.size >= timeWindows.length) {
+          next.add(form.date);
+        } else {
+          next.delete(form.date);
+        }
+        return next;
+      });
     };
     loadBooked();
   }, [form.date]);
