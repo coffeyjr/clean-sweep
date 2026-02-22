@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export const PublicHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -32,6 +33,7 @@ export const PublicHeader = () => {
         window.clearTimeout(closeTimeoutRef.current);
       }
       setMobileVisible(true);
+      setMobileServicesOpen(false);
     } else if (mobileVisible) {
       closeTimeoutRef.current = window.setTimeout(() => {
         setMobileVisible(false);
@@ -44,8 +46,42 @@ export const PublicHeader = () => {
     };
   }, [mobileOpen, mobileVisible]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
+    const previousHtmlOverscrollBehavior = html.style.overscrollBehavior;
+    const previousBodyOverscrollBehavior = body.style.overscrollBehavior;
+
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'none';
+    body.style.overscrollBehavior = 'none';
+
+    const preventScroll = (event: Event) => {
+      event.preventDefault();
+    };
+
+    window.addEventListener('wheel', preventScroll, { passive: false });
+    window.addEventListener('touchmove', preventScroll, { passive: false });
+
+    return () => {
+      window.removeEventListener('wheel', preventScroll);
+      window.removeEventListener('touchmove', preventScroll);
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyOverflow;
+      html.style.overscrollBehavior = previousHtmlOverscrollBehavior;
+      body.style.overscrollBehavior = previousBodyOverscrollBehavior;
+    };
+  }, [mobileOpen]);
+
   const openMenu = () => setMobileOpen(true);
-  const closeMenu = () => setMobileOpen(false);
+  const closeMenu = () => {
+    setMobileOpen(false);
+    setMobileServicesOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-100">
@@ -131,107 +167,41 @@ export const PublicHeader = () => {
         </div>
       </div>
 
-      {mobileVisible && (
-        <div
-          className={`fixed inset-0 z-40 transition duration-200 ease-out md:hidden ${
-            mobileOpen ? 'bg-slate-900/40 backdrop-blur-sm' : 'bg-slate-900/0'
-          }`}
-          onClick={closeMenu}
-        >
+      {mobileVisible &&
+        createPortal(
           <div
-            className={`absolute inset-x-4 top-4 rounded-3xl bg-white p-6 shadow-2xl transition duration-200 ease-out ${
-              mobileOpen ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-2 scale-[0.98] opacity-0'
+            className={`fixed inset-0 z-[80] transition duration-200 ease-out md:hidden ${
+              mobileOpen ? 'bg-slate-900/40 backdrop-blur-sm' : 'bg-slate-900/0'
             }`}
-            onClick={(event) => event.stopPropagation()}
+            onClick={closeMenu}
           >
-            <div className="flex items-center justify-between">
-              <span className="font-display text-xl text-ink">Menu</span>
-              <button
-                type="button"
-                className="inline-flex items-center justify-center rounded-full border border-slate-200 p-2 text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
-                onClick={closeMenu}
-                aria-label="Close menu"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M6 6L18 18M18 6L6 18"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            </div>
-            <div className="mt-6 grid gap-3">
-              <NavLink
-                to="/"
-                className={({ isActive }) =>
-                  `rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
-                    isActive
-                      ? 'border-brand-200 bg-brand-500/15 text-brand-700'
-                      : 'border-slate-100 text-ink hover:border-brand-200 hover:text-brand-700'
-                  }`
-                }
-                onClick={() => setMobileOpen(false)}
-              >
-                Home
-              </NavLink>
-              <div className="rounded-2xl border border-slate-100">
-                <div className="flex items-center justify-between px-4 py-3">
-                  <NavLink
-                    to="/services"
-                    className="text-sm font-semibold text-ink"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    Services
-                  </NavLink>
-                  <button
-                    type="button"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
-                    onClick={() => setMobileServicesOpen((prev) => !prev)}
-                    aria-label="Toggle services menu"
-                  >
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                      className={`transition ${mobileServicesOpen ? 'rotate-180' : ''}`}
-                    >
-                      <path
-                        d="M6 9L12 15L18 9"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                </div>
-                {mobileServicesOpen && (
-                  <div className="grid gap-2 border-t border-slate-100 px-4 py-3">
-                    {serviceLinks.map((service) => (
-                      <NavLink
-                        key={service.label}
-                        to={service.to}
-                        className={({ isActive }) =>
-                          `rounded-xl px-3 py-2 text-sm font-semibold transition ${
-                            isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
-                          }`
-                        }
-                        onClick={() => setMobileOpen(false)}
-                      >
-                        {service.label}
-                      </NavLink>
-                    ))}
-                  </div>
-                )}
+            <div
+              className={`absolute inset-x-4 top-4 rounded-3xl bg-white p-6 shadow-2xl transition duration-200 ease-out ${
+                mobileOpen ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-2 scale-[0.98] opacity-0'
+              }`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-display text-xl text-ink">Menu</span>
+                <button
+                  type="button"
+                  className="inline-flex items-center justify-center rounded-full border border-slate-200 p-2 text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
+                  onClick={closeMenu}
+                  aria-label="Close menu"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M6 6L18 18M18 6L6 18"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
               </div>
-              {navLinks.map((link) => (
+              <div className="mt-6 grid gap-3">
                 <NavLink
-                  key={link.label}
-                  to={link.to}
+                  to="/"
                   className={({ isActive }) =>
                     `rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
                       isActive
@@ -239,30 +209,114 @@ export const PublicHeader = () => {
                         : 'border-slate-100 text-ink hover:border-brand-200 hover:text-brand-700'
                     }`
                   }
-                  onClick={() => setMobileOpen(false)}
+                  onClick={closeMenu}
                 >
-                  {link.label}
+                  Home
                 </NavLink>
-              ))}
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                <a
-                  href="tel:+14234701429"
-                  className="inline-flex items-center justify-center rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-100"
-                >
-                  Call now
-                </a>
-                <Link
-                  to="/book"
-                  className="inline-flex items-center justify-center rounded-2xl bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  Request now
-                </Link>
+                <div className="rounded-2xl border border-slate-100">
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between px-4 py-3 text-left"
+                    onClick={() => setMobileServicesOpen((prev) => !prev)}
+                    aria-expanded={mobileServicesOpen}
+                    aria-controls="mobile-services-accordion"
+                  >
+                    <span className="text-sm font-semibold text-ink">Services</span>
+                    <span
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                        mobileServicesOpen
+                          ? 'border-brand-300 bg-brand-50 text-brand-700'
+                          : 'border-slate-200 text-slate-600 hover:border-brand-200 hover:text-brand-700'
+                      }`}
+                    >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                      className="origin-center transition-all duration-300 ease-out"
+                      style={{
+                        transform: mobileServicesOpen ? 'rotate(180deg) scale(1.12)' : 'rotate(0deg) scale(1)'
+                      }}
+                    >
+                        <path
+                          d="M6 9L12 15L18 9"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </button>
+                  {mobileServicesOpen && (
+                    <div id="mobile-services-accordion" className="grid gap-2 border-t border-slate-100 px-4 py-3">
+                      <NavLink
+                        to="/services"
+                        end
+                        className={({ isActive }) =>
+                          `rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                            isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+                          }`
+                        }
+                        onClick={closeMenu}
+                      >
+                        All Services
+                      </NavLink>
+                      {serviceLinks.map((service) => (
+                        <NavLink
+                          key={service.label}
+                          to={service.to}
+                          className={({ isActive }) =>
+                            `rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                              isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+                            }`
+                          }
+                          onClick={closeMenu}
+                        >
+                          {service.label}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {navLinks.map((link) => (
+                  <NavLink
+                    key={link.label}
+                    to={link.to}
+                    className={({ isActive }) =>
+                      `rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
+                        isActive
+                          ? 'border-brand-200 bg-brand-500/15 text-brand-700'
+                          : 'border-slate-100 text-ink hover:border-brand-200 hover:text-brand-700'
+                      }`
+                    }
+                    onClick={closeMenu}
+                  >
+                    {link.label}
+                  </NavLink>
+                ))}
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  <a
+                    href="tel:+14234701429"
+                    className="inline-flex items-center justify-center rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-100"
+                  >
+                    Call now
+                  </a>
+                  <Link
+                    to="/book"
+                    className="inline-flex items-center justify-center rounded-2xl bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
+                    onClick={closeMenu}
+                  >
+                    Request now
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </header>
   );
 };

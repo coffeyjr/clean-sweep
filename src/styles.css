@@ -17,7 +17,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   /* Use `clip` to prevent horizontal scroll without creating sticky-breaking overflow containers (Safari). */
   overflow-x: clip;
 }
