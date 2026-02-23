@@ -570,7 +570,14 @@ export const BookingPage = () => {
     };
     const calendarTitle = `${confirmation.service_type} - Cleaning Appointment`;
     const calendarLocation = `${confirmation.address}, ${confirmation.city}, ${confirmation.state} ${confirmation.zip}`;
-    const calendarDescription = `Booking ID: ${confirmation.id}\\nRequested by: ${confirmation.full_name}`;
+    const calendarDescription = [
+      'Rise & Shine Housekeeping booking request',
+      `Booking ID: ${confirmation.id}`,
+      `Requested by: ${confirmation.full_name}`,
+      `Service: ${confirmation.service_type}`,
+      `Appointment: ${confirmation.date} at ${confirmation.time_window}`,
+      `Location: ${calendarLocation}`
+    ].join('\n');
     const googleCalendarUrl =
       `https://calendar.google.com/calendar/render?action=TEMPLATE` +
       `&text=${encodeURIComponent(calendarTitle)}` +
@@ -590,7 +597,7 @@ export const BookingPage = () => {
         `DTSTART:${formatCalendarDate(eventStart)}`,
         `DTEND:${formatCalendarDate(eventEnd)}`,
         `SUMMARY:${calendarTitle}`,
-        `DESCRIPTION:${calendarDescription.replace(/\\n/g, '\\\\n')}`,
+        `DESCRIPTION:${calendarDescription.replace(/\n/g, '\\n')}`,
         `LOCATION:${calendarLocation}`,
         'END:VEVENT',
         'END:VCALENDAR'
