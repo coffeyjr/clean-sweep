@@ -43,6 +43,7 @@ export const ManageBookingPage = () => {
   const token = searchParams.get('token') ?? '';
   const [loading, setLoading] = useState(true);
   const [booking, setBooking] = useState<BookingSnapshot | null>(null);
+  const [linkErrorMessage, setLinkErrorMessage] = useState('');
   const [bookingIdCopied, setBookingIdCopied] = useState(false);
   const [date, setDate] = useState('');
   const [timeWindow, setTimeWindow] = useState('');
@@ -153,15 +154,26 @@ export const ManageBookingPage = () => {
     let cancelled = false;
     const load = async () => {
       if (!token) {
+        setLinkErrorMessage('This link is invalid or has expired. Links remain active for 24 hours after completion.');
         setLoading(false);
         return;
       }
+      setLinkErrorMessage('');
       const { data, error } = await supabase.functions.invoke('manage-booking', {
         body: { action: 'get', token }
       });
       if (cancelled) return;
       if (error || !data?.ok) {
-        toast.error(data?.error ?? error?.message ?? 'Invalid or expired link.');
+        const apiMessage = typeof data?.error === 'string' ? data.error : '';
+        const fallbackMessage = 'This link is invalid or has expired. Links remain active for 24 hours after completion.';
+        const safeInlineMessage =
+          apiMessage && !/Edge Function returned a non-2xx status code/i.test(apiMessage) ? apiMessage : fallbackMessage;
+        setLinkErrorMessage(safeInlineMessage);
+
+        // Only toast unexpected transport/runtime failures.
+        if (error && !/non-2xx status code/i.test(error.message)) {
+          toast.error(error.message);
+        }
         setLoading(false);
         return;
       }
@@ -429,7 +441,7 @@ export const ManageBookingPage = () => {
               <p className="mt-4 text-slate-600">Loading booking details...</p>
             ) : !booking ? (
               <p className="mt-4 text-rose-500">
-                This link is invalid or has expired. Links remain active for 24 hours after completion.
+                {linkErrorMessage || 'This link is invalid or has expired. Links remain active for 24 hours after completion.'}
               </p>
             ) : (
               <div className="mt-6 space-y-6">
