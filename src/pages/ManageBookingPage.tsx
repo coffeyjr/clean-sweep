@@ -24,6 +24,10 @@ type BookingSnapshot = {
   full_name: string;
   email: string;
   phone: string;
+  address?: string | null;
+  city?: string | null;
+  state?: string | null;
+  zip?: string | null;
   service_type: string;
   date: string;
   time_window: string;
@@ -32,6 +36,8 @@ type BookingSnapshot = {
   final_price?: number | null;
   final_price_approved?: boolean | null;
   final_price_approved_at?: string | null;
+  agreement_accepted?: boolean | null;
+  signature_image?: string | null;
   approval_requested_at?: string | null;
   onsite_eval_date?: string | null;
   onsite_eval_time_window?: string | null;
@@ -414,26 +420,45 @@ export const ManageBookingPage = () => {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
 
+    const appointmentAddress = [booking.address, booking.city, booking.state, booking.zip].filter(Boolean).join(', ');
+    const signedDate = booking.final_price_approved_at
+      ? new Date(booking.final_price_approved_at).toLocaleString()
+      : '';
+    const generatedDate = new Date().toLocaleString();
+    const terms = [
+      'Service will be performed during the agreed appointment window.',
+      'Final price reflects the agreed scope and add-ons listed for this booking.',
+      'Access instructions must be available before the scheduled start time.',
+      'Cancellations or schedule changes require at least 24 hours notice when possible.',
+      'Any additional scope requested at visit time may require approval and pricing adjustment.'
+    ];
+
     const html = `<!doctype html>
 <html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Service Agreement</title>
+    <title>Rise &amp; Shine Service Agreement</title>
     <style>
       :root { color-scheme: light; }
-      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; margin: 0; background: #f8fafc; color: #0f172a; }
-      .page { max-width: 760px; margin: 0 auto; padding: 28px 18px 40px; }
-      .card { background: #fff; border: 1px solid rgba(15, 23, 42, 0.12); border-radius: 14px; padding: 20px; }
-      h1 { font-size: 20px; margin: 0 0 6px; }
-      .sub { font-size: 12px; color: rgba(15, 23, 42, 0.7); margin: 0 0 18px; }
-      .meta { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 16px 0 0; }
-      .row { display: flex; justify-content: space-between; gap: 14px; font-size: 13px; border-top: 1px solid rgba(15, 23, 42, 0.08); padding-top: 10px; }
-      .label { color: rgba(15, 23, 42, 0.65); }
-      ul { margin: 14px 0 0; padding: 0 0 0 18px; }
-      li { margin: 8px 0; font-size: 13px; line-height: 1.45; }
-      .price { font-size: 26px; font-weight: 700; margin: 12px 0 0; }
-      .footer { margin-top: 16px; font-size: 12px; color: rgba(15, 23, 42, 0.65); }
+      body { font-family: "Times New Roman", Times, serif; margin: 0; background: #f8fafc; color: #111827; }
+      .page { max-width: 840px; margin: 0 auto; padding: 30px 20px 40px; }
+      .card { background: #fff; border: 1px solid #d1d5db; border-radius: 10px; padding: 28px; }
+      .top { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #111827; padding-bottom: 12px; }
+      h1 { font-size: 24px; margin: 0; letter-spacing: 0.02em; text-transform: uppercase; }
+      .brand { font-size: 12px; color: #374151; text-align: right; line-height: 1.45; }
+      .section { margin-top: 18px; }
+      .section h2 { margin: 0 0 8px; font-size: 14px; letter-spacing: 0.03em; text-transform: uppercase; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+      .row { font-size: 13px; line-height: 1.4; }
+      .label { color: #4b5563; display: inline-block; min-width: 140px; }
+      .price { margin-top: 10px; font-size: 28px; font-weight: 700; }
+      .terms { margin: 10px 0 0; padding: 0 0 0 18px; }
+      .terms li { margin: 6px 0; font-size: 13px; line-height: 1.45; }
+      .signature-wrap { margin-top: 16px; border-top: 1px solid #d1d5db; padding-top: 12px; }
+      .signature-img { max-height: 90px; max-width: 320px; border-bottom: 1px solid #111827; display: block; margin-bottom: 6px; }
+      .sig-line { margin-top: 8px; border-bottom: 1px solid #111827; height: 34px; width: 320px; }
+      .footer { margin-top: 18px; font-size: 11px; color: #4b5563; border-top: 1px solid #e5e7eb; padding-top: 10px; }
       @media print {
         body { background: #fff; }
         .page { padding: 0; }
@@ -444,43 +469,72 @@ export const ManageBookingPage = () => {
   <body>
     <div class="page">
       <div class="card">
-        <h1>Service Agreement</h1>
-        <p class="sub">Generated from your secure manage link.</p>
+        <div class="top">
+          <div>
+            <h1>Service Agreement</h1>
+            <div style="margin-top:4px;font-size:12px;color:#4b5563;">Generated: ${escapeHtml(generatedDate)}</div>
+          </div>
+          <div class="brand">
+            <strong>Rise &amp; Shine Housekeeping</strong><br />
+            Booking Agreement Copy<br />
+            Booking ID: ${escapeHtml(booking.id)}
+          </div>
+        </div>
 
-        <div class="row"><span class="label">Booking ID</span><span>${escapeHtml(booking.id)}</span></div>
-        <div class="row"><span class="label">Customer</span><span>${escapeHtml(booking.full_name)}</span></div>
-        <div class="row"><span class="label">Service</span><span>${escapeHtml(booking.service_type)}</span></div>
-        <div class="row"><span class="label">Appointment</span><span>${escapeHtml(
-          formatLongDateTime(booking.date, booking.time_window)
-        )}</span></div>
+        <div class="section">
+          <h2>Client & Service Details</h2>
+          <div class="grid">
+            <div class="row"><span class="label">Customer:</span> ${escapeHtml(booking.full_name)}</div>
+            <div class="row"><span class="label">Email:</span> ${escapeHtml(booking.email)}</div>
+            <div class="row"><span class="label">Phone:</span> ${escapeHtml(formatPhone(booking.phone))}</div>
+            <div class="row"><span class="label">Service Type:</span> ${escapeHtml(booking.service_type)}</div>
+            <div class="row"><span class="label">Appointment:</span> ${escapeHtml(formatLongDateTime(booking.date, booking.time_window))}</div>
+            <div class="row"><span class="label">Service Address:</span> ${escapeHtml(appointmentAddress || 'Not provided')}</div>
+          </div>
+          <div class="price">Final Price: $${escapeHtml(String(booking.final_price))}</div>
+        </div>
 
-        <div class="price">Final Price: $${escapeHtml(String(booking.final_price))}</div>
+        <div class="section">
+          <h2>Agreement Terms</h2>
+          <ul class="terms">
+            ${terms.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ul>
+        </div>
 
-        <ul>
-          ${agreementPoints.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
-        </ul>
+        <div class="section signature-wrap">
+          <h2>Customer Authorization</h2>
+          ${
+            booking.signature_image
+              ? `<img class="signature-img" src="${escapeHtml(booking.signature_image)}" alt="Customer signature" />`
+              : '<div class="sig-line"></div>'
+          }
+          <div class="row"><span class="label">Signature:</span> ${
+            booking.signature_image ? 'On file (digital signature)' : 'Not yet signed'
+          }</div>
+          <div class="row"><span class="label">Signed Date:</span> ${escapeHtml(signedDate || 'Pending signature')}</div>
+          <div class="row"><span class="label">Agreement Accepted:</span> ${
+            booking.agreement_accepted ? 'Yes' : 'No'
+          }</div>
+        </div>
 
         <div class="footer">
-          Tip: Choose “Save as PDF” in your print dialog to download a PDF copy.
+          This document is generated from the secure manage link for customer records. Use Print -> Save as PDF to keep a signed copy.
         </div>
       </div>
     </div>
-    <script>
-      window.addEventListener('load', () => {
-        setTimeout(() => window.print(), 50);
-      });
-    </script>
   </body>
 </html>`;
 
-    const printWindow = window.open('', '_blank', 'noopener,noreferrer');
+    const htmlBlob = new Blob([html], { type: 'text/html' });
+    const htmlUrl = URL.createObjectURL(htmlBlob);
+    const printWindow = window.open(htmlUrl, '_blank');
     if (!printWindow) {
       toast.error('Popup blocked. Please allow popups to download the agreement.');
+      URL.revokeObjectURL(htmlUrl);
       return;
     }
-    printWindow.document.open();
-    printWindow.document.write(html);
-    printWindow.document.close();
+    // Give the browser time to load the document, then release the object URL.
+    window.setTimeout(() => URL.revokeObjectURL(htmlUrl), 60_000);
   };
 
   return (
