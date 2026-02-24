@@ -18,7 +18,8 @@ type StageFilter =
   | 'awaiting_approval'
   | 'confirmed'
   | 'in_progress'
-  | 'completed';
+  | 'completed'
+  | 'cancelled';
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
@@ -44,7 +45,8 @@ export const DashboardPage = () => {
     awaitingApproval: 0,
     confirmed: 0,
     inProgress: 0,
-    completed: 0
+    completed: 0,
+    cancelled: 0
   });
 
   const filteredCount = useMemo(() => totalCount, [totalCount]);
@@ -192,8 +194,8 @@ export const DashboardPage = () => {
   };
 
   const resetAll = () => {
-    setStage('request_received');
-    setStatus('new');
+    setStage('all');
+    setStatus('all');
     setServiceType('all');
     setStartDate('');
     setEndDate('');
@@ -236,6 +238,8 @@ export const DashboardPage = () => {
       q = q.eq('status', 'in_progress');
     } else if (stage === 'completed') {
       q = q.eq('status', 'completed');
+    } else if (stage === 'cancelled') {
+      q = q.eq('status', 'cancelled');
     }
     return q;
   };
@@ -251,10 +255,11 @@ export const DashboardPage = () => {
         base().not('approval_requested_at', 'is', null).or('final_price_approved.is.null,final_price_approved.eq.false'),
         base().eq('status', 'confirmed').or('approval_requested_at.is.null,final_price_approved.eq.true'),
         base().eq('status', 'in_progress'),
-        base().eq('status', 'completed')
+        base().eq('status', 'completed'),
+        base().eq('status', 'cancelled')
       ]);
 
-      const [receivedRes, onsiteRes, awaitingRes, confirmedRes, inProgressRes, completedRes] = queries as any[];
+      const [receivedRes, onsiteRes, awaitingRes, confirmedRes, inProgressRes, completedRes, cancelledRes] = queries as any[];
 
       setSummaryCounts({
         requestReceived: receivedRes.count ?? 0,
@@ -262,7 +267,8 @@ export const DashboardPage = () => {
         awaitingApproval: awaitingRes.count ?? 0,
         confirmed: confirmedRes.count ?? 0,
         inProgress: inProgressRes.count ?? 0,
-        completed: completedRes.count ?? 0
+        completed: completedRes.count ?? 0,
+        cancelled: cancelledRes.count ?? 0
       });
     } catch (error) {
       console.error(error);
@@ -360,17 +366,25 @@ export const DashboardPage = () => {
               { key: 'awaiting_approval', label: 'Awaiting approval', count: summaryCounts.awaitingApproval },
               { key: 'confirmed', label: 'Confirmed', count: summaryCounts.confirmed },
               { key: 'in_progress', label: 'In progress', count: summaryCounts.inProgress },
-              { key: 'completed', label: 'Completed', count: summaryCounts.completed }
+              { key: 'completed', label: 'Completed', count: summaryCounts.completed },
+              { key: 'cancelled', label: 'Cancelled', count: summaryCounts.cancelled }
             ] as Array<{ key: StageFilter; label: string; count: number }>
           ).map((chip) => {
             const active = stage === chip.key;
             const completedChip = chip.key === 'completed';
+            const cancelledChip = chip.key === 'cancelled';
             return (
               <button
                 key={chip.key}
                 type="button"
                 onClick={() => {
-                  setStage((prev) => (prev === chip.key ? 'all' : chip.key));
+                  const wasActive = stage === chip.key;
+                  if (wasActive) {
+                    setStage('all');
+                    setStatus('all');
+                    return;
+                  }
+                  setStage(chip.key);
                   // Keep the dropdown feeling coherent (chips are the quick filter).
                   if (chip.key === 'request_received') setStatus('new');
                   else if (chip.key === 'onsite_evaluation') setStatus('new');
@@ -378,14 +392,19 @@ export const DashboardPage = () => {
                   else if (chip.key === 'confirmed') setStatus('confirmed');
                   else if (chip.key === 'in_progress') setStatus('in_progress');
                   else if (chip.key === 'completed') setStatus('completed');
+                  else if (chip.key === 'cancelled') setStatus('cancelled');
                 }}
                 className={`inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? completedChip
                       ? 'border-brand-500 bg-brand-500 text-white'
+                      : cancelledChip
+                        ? 'border-rose-600 bg-rose-600 text-white'
                       : 'border-brand-700 bg-brand-700 text-white'
                     : completedChip
                       ? 'border-brand-200 bg-white text-brand-700 hover:bg-brand-50'
+                      : cancelledChip
+                        ? 'border-rose-200 bg-white text-rose-700 hover:bg-rose-50'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-brand-200'
                 }`}
                 disabled={summaryLoading}
@@ -401,7 +420,10 @@ export const DashboardPage = () => {
             <button
               type="button"
               className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
-              onClick={() => setStage('all')}
+              onClick={() => {
+                setStage('all');
+                setStatus('all');
+              }}
             >
               Clear quick filter
             </button>
@@ -452,7 +474,7 @@ export const DashboardPage = () => {
               </div>
             </div>
 
-            {(stage !== 'request_received' ||
+            {((stage !== 'all' && stage !== 'request_received') ||
               serviceType !== 'all' ||
               startDate ||
               endDate ||
@@ -474,7 +496,10 @@ export const DashboardPage = () => {
                     <button
                       type="button"
                       className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                      onClick={() => setStage('request_received')}
+                      onClick={() => {
+                        setStage('all');
+                        setStatus('all');
+                      }}
                     >
                       <span className="min-w-0 break-words [overflow-wrap:anywhere]">
                         Stage: {stage.replace('_', ' ')}
@@ -664,7 +689,14 @@ export const DashboardPage = () => {
                       Clear filters
                     </button>
                     {stage !== 'all' ? (
-                      <button type="button" className="button-outline" onClick={() => setStage('all')}>
+                      <button
+                        type="button"
+                        className="button-outline"
+                        onClick={() => {
+                          setStage('all');
+                          setStatus('all');
+                        }}
+                      >
                         Clear quick filter
                       </button>
                     ) : null}
