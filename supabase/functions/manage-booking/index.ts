@@ -35,6 +35,13 @@ serve(async (req) => {
     return new Response('ok', { headers: corsHeaders });
   }
   try {
+    if (!supabaseUrl || !supabaseServiceKey) {
+      return new Response(JSON.stringify({ ok: false, error: 'Server configuration error: missing PROJECT_URL or SERVICE_ROLE_KEY.' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+      });
+    }
+
     const body = (await req.json()) as RequestBody;
     if (!body?.token || !body?.action) {
       return new Response(JSON.stringify({ ok: false, error: 'Missing token or action' }), {
@@ -49,7 +56,14 @@ serve(async (req) => {
       .eq('manage_token', body.token)
       .single();
 
-    if (error || !booking) {
+    if (error) {
+      return new Response(JSON.stringify({ ok: false, error: `Database lookup failed: ${error.message}` }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+      });
+    }
+
+    if (!booking) {
       return new Response(JSON.stringify({ ok: false, error: 'Invalid or expired link.' }), {
         status: 404,
         headers: { 'Content-Type': 'application/json', ...corsHeaders }
