@@ -362,11 +362,15 @@ export const ManageBookingPage = () => {
     if (!booking) return;
     setApprovalError('');
     if (!approvalAccepted) {
-      setApprovalError('Please accept the agreement to proceed.');
+      const message = 'Please accept the agreement to proceed.';
+      setApprovalError(message);
+      toast.error(message);
       return;
     }
     if (!approvalSignature) {
-      setApprovalError('Please add your signature to approve.');
+      const message = 'Please add your signature to approve.';
+      setApprovalError(message);
+      toast.error(message);
       return;
     }
 
@@ -1152,7 +1156,10 @@ export const ManageBookingPage = () => {
                                   <input
                                     type="checkbox"
                                     checked={approvalAccepted}
-                                    onChange={(event) => setApprovalAccepted(event.target.checked)}
+                                    onChange={(event) => {
+                                      setApprovalAccepted(event.target.checked);
+                                      if (approvalError) setApprovalError('');
+                                    }}
                                     className="peer sr-only"
                                   />
                                   <span
@@ -1201,13 +1208,18 @@ export const ManageBookingPage = () => {
                                 <span className="font-semibold text-slate-700">Signature required</span> to approve the final
                                 price. Signing confirms your agreement and locks the appointment time.
                               </p>
-                              <SignaturePad onChange={(value) => setApprovalSignature(value ?? '')} />
+                              <SignaturePad
+                                onChange={(value) => {
+                                  setApprovalSignature(value ?? '');
+                                  if (approvalError) setApprovalError('');
+                                }}
+                              />
                             </div>
                             {approvalError && <p className="mt-2 text-xs text-rose-500">{approvalError}</p>}
                             <button
                               className="button mt-4"
                               onClick={handleApprove}
-                              disabled={approving || !approvalAccepted || !approvalSignature}
+                              disabled={approving}
                             >
                               {approving ? 'Approving...' : 'Approve & Confirm Appointment'}
                             </button>
