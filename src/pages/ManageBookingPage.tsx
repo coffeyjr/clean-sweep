@@ -50,6 +50,7 @@ export const ManageBookingPage = () => {
   const [hasEditedSchedule, setHasEditedSchedule] = useState(false);
   const [additionalNotes, setAdditionalNotes] = useState('');
   const [bookedWindows, setBookedWindows] = useState<string[]>([]);
+  const [fullyBookedDates, setFullyBookedDates] = useState<Set<string>>(new Set());
   const [approvalAccepted, setApprovalAccepted] = useState(false);
   const [approvalSignature, setApprovalSignature] = useState('');
   const [approvalError, setApprovalError] = useState('');
@@ -58,20 +59,28 @@ export const ManageBookingPage = () => {
   const [cancelReason, setCancelReason] = useState('');
   const [cancelReasonDetails, setCancelReasonDetails] = useState('');
   const [cancelling, setCancelling] = useState(false);
+  const normalizedStatus = (booking?.status ?? '')
+    .toLowerCase()
+    .trim()
+    .replace(/[\s-]+/g, '_');
+  const isCancelled = normalizedStatus === 'cancelled';
+  const isCompleted = normalizedStatus === 'completed';
+  const isInProgress = normalizedStatus === 'in_progress';
+  const isConfirmed = normalizedStatus === 'confirmed';
   const onsiteRequired = booking?.onsite_eval_required ?? false;
   const approvalPending =
     Boolean(booking?.approval_requested_at) &&
     !booking?.final_price_approved &&
-    booking?.status !== 'cancelled' &&
-    booking?.status !== 'completed';
+    !isCancelled &&
+    !isCompleted;
   const hasOnsiteScheduled = Boolean(booking?.onsite_eval_date);
-  const currentStage = booking?.status === 'cancelled'
+  const currentStage = isCancelled
     ? 'cancelled'
-    : booking?.status === 'completed'
+    : isCompleted
     ? 'completed'
-    : booking?.status === 'in_progress'
+    : isInProgress
     ? 'in_progress'
-    : booking?.status === 'confirmed'
+    : isConfirmed
     ? 'confirmed'
     : approvalPending
     ? 'awaiting'
@@ -86,13 +95,13 @@ export const ManageBookingPage = () => {
       ? 0
       : Math.min(1, stageIndex / (stageOrder.length - 1));
   const statusLabel =
-    booking?.status === 'cancelled'
+    isCancelled
       ? 'Cancelled'
-      : booking?.status === 'completed'
+      : isCompleted
       ? 'Completed'
-      : booking?.status === 'in_progress'
+      : isInProgress
       ? 'In progress'
-      : booking?.status === 'confirmed'
+      : isConfirmed
       ? 'Confirmed'
       : approvalPending
       ? 'Awaiting approval'
@@ -100,9 +109,9 @@ export const ManageBookingPage = () => {
       ? 'Onsite evaluation'
       : 'Request received';
   const pricingStatus =
-    booking?.status === 'cancelled'
+    isCancelled
       ? 'Cancelled'
-      : booking?.status === 'completed'
+      : isCompleted
       ? 'Completed'
       : booking?.final_price && !booking?.final_price_approved
       ? 'Awaiting approval'
@@ -136,6 +145,46 @@ export const ManageBookingPage = () => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
   }, []);
+
+  useEffect(() => {
+    const loadFullyBookedDates = async () => {
+      const rangeStart = new Date(minDate);
+      const formatDate = (date: Date) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      };
+
+      const { data, error } = await supabase
+        .from('booked_slots')
+        .select('date, time_window')
+        .gte('date', formatDate(rangeStart));
+      if (error) {
+        console.error('Booked slots error:', error);
+        return;
+      }
+
+      const perDate = new Map<string, Set<string>>();
+      for (const row of data ?? []) {
+        const rowDate = String(row.date);
+        const rowWindow = String(row.time_window);
+        const windows = perDate.get(rowDate) ?? new Set<string>();
+        windows.add(rowWindow);
+        perDate.set(rowDate, windows);
+      }
+
+      const nextFullyBooked = new Set<string>();
+      for (const [rowDate, windows] of perDate.entries()) {
+        if (windows.size >= timeWindows.length) {
+          nextFullyBooked.add(rowDate);
+        }
+      }
+      setFullyBookedDates(nextFullyBooked);
+    };
+
+    loadFullyBookedDates();
+  }, [minDate]);
 
   const handleCopyBookingId = async () => {
     if (!booking?.id) return;
@@ -206,10 +255,30 @@ export const ManageBookingPage = () => {
         console.error('Booked slots error:', error);
         return;
       }
-      setBookedWindows((data ?? []).map((row) => row.time_window));
+      const windows = (data ?? []).map((row) => row.time_window);
+      setBookedWindows(windows);
+      setFullyBookedDates((prev) => {
+        const next = new Set(prev);
+        const distinctWindows = new Set(windows);
+        if (distinctWindows.size >= timeWindows.length) {
+          next.add(date);
+        } else {
+          next.delete(date);
+        }
+        return next;
+      });
     };
     loadBooked();
   }, [date]);
+
+  useEffect(() => {
+    if (!booking || !timeWindow) return;
+    const isOriginalDate = date === booking.date;
+    const canKeepOriginalSlot = isOriginalDate && timeWindow === booking.time_window;
+    if (bookedWindows.includes(timeWindow) && !canKeepOriginalSlot) {
+      setTimeWindow('');
+    }
+  }, [booking, date, timeWindow, bookedWindows]);
 
   const handleReschedule = async () => {
     if (isRescheduleLocked) {
@@ -230,7 +299,19 @@ export const ManageBookingPage = () => {
       }
     });
     if (error || !data?.ok) {
-      toast.error(data?.error ?? error?.message ?? 'Unable to update booking.');
+      const apiMessage = typeof data?.error === 'string' ? data.error : '';
+      const message = (apiMessage || error?.message || '').toLowerCase();
+      const isConflictLike =
+        message.includes('already booked') ||
+        message.includes('duplicate') ||
+        message.includes('unique') ||
+        message.includes('conflict') ||
+        message.includes('non-2xx status code');
+      toast.error(
+        isConflictLike
+          ? 'That date/time window is already booked. Please choose a different slot.'
+          : apiMessage || error?.message || 'Unable to update booking.'
+      );
       return;
     }
     toast.custom(
@@ -539,15 +620,15 @@ export const ManageBookingPage = () => {
                     />
                   </div>
                   <p className="mt-3 text-xs text-slate-500">
-                    {booking.status === 'cancelled'
+                    {isCancelled
                       ? 'Cancelled. No further action is needed.'
                       : approvalPending
                       ? 'Final price is ready. Please review and sign to confirm.'
-                    : booking.status === 'confirmed'
+                    : isConfirmed
                     ? 'Confirmed. You are scheduled, and we are ready to serve.'
-                    : booking.status === 'in_progress'
+                    : isInProgress
                     ? 'In progress. We are currently cleaning.'
-                    : booking.status === 'completed'
+                    : isCompleted
                     ? 'Completed. Thank you for choosing us!'
                     : onsiteRequired && booking.onsite_eval_date
                     ? `Onsite evaluation is scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
@@ -561,9 +642,9 @@ export const ManageBookingPage = () => {
                 <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700">
                   <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-600">Next step</p>
                   <p className="mt-2 text-sm text-slate-700">
-                    {booking.status === 'cancelled'
+                    {isCancelled
                       ? 'No further action is needed.'
-                      : booking.status === 'completed'
+                      : isCompleted
                       ? 'This request is complete. Submit a new request anytime.'
                       : approvalPending
                       ? 'Please review the final price and sign the service agreement to confirm your appointment.'
@@ -571,9 +652,9 @@ export const ManageBookingPage = () => {
                       ? 'We will contact you within 1 business day to schedule an onsite evaluation.'
                       : onsiteRequired && hasOnsiteScheduled
                       ? 'We will complete the onsite evaluation, then send your final price for approval.'
-                      : booking.status === 'confirmed'
+                      : isConfirmed
                       ? 'You are confirmed. We will arrive during your scheduled window.'
-                      : booking.status === 'in_progress'
+                      : isInProgress
                       ? 'We are currently cleaning. We will mark this complete when finished.'
                       : 'We will confirm your appointment details within 1 business day.'}
                   </p>
@@ -673,11 +754,11 @@ export const ManageBookingPage = () => {
                   </div>
                 </div>
 
-                {booking.status === 'cancelled' ? (
+                {isCancelled ? (
                   <div className="rounded-xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-700">
                     This booking has already been cancelled. If you need a new appointment, please submit a new request.
                   </div>
-                ) : booking.status === 'completed' ? (
+                ) : isCompleted ? (
                   <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-700">
                     This request is completed. Need another visit? Submit a new request anytime.
                   </div>
@@ -703,117 +784,132 @@ export const ManageBookingPage = () => {
                         </div>
                       </div>
                       <div className="mt-5 space-y-5">
-                        <div className="grid gap-4 md:grid-cols-2">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <label className="label mb-0">New date</label>
-                              <span className="group relative inline-flex">
-                                <span
-                                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
-                                  aria-label="Why can't I pick sooner?"
-                                >
-                                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 17h.01" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 13a2 2 0 1 0-2-2" />
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-                                    />
-                                  </svg>
-                                </span>
-                                <div className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-72 -translate-x-1/2 translate-y-1 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-600 opacity-0 shadow-soft transition group-hover:translate-y-0 group-hover:opacity-100">
-                                  Appointments require at least 72 hours&apos; notice to ensure availability.
-                                </div>
-                              </span>
-                            </div>
-                            <DatePicker
-                              value={date}
-                              minDate={minDate}
-                              disableWeekends
-                              disabled={isRescheduleLocked}
-                              onChange={(value) => {
-                                setDate(value);
-                                setHasEditedSchedule(true);
-                              }}
-                            />
-                            <p className="mt-2 text-xs text-slate-500">
-                              Weekdays only. Select a date at least 3 days (72 hours) out.
-                            </p>
-                          </div>
-                          <div>
-                            <label className="label">New time window</label>
-                            <select
-                              className="input select-input"
-                              value={timeWindow}
-                              disabled={isRescheduleLocked}
-                              onChange={(e) => {
-                                setTimeWindow(e.target.value);
-                                setHasEditedSchedule(true);
-                              }}
-                            >
-                              <option value="" disabled>
-                                Select a time window
-                              </option>
-                              {timeWindows.map((option) => {
-                                const isBooked = bookedWindows.includes(option) && option !== booking.time_window;
-                                return (
-                                  <option key={option} value={option} disabled={isBooked}>
-                                    {option} {isBooked ? '(Booked)' : ''}
-                                  </option>
-                                );
-                              })}
-                            </select>
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="label">Additional notes (optional)</label>
-                          <textarea
-                            className="input min-h-[120px]"
-                            value={additionalNotes}
-                            disabled={isRescheduleLocked}
-                            onChange={(e) => setAdditionalNotes(e.target.value)}
-                            placeholder="Add any updates or requests"
-                          />
-                        </div>
                         {isRescheduleLocked ? (
-                          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-                            Date/time changes are locked after final price approval and signature. Contact us directly
-                            if you need a scheduling adjustment.
-                          </div>
+                          <>
+                            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                              Date/time changes are locked after final price approval and signature. Contact us directly if
+                              you need a scheduling adjustment.
+                            </div>
+                            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                                Current appointment
+                              </p>
+                              <p className="mt-2 text-sm font-medium text-ink">
+                                {formatLongDateTime(booking.date, booking.time_window)}
+                              </p>
+                            </div>
+                          </>
                         ) : (
-                          <div className="flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2 text-xs text-slate-700">
-                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700">
-                              <svg
-                                viewBox="0 0 24 24"
-                                className="h-3.5 w-3.5"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                              >
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 17h.01" />
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M11 11h1v5h1" />
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                          <>
+                            <div className="grid gap-4 md:grid-cols-2">
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <label className="label mb-0">New date</label>
+                                  <span className="group relative inline-flex">
+                                    <span
+                                      className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
+                                      aria-label="Why can't I pick sooner?"
+                                    >
+                                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 17h.01" />
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 13a2 2 0 1 0-2-2" />
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                                        />
+                                      </svg>
+                                    </span>
+                                    <div className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-72 -translate-x-1/2 translate-y-1 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-600 opacity-0 shadow-soft transition group-hover:translate-y-0 group-hover:opacity-100">
+                                      Appointments require at least 72 hours&apos; notice to ensure availability.
+                                    </div>
+                                  </span>
+                                </div>
+                                <DatePicker
+                                  value={date}
+                                  minDate={minDate}
+                                  disableWeekends
+                                  isDateDisabled={(dateValue) => fullyBookedDates.has(dateValue)}
+                                  onChange={(value) => {
+                                    setDate(value);
+                                    setHasEditedSchedule(true);
+                                  }}
                                 />
-                              </svg>
-                            </span>
-                            <span className="leading-5">Schedule changes can be requested until pricing is approved.</span>
-                          </div>
+                                <p className="mt-2 text-xs text-slate-500">
+                                  Weekdays only. Select a date at least 3 days (72 hours) out.
+                                </p>
+                              </div>
+                              <div>
+                                <label className="label">New time window</label>
+                                <select
+                                  className="input select-input"
+                                  value={timeWindow}
+                                  onChange={(e) => {
+                                    setTimeWindow(e.target.value);
+                                    setHasEditedSchedule(true);
+                                  }}
+                                >
+                                  <option value="" disabled>
+                                    Select a time window
+                                  </option>
+                                  {timeWindows.map((option) => {
+                                    const isOriginalDate = date === booking.date;
+                                    const canKeepOriginalSlot = isOriginalDate && option === booking.time_window;
+                                    const isBooked = bookedWindows.includes(option) && !canKeepOriginalSlot;
+                                    return (
+                                      <option key={option} value={option} disabled={isBooked}>
+                                        {option} {isBooked ? '(Booked)' : ''}
+                                      </option>
+                                    );
+                                  })}
+                                </select>
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="label">Additional notes (optional)</label>
+                              <textarea
+                                className="input min-h-[120px]"
+                                value={additionalNotes}
+                                onChange={(e) => setAdditionalNotes(e.target.value)}
+                                placeholder="Add any updates or requests"
+                              />
+                            </div>
+
+                            <div className="flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2 text-xs text-slate-700">
+                              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  className="h-3.5 w-3.5"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                >
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 17h.01" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 11h1v5h1" />
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                                  />
+                                </svg>
+                              </span>
+                              <span className="leading-5">Schedule changes can be requested until pricing is approved.</span>
+                            </div>
+                          </>
                         )}
 
-                    <div className="flex flex-wrap gap-3">
-                      <button className="button" onClick={handleReschedule} disabled={isRescheduleLocked}>
-                        Save changes
-                      </button>
-                      <button className="button-outline" onClick={() => setShowCancelModal(true)}>
-                        Cancel booking
-                      </button>
-                    </div>
-                  </div>
+                        <div className="flex flex-wrap gap-3">
+                          {!isRescheduleLocked ? (
+                            <button className="button" onClick={handleReschedule}>
+                              Save changes
+                            </button>
+                          ) : null}
+                          <button className="button-outline" onClick={() => setShowCancelModal(true)}>
+                            Cancel booking
+                          </button>
+                        </div>
+                      </div>
                     </div>
                     {booking.final_price ? (
                       <div className="rounded-xl border border-brand-100 bg-brand-50 p-5 text-sm text-brand-700">
