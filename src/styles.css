@@ -133,6 +133,50 @@ body {
   border-color: rgba(1, 54, 98, 0.2);
 }
 
+.dashboard-filters-card {
+  animation: dashboard-filters-in 280ms ease-out both;
+}
+
+.dashboard-stage-chip {
+  transition: transform 170ms ease, box-shadow 170ms ease, border-color 170ms ease, background-color 170ms ease;
+}
+
+.dashboard-stage-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(2, 38, 69, 0.08);
+}
+
+.dashboard-stage-chip:active {
+  transform: translateY(0);
+}
+
+.dashboard-row {
+  animation: dashboard-row-in 300ms ease both;
+  will-change: transform, opacity;
+}
+
+@keyframes dashboard-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dashboard-filters-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .edge-card {
   transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease;
 }
@@ -156,7 +200,10 @@ body {
 .card,
 .button,
 .button-outline,
-.page-enter {
+.page-enter,
+.dashboard-row,
+.dashboard-filters-card,
+.dashboard-stage-chip {
     transition: none;
     animation: none;
   }

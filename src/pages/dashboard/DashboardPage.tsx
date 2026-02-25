@@ -58,6 +58,8 @@ export const DashboardPage = () => {
     cancelled: 0
   });
   const prevFilterKeyRef = useRef('');
+  const filtersSectionRef = useRef<HTMLElement | null>(null);
+  const shouldScrollListRef = useRef(false);
 
   const filteredCount = useMemo(() => totalCount, [totalCount]);
   const totalPages = useMemo(() => Math.max(1, Math.ceil(totalCount / pageSize)), [totalCount, pageSize]);
@@ -90,6 +92,12 @@ export const DashboardPage = () => {
     else if (nextStage === 'in_progress') setStatus('in_progress');
     else if (nextStage === 'completed') setStatus('completed');
     else if (nextStage === 'cancelled') setStatus('cancelled');
+  };
+
+  const scrollToResultsTop = () => {
+    if (!filtersSectionRef.current) return;
+    const y = window.scrollY + filtersSectionRef.current.getBoundingClientRect().top - 8;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
   };
 
   const getManageLink = (booking: Booking) =>
@@ -367,6 +375,15 @@ export const DashboardPage = () => {
   }, [status, stage, serviceType, startDate, endDate, search, page, pageSize]);
 
   useEffect(() => {
+    if (!shouldScrollListRef.current) return;
+    // Wait for pagination state + list render to settle before scrolling.
+    requestAnimationFrame(() => {
+      scrollToResultsTop();
+      shouldScrollListRef.current = false;
+    });
+  }, [page, pageSize]);
+
+  useEffect(() => {
     loadSummary();
   }, [serviceType, startDate, endDate, search]);
 
@@ -433,7 +450,7 @@ export const DashboardPage = () => {
                   }
                   applyStageSelection(chip.key);
                 }}
-                className={`inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`dashboard-stage-chip inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? completedChip
                       ? 'border-green-300 bg-green-100 text-green-800'
@@ -470,7 +487,7 @@ export const DashboardPage = () => {
         </div>
 
         <Reveal className="relative z-50">
-          <section className="mt-6 card relative z-30 p-2.5 md:p-4">
+          <section ref={filtersSectionRef} className="mt-6 card dashboard-filters-card relative z-30 p-2.5 md:p-4">
             <div className="flex h-9 items-center justify-between gap-3">
               <div className="inline-flex h-9 items-center">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] leading-none text-slate-500">Filters</p>
@@ -754,7 +771,7 @@ export const DashboardPage = () => {
               </div>
             </div>
           ) : (
-            bookings.map((booking) => {
+            bookings.map((booking, index) => {
               const notesParsed = parseStructuredNotes(booking.notes);
               const petSummary =
                 booking.has_pets === null || booking.has_pets === undefined
@@ -787,7 +804,11 @@ export const DashboardPage = () => {
                 : 'Price: —';
 
               return (
-                <div key={booking.id} className="card w-full overflow-hidden p-0 text-left">
+                <div
+                  key={booking.id}
+                  className="card dashboard-row w-full overflow-hidden p-0 text-left"
+                  style={{ animationDelay: `${Math.min(index, 20) * 20}ms` }}
+                >
                   <div className="w-full px-4 py-3 transition hover:bg-slate-50">
                     {/* Mobile summary */}
                     <div className="md:hidden">
@@ -1417,7 +1438,10 @@ export const DashboardPage = () => {
                   <select
                     className="input select-input h-11 w-20 py-2 leading-5 text-center"
                     value={pageSize}
-                    onChange={(e) => setPageSize(Number(e.target.value))}
+                    onChange={(e) => {
+                      shouldScrollListRef.current = true;
+                      setPageSize(Number(e.target.value));
+                    }}
                   >
                     {[10, 25, 50].map((size) => (
                       <option key={size} value={size}>
@@ -1433,15 +1457,21 @@ export const DashboardPage = () => {
 
               <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center">
                 <button
-                  className="button-outline w-full px-3 sm:w-auto"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="button-outline w-full px-3 sm:w-auto disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-slate-500"
+                  onClick={() => {
+                    shouldScrollListRef.current = true;
+                    setPage((p) => Math.max(1, p - 1));
+                  }}
                   disabled={page === 1}
                 >
                   Prev
                 </button>
                 <button
-                  className="button-outline w-full px-3 sm:w-auto"
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="button-outline w-full px-3 sm:w-auto disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-slate-500"
+                  onClick={() => {
+                    shouldScrollListRef.current = true;
+                    setPage((p) => Math.min(totalPages, p + 1));
+                  }}
                   disabled={page >= totalPages}
                 >
                   Next
