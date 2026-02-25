@@ -15,6 +15,7 @@ export const BookingDetailPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [showCancel, setShowCancel] = useState(false);
@@ -73,12 +74,19 @@ export const BookingDetailPage = () => {
   };
 
   const loadBooking = async () => {
-    if (!id) return;
+    if (!id) {
+      setLoadError('Request not found.');
+      setLoading(false);
+      return;
+    }
     setLoading(true);
+    setLoadError(null);
     const { data, error } = await supabase.from('bookings').select('*').eq('id', id).single();
     if (error) {
       console.error(error);
-      toast.error('Unable to load request.');
+      setBooking(null);
+      setLoadError('This request could not be loaded. It may be invalid or no longer available.');
+      toast.error('Unable to load request.', { id: 'booking-load-error' });
       setLoading(false);
       return;
     }
@@ -598,8 +606,20 @@ export const BookingDetailPage = () => {
           </span>
         </nav>
 
-        {loading || !booking ? (
+        {loading ? (
           <div className="card p-8 text-center text-slate-500">Loading request...</div>
+        ) : loadError || !booking ? (
+          <div className="card p-8 text-center">
+            <h1 className="font-display text-2xl text-ink">Unable to load request</h1>
+            <p className="mt-2 text-sm text-slate-600">
+              {loadError ?? 'This request could not be loaded safely.'}
+            </p>
+            <div className="mt-5 flex justify-center">
+              <Link to="/dashboard" className="button">
+                Back to requests
+              </Link>
+            </div>
+          </div>
         ) : (
           <Reveal>
             <div className="card overflow-hidden p-0">
