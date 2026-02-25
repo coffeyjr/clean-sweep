@@ -783,7 +783,9 @@ export const BookingDetailPage = () => {
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <div
-                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass}`}
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass} ${
+                              isCurrent ? 'status-stage-current-node' : ''
+                            }`}
                             aria-label={stage.label}
                           >
                             {isSkipped ? '—' : completed ? '✓' : index + 1}
@@ -852,7 +854,9 @@ export const BookingDetailPage = () => {
                             className={`flex min-w-0 flex-1 flex-col items-center ${isFuture ? 'opacity-70' : ''}`}
                           >
                             <div
-                              className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass}`}
+                              className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass} ${
+                                isCurrent ? 'status-stage-current-node' : ''
+                              }`}
                               aria-label={stage.label}
                             >
                               {isSkipped ? '—' : completed ? '✓' : index + 1}
