@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { DashboardHeader } from '../../components/DashboardHeader';
 import { supabase } from '../../lib/supabaseClient';
@@ -12,6 +12,7 @@ import { formatPhone } from '../../lib/formatPhone';
 export const BookingDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -26,6 +27,10 @@ export const BookingDetailPage = () => {
   const [editingOnsiteEval, setEditingOnsiteEval] = useState(true);
   const [sendingApproval, setSendingApproval] = useState(false);
   const [hasPriorBooking, setHasPriorBooking] = useState<boolean | null>(null);
+  const [focusFlash, setFocusFlash] = useState<'onsite' | 'pricing' | null>(null);
+  const [pendingFocus, setPendingFocus] = useState<'onsite' | 'pricing' | null>(null);
+  const pricingPanelRef = useRef<HTMLDivElement | null>(null);
+  const onsitePanelRef = useRef<HTMLDivElement | null>(null);
   const timeWindows = ['8:00 AM - 12:00 PM', '1:00 PM - 5:00 PM'];
 
   const parseStructuredNotes = (raw: string | null | undefined) => {
@@ -98,8 +103,75 @@ export const BookingDetailPage = () => {
   }, [id]);
 
   useEffect(() => {
-    if (showDetails) setDetailsTab('overview');
-  }, [showDetails]);
+    let storageFocus: 'onsite' | 'pricing' | null = null;
+    try {
+      const raw = sessionStorage.getItem('dashboardQuickFocus');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { bookingId?: string; focus?: 'onsite' | 'pricing'; ts?: number };
+        const fresh = typeof parsed.ts === 'number' ? Date.now() - parsed.ts < 60_000 : false;
+        if (fresh && parsed.bookingId === id && (parsed.focus === 'onsite' || parsed.focus === 'pricing')) {
+          storageFocus = parsed.focus;
+        }
+      }
+    } catch {
+      storageFocus = null;
+    }
+
+    const focusFromQuery = searchParams.get('focus');
+    const focusFromHash =
+      typeof window !== 'undefined' && window.location.hash === '#onsite-eval'
+        ? 'onsite'
+        : typeof window !== 'undefined' && window.location.hash === '#pricing'
+        ? 'pricing'
+        : null;
+    const focus = storageFocus ?? focusFromQuery ?? focusFromHash;
+    if (!focus) return;
+
+    if (focus === 'onsite') {
+      setPendingFocus('onsite');
+      setShowDetails(true);
+      setDetailsTab('overview');
+      setEditingOnsiteEval(true);
+    } else if (focus === 'pricing') {
+      setPendingFocus('pricing');
+      setShowDetails(true);
+      setDetailsTab('pricing');
+    }
+
+    try {
+      sessionStorage.removeItem('dashboardQuickFocus');
+    } catch {
+      // no-op
+    }
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const target = pendingFocus;
+    if (!target) return;
+    if (!booking) return;
+
+    const ref = target === 'onsite' ? onsitePanelRef : pricingPanelRef;
+    const targetEl =
+      ref.current ??
+      (target === 'onsite'
+        ? document.getElementById('onsite-eval-panel')
+        : document.getElementById('pricing-panel'));
+    if (!targetEl) return;
+
+    requestAnimationFrame(() => {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setFocusFlash(target);
+      window.setTimeout(() => setFocusFlash(null), 1400);
+      setPendingFocus(null);
+
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('focus');
+      setSearchParams(nextParams, { replace: true });
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    });
+  }, [pendingFocus, booking, showDetails, detailsTab, searchParams, setSearchParams]);
 
   const handleStatusUpdate = async (status: BookingStatus) => {
     if (!booking) return;
@@ -376,7 +448,15 @@ export const BookingDetailPage = () => {
   const canComplete = booking?.status === 'in_progress';
 
   const pricingPanel = booking ? (
-    <div className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm sm:p-8 md:col-span-2">
+    <div
+      id="pricing-panel"
+      ref={pricingPanelRef}
+      className={`rounded-2xl border bg-white p-6 shadow-sm transition sm:p-8 md:col-span-2 ${
+        focusFlash === 'pricing'
+          ? 'border-brand-500 bg-brand-50/40 ring-2 ring-brand-300/80'
+          : 'border-slate-200/70'
+      }`}
+    >
       <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Pricing</p>
 
       <div className="mt-4 rounded-2xl bg-slate-50 p-5 sm:p-6">
@@ -905,7 +985,13 @@ export const BookingDetailPage = () => {
                 <button
                   type="button"
                   className="group inline-flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-slate-50"
-                  onClick={() => setShowDetails((prev) => !prev)}
+                  onClick={() =>
+                    setShowDetails((prev) => {
+                      const next = !prev;
+                      if (next) setDetailsTab('overview');
+                      return next;
+                    })
+                  }
                   aria-expanded={showDetails}
                 >
                   <span>{showDetails ? 'Hide full request details' : 'Show full request details'}</span>
@@ -993,7 +1079,15 @@ export const BookingDetailPage = () => {
                     {detailsTab === 'overview' ? (
                     <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
                       <div className="min-w-0 space-y-5 sm:space-y-6">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:p-8">
+                    <div
+                      id="onsite-eval-panel"
+                      ref={onsitePanelRef}
+                      className={`rounded-2xl border bg-white p-5 transition sm:p-6 lg:p-8 ${
+                        focusFlash === 'onsite'
+                          ? 'border-brand-500 bg-brand-50/40 ring-2 ring-brand-300/80'
+                          : 'border-slate-200'
+                      }`}
+                    >
                       <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Contact</p>
                       <p className="mt-2 text-xl font-semibold text-slate-900">{booking.full_name}</p>
                       <div className="mt-2 flex flex-col gap-2 text-sm text-slate-600">

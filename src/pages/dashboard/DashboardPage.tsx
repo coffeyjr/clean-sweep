@@ -30,8 +30,13 @@ type StageFilter =
   | 'completed'
   | 'cancelled';
 
+type QuickAction =
+  | { kind: 'status'; label: string; title: string; next: BookingStatus }
+  | { kind: 'details'; label: string; title: string; focus: 'onsite' | 'pricing' };
+
 export const DashboardPage = () => {
   const navigate = useNavigate();
+  const timeWindows = ['8:00 AM - 12:00 PM', '1:00 PM - 5:00 PM'];
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -48,6 +53,14 @@ export const DashboardPage = () => {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
+  const [hasPriorBookingById, setHasPriorBookingById] = useState<Record<string, boolean | null>>({});
+  const [quickOnsiteBooking, setQuickOnsiteBooking] = useState<Booking | null>(null);
+  const [quickOnsiteDate, setQuickOnsiteDate] = useState('');
+  const [quickOnsiteTimeWindow, setQuickOnsiteTimeWindow] = useState('');
+  const [quickPricingBooking, setQuickPricingBooking] = useState<Booking | null>(null);
+  const [quickFinalPrice, setQuickFinalPrice] = useState('');
+  const [quickSaving, setQuickSaving] = useState(false);
+  const [quickSendingApproval, setQuickSendingApproval] = useState(false);
   const [summaryCounts, setSummaryCounts] = useState({
     requestReceived: 0,
     onsiteEvaluation: 0,
@@ -109,6 +122,18 @@ export const DashboardPage = () => {
   };
 
   const handleQuickStatusUpdate = async (booking: Booking, next: BookingStatus) => {
+    if (booking.status === 'completed') {
+      toast.error('Completed requests cannot be changed from quick actions.');
+      return;
+    }
+    if (booking.status === 'cancelled') {
+      toast.error('Cancelled requests cannot be changed from quick actions.');
+      return;
+    }
+    if (next === booking.status) {
+      toast.error('This request is already in that status.');
+      return;
+    }
     if (next === 'confirmed' && !booking.final_price_approved) {
       toast.error('Final price must be approved before confirming.');
       return;
@@ -198,6 +223,13 @@ export const DashboardPage = () => {
     return 'bg-blue-100 text-blue-800';
   };
 
+  const getOnsiteRequiredEffective = (booking: Booking) => {
+    const hasPriorBooking = hasPriorBookingById[booking.id];
+    const defaultOnsiteRequired =
+      booking.is_recurring ? false : hasPriorBooking === null || hasPriorBooking === undefined ? true : !hasPriorBooking;
+    return booking.onsite_eval_required ?? defaultOnsiteRequired;
+  };
+
   const getNextStep = (booking: Booking) => {
     if (booking.status === 'cancelled') return 'Next step: Request cancelled.';
     if (booking.status === 'completed') return 'Next step: Completed.';
@@ -218,15 +250,197 @@ export const DashboardPage = () => {
       return 'Next step: Perform cleaning during the scheduled window.';
     }
 
-    // New requests: onsite evaluation is optional per request.
-    const onsiteRequired = booking.onsite_eval_required !== false;
-    if (onsiteRequired) {
+    const onsiteRequiredEffective = getOnsiteRequiredEffective(booking);
+
+    if (onsiteRequiredEffective) {
       if (!booking.onsite_eval_date) return 'Next step: Schedule onsite evaluation.';
       return 'Next step: Complete onsite evaluation, then set final price.';
     }
-
-    // Onsite evaluation skipped.
     return 'Next step: Set final price and send approval.';
+  };
+
+  const getNextQuickAction = (booking: Booking): QuickAction | null => {
+    if (booking.status === 'completed' || booking.status === 'cancelled') return null;
+
+    if (booking.status === 'new') {
+      if (booking.approval_requested_at && booking.final_price_approved !== true) {
+        return null;
+      }
+
+      if (booking.final_price_approved === true) {
+        return { kind: 'status', label: 'Confirm', next: 'confirmed', title: 'Mark as confirmed' };
+      }
+
+      const onsiteRequiredEffective = getOnsiteRequiredEffective(booking);
+
+      if (onsiteRequiredEffective && !booking.onsite_eval_date) {
+        return {
+          kind: 'details',
+          label: 'Schedule onsite eval',
+          title: 'Open request and jump to onsite scheduling',
+          focus: 'onsite'
+        };
+      }
+      return {
+        kind: 'details',
+        label: 'Set final price',
+        title: 'Open request and jump to pricing',
+        focus: 'pricing'
+      };
+    }
+
+    if (booking.status === 'in_progress') {
+      return { kind: 'status', label: 'Complete', next: 'completed', title: 'Mark as completed' };
+    }
+    if (booking.status === 'confirmed') {
+      return { kind: 'status', label: 'In progress', next: 'in_progress', title: 'Mark as in progress' };
+    }
+    return null;
+  };
+
+  const handleNextQuickAction = async (booking: Booking, action: QuickAction) => {
+    if (action.kind === 'status') {
+      await handleQuickStatusUpdate(booking, action.next);
+      return;
+    }
+    if (action.focus === 'onsite') {
+      setQuickOnsiteBooking(booking);
+      setQuickOnsiteDate(booking.onsite_eval_date ?? '');
+      setQuickOnsiteTimeWindow(booking.onsite_eval_time_window ?? '');
+      return;
+    }
+    setQuickPricingBooking(booking);
+    setQuickFinalPrice(booking.final_price != null ? String(booking.final_price) : '');
+  };
+
+  const handleQuickOnsiteSave = async () => {
+    if (!quickOnsiteBooking) return;
+    if (!quickOnsiteDate) {
+      toast.error('Select an onsite evaluation date.');
+      return;
+    }
+    if (!quickOnsiteTimeWindow) {
+      toast.error('Select an onsite evaluation time window.');
+      return;
+    }
+    if (quickOnsiteBooking.date && quickOnsiteDate >= quickOnsiteBooking.date) {
+      toast.error('Onsite evaluation must be before the cleaning date.');
+      return;
+    }
+
+    setQuickSaving(true);
+    const { error } = await supabase
+      .from('bookings')
+      .update({ onsite_eval_date: quickOnsiteDate, onsite_eval_time_window: quickOnsiteTimeWindow })
+      .eq('id', quickOnsiteBooking.id);
+
+    if (error) {
+      console.error(error);
+      toast.error('Unable to save onsite evaluation.');
+      setQuickSaving(false);
+      return;
+    }
+
+    toast.success('Onsite evaluation saved.');
+    setQuickOnsiteBooking(null);
+    setQuickOnsiteDate('');
+    setQuickOnsiteTimeWindow('');
+    setQuickSaving(false);
+    await loadBookings();
+    await loadSummary();
+  };
+
+  const handleQuickFinalPriceSave = async () => {
+    if (!quickPricingBooking) return;
+    const value = quickFinalPrice.trim() === '' ? null : Number(quickFinalPrice);
+    if (quickFinalPrice.trim() !== '' && Number.isNaN(value)) {
+      toast.error('Enter a valid number.');
+      return;
+    }
+
+    setQuickSaving(true);
+    const { error } = await supabase.from('bookings').update({ final_price: value }).eq('id', quickPricingBooking.id);
+    if (error) {
+      console.error(error);
+      toast.error('Unable to save final price.');
+      setQuickSaving(false);
+      return;
+    }
+    toast.success('Final price saved.');
+    setQuickSaving(false);
+    await loadBookings();
+    await loadSummary();
+  };
+
+  const handleQuickSaveAndSendApproval = async () => {
+    if (!quickPricingBooking) return;
+    const onsiteRequiredEffective = getOnsiteRequiredEffective(quickPricingBooking);
+    if (
+      onsiteRequiredEffective &&
+      (!quickPricingBooking.onsite_eval_date || !quickPricingBooking.onsite_eval_time_window)
+    ) {
+      toast.error('Schedule onsite evaluation before requesting approval.');
+      return;
+    }
+
+    const value = quickFinalPrice.trim() === '' ? null : Number(quickFinalPrice);
+    if (quickFinalPrice.trim() === '' || value == null || Number.isNaN(value)) {
+      toast.error('Enter a valid final price first.');
+      return;
+    }
+
+    setQuickSendingApproval(true);
+    const { error: priceError } = await supabase
+      .from('bookings')
+      .update({ final_price: value })
+      .eq('id', quickPricingBooking.id);
+    if (priceError) {
+      console.error(priceError);
+      toast.error('Unable to save final price.');
+      setQuickSendingApproval(false);
+      return;
+    }
+
+    const { data, error } = await supabase.functions.invoke('send-booking-email', {
+      body: { action: 'request-approval', booking_id: quickPricingBooking.id }
+    });
+
+    if (error || !data?.ok) {
+      const contextBody = (error as any)?.context?.body;
+      const parsed =
+        typeof contextBody === 'string'
+          ? (() => {
+              try {
+                return JSON.parse(contextBody);
+              } catch {
+                return null;
+              }
+            })()
+          : contextBody && typeof contextBody === 'object'
+            ? contextBody
+            : null;
+      toast.error((data as any)?.error ?? (parsed as any)?.error ?? (error as any)?.message ?? 'Unable to send approval email.');
+      setQuickSendingApproval(false);
+      return;
+    }
+
+    const approvalTimestamp = new Date().toISOString();
+    const { error: updateError } = await supabase
+      .from('bookings')
+      .update({ approval_requested_at: approvalTimestamp })
+      .eq('id', quickPricingBooking.id);
+
+    if (updateError) {
+      toast.error('Approval email sent, but status could not be updated.');
+    } else {
+      toast.success('Approval email sent.');
+    }
+
+    setQuickPricingBooking(null);
+    setQuickFinalPrice('');
+    setQuickSendingApproval(false);
+    await loadBookings();
+    await loadSummary();
   };
 
   const resetAll = () => {
@@ -354,8 +568,37 @@ export const DashboardPage = () => {
       return;
     }
 
-    setBookings((data as Booking[]) || []);
+    const rows = ((data as Booking[]) || []).filter(Boolean);
+    setBookings(rows);
     setTotalCount(count ?? 0);
+
+    if (!rows.length) {
+      setHasPriorBookingById({});
+      setLoading(false);
+      return;
+    }
+
+    const uniqueEmails = Array.from(new Set(rows.map((booking) => booking.email).filter(Boolean)));
+    const emailPriorMapEntries = await Promise.all(
+      uniqueEmails.map(async (email) => {
+        const { count: emailCount, error: emailError } = await supabase
+          .from('bookings')
+          .select('id', { count: 'exact', head: true })
+          .eq('email', email);
+
+        if (emailError) {
+          console.error(emailError);
+          return [email, null] as const;
+        }
+        return [email, (emailCount ?? 0) > 1] as const;
+      })
+    );
+
+    const emailPriorMap = Object.fromEntries(emailPriorMapEntries) as Record<string, boolean | null>;
+    const perBookingMap = Object.fromEntries(
+      rows.map((booking) => [booking.id, emailPriorMap[booking.email] ?? null])
+    ) as Record<string, boolean | null>;
+    setHasPriorBookingById(perBookingMap);
     setLoading(false);
   };
 
@@ -795,8 +1038,8 @@ export const DashboardPage = () => {
               const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
               const manageLink = getManageLink(booking);
               const manageExpired = isManageLinkExpired(booking);
-              const canConfirm = booking.final_price_approved === true && booking.status !== 'confirmed';
-              const canMarkInProgress = booking.status === 'confirmed';
+              const isTerminal = booking.status === 'completed' || booking.status === 'cancelled';
+              const nextQuickAction = getNextQuickAction(booking);
               const notesExpanded = !!expandedNotes[booking.id];
               const nextStep = getNextStep(booking);
               const priceLabel = booking.final_price
@@ -1046,23 +1289,14 @@ export const DashboardPage = () => {
                           </svg>
                         </a>
 
-                        {canConfirm ? (
+                        {!isTerminal && nextQuickAction ? (
                           <button
                             type="button"
                             className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
-                            onClick={() => handleQuickStatusUpdate(booking, 'confirmed')}
-                            title="Mark as confirmed"
+                            onClick={() => void handleNextQuickAction(booking, nextQuickAction)}
+                            title={nextQuickAction.title}
                           >
-                            Confirm
-                          </button>
-                        ) : canMarkInProgress ? (
-                          <button
-                            type="button"
-                            className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
-                            onClick={() => handleQuickStatusUpdate(booking, 'in_progress')}
-                            title="Mark as in progress"
-                          >
-                            In progress
+                            {nextQuickAction.label}
                           </button>
                         ) : null}
                       </div>
@@ -1309,23 +1543,14 @@ export const DashboardPage = () => {
                               >
                                 Copy manage link
                               </button>
-                              {canConfirm ? (
+                              {!isTerminal && nextQuickAction ? (
                                 <button
                                   type="button"
                                   className="button-outline"
-                                  onClick={() => handleQuickStatusUpdate(booking, 'confirmed')}
-                                  title="Mark as confirmed"
+                                  onClick={() => void handleNextQuickAction(booking, nextQuickAction)}
+                                  title={nextQuickAction.title}
                                 >
-                                  Confirm
-                                </button>
-                              ) : canMarkInProgress ? (
-                                <button
-                                  type="button"
-                                  className="button-outline"
-                                  onClick={() => handleQuickStatusUpdate(booking, 'in_progress')}
-                                  title="Mark as in progress"
-                                >
-                                  In progress
+                                  {nextQuickAction.label}
                                 </button>
                               ) : null}
                             </div>
@@ -1482,6 +1707,164 @@ export const DashboardPage = () => {
         </section>
         </Reveal>
       </main>
+
+      {quickOnsiteBooking ? (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-900/45 p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Quick action</p>
+                <h2 className="mt-1 text-xl font-semibold text-ink">Schedule onsite evaluation</h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  {quickOnsiteBooking.full_name} • {formatShortDate(quickOnsiteBooking.date)} • {quickOnsiteBooking.time_window}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+                onClick={() => {
+                  if (quickSaving) return;
+                  setQuickOnsiteBooking(null);
+                  setQuickOnsiteDate('');
+                  setQuickOnsiteTimeWindow('');
+                }}
+                title="Close"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Date</label>
+                <DatePicker
+                  value={quickOnsiteDate}
+                  maxDate={
+                    quickOnsiteBooking.date
+                      ? new Date(new Date(`${quickOnsiteBooking.date}T00:00:00`).getTime() - 24 * 60 * 60 * 1000)
+                      : undefined
+                  }
+                  onChange={(value) => {
+                    setQuickOnsiteDate(value);
+                    if (!value) setQuickOnsiteTimeWindow('');
+                  }}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Time window</label>
+                <select
+                  className="input select-input h-11 w-full"
+                  value={quickOnsiteTimeWindow}
+                  onChange={(event) => setQuickOnsiteTimeWindow(event.target.value)}
+                >
+                  <option value="">Select time</option>
+                  {timeWindows.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                className="button-outline h-10 px-4"
+                onClick={() => {
+                  if (quickSaving) return;
+                  setQuickOnsiteBooking(null);
+                  setQuickOnsiteDate('');
+                  setQuickOnsiteTimeWindow('');
+                }}
+                disabled={quickSaving}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="button h-10 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={handleQuickOnsiteSave}
+                disabled={quickSaving || !quickOnsiteDate || !quickOnsiteTimeWindow}
+              >
+                {quickSaving ? 'Saving…' : 'Save onsite evaluation'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {quickPricingBooking ? (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-900/45 p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Quick action</p>
+                <h2 className="mt-1 text-xl font-semibold text-ink">Set final price</h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  {quickPricingBooking.full_name} • {formatShortDate(quickPricingBooking.date)} • {quickPricingBooking.time_window}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+                onClick={() => {
+                  if (quickSaving || quickSendingApproval) return;
+                  setQuickPricingBooking(null);
+                  setQuickFinalPrice('');
+                }}
+                title="Close"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="mt-5">
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Final price</label>
+              <input
+                className="input h-11 w-full"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Enter final price"
+                value={quickFinalPrice}
+                onChange={(event) => setQuickFinalPrice(event.target.value)}
+              />
+            </div>
+
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                className="button-outline h-10 px-4"
+                onClick={() => {
+                  if (quickSaving || quickSendingApproval) return;
+                  setQuickPricingBooking(null);
+                  setQuickFinalPrice('');
+                }}
+                disabled={quickSaving || quickSendingApproval}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="button-outline h-10 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={handleQuickFinalPriceSave}
+                disabled={quickSaving || quickSendingApproval}
+              >
+                {quickSaving ? 'Saving…' : 'Save price'}
+              </button>
+              <button
+                type="button"
+                className="button h-10 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={handleQuickSaveAndSendApproval}
+                disabled={quickSaving || quickSendingApproval}
+              >
+                {quickSendingApproval ? 'Sending…' : 'Save + send approval'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

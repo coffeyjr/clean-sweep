@@ -47,7 +47,7 @@ const ScrollToTop = () => {
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
-  }, [location.pathname, location.search]);
+  }, [location.pathname]);
 
   return null;
 };
