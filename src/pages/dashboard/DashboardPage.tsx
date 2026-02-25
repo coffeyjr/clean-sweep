@@ -121,6 +121,23 @@ export const DashboardPage = () => {
     return new Date(booking.manage_token_expires_at).getTime() <= Date.now();
   };
 
+  const handleCopyManageLink = async (manageLink: string | null, manageExpired: boolean) => {
+    if (!manageLink) {
+      toast.error('No manage link available.');
+      return;
+    }
+    if (manageExpired) {
+      toast.error('Manage link has expired.');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(manageLink);
+      toast.success('Manage link copied.');
+    } catch {
+      toast.error('Unable to copy manage link.');
+    }
+  };
+
   const handleQuickStatusUpdate = async (booking: Booking, next: BookingStatus) => {
     if (booking.status === 'completed') {
       toast.error('Completed requests cannot be changed from quick actions.');
@@ -1232,11 +1249,7 @@ export const DashboardPage = () => {
                               ? 'border-slate-200 text-slate-300 cursor-not-allowed'
                               : 'border-slate-200 text-slate-600 hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700'
                           }`}
-                          onClick={async () => {
-                            if (!manageLink || manageExpired) return;
-                            await navigator.clipboard.writeText(manageLink);
-                            toast.success('Manage link copied.');
-                          }}
+                          onClick={() => void handleCopyManageLink(manageLink, manageExpired)}
                           title={
                             !manageLink
                               ? 'No manage link available'
@@ -1244,7 +1257,7 @@ export const DashboardPage = () => {
                                 ? 'Manage link has expired'
                                 : 'Copy manage link'
                           }
-                          disabled={!manageLink || manageExpired}
+                          aria-disabled={!manageLink || manageExpired}
                         >
                           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M9 9h11v11H9z" />
@@ -1528,15 +1541,8 @@ export const DashboardPage = () => {
                               <button
                                 type="button"
                                 className="button-outline"
-                                onClick={async () => {
-                                  if (!manageLink || manageExpired) {
-                                    toast.error(!manageLink ? 'No manage link available.' : 'Manage link has expired.');
-                                    return;
-                                  }
-                                  await navigator.clipboard.writeText(manageLink);
-                                  toast.success('Manage link copied.');
-                                }}
-                                disabled={!manageLink || manageExpired}
+                                onClick={() => void handleCopyManageLink(manageLink, manageExpired)}
+                                aria-disabled={!manageLink || manageExpired}
                                 title={
                                   !manageLink ? 'No manage link available' : manageExpired ? 'Manage link has expired' : 'Copy manage link'
                                 }
