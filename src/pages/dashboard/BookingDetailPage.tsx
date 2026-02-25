@@ -17,7 +17,6 @@ export const BookingDetailPage = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [showDelete, setShowDelete] = useState(false);
   const [showCancel, setShowCancel] = useState(false);
   const [showManageLink, setShowManageLink] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
@@ -269,18 +268,6 @@ export const BookingDetailPage = () => {
       return;
     }
     setBooking({ ...booking, onsite_eval_required: nextValue });
-  };
-
-  const handleDelete = async () => {
-    if (!booking) return;
-    const { error } = await supabase.from('bookings').delete().eq('id', booking.id);
-    if (error) {
-      console.error(error);
-      toast.error('Unable to delete request.');
-      return;
-    }
-    toast.success('Request deleted.');
-    navigate('/dashboard');
   };
 
   const handleFinalPriceSave = async () => {
@@ -987,13 +974,6 @@ export const BookingDetailPage = () => {
                           >
                             Cancel request
                           </button>
-                          <button
-                            className="button-danger-outline h-11 px-4 sm:h-9"
-                            onClick={() => setShowDelete(true)}
-                            title="Delete request"
-                          >
-                            Delete request
-                          </button>
                         </div>
                       </div>
                     </div>
@@ -1455,27 +1435,6 @@ export const BookingDetailPage = () => {
         </Reveal>
       )}
       </main>
-
-      {showDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
-          <Reveal>
-            <div className="card max-w-md p-7">
-            <h2 className="text-lg font-semibold text-ink">Delete request?</h2>
-            <p className="mt-2 text-sm text-slate-600">
-              This action cannot be undone. The request will be permanently removed.
-            </p>
-            <div className="mt-6 flex gap-3">
-              <button className="button-outline" onClick={() => setShowDelete(false)}>
-                Cancel
-              </button>
-              <button className="button-danger" onClick={handleDelete}>
-                Confirm delete
-              </button>
-            </div>
-            </div>
-          </Reveal>
-        </div>
-      )}
 
       {showCancel && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
