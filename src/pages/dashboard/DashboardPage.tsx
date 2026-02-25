@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { DashboardHeader } from '../../components/DashboardHeader';
@@ -9,8 +9,17 @@ import { Reveal } from '../../components/Reveal';
 import { formatShortDate } from '../../lib/dateFormat';
 import { formatPhone } from '../../lib/formatPhone';
 
-const statusOptions: Array<BookingStatus | 'all'> = ['all', 'new', 'confirmed', 'in_progress', 'completed', 'cancelled'];
 const serviceOptions = ['all', 'Standard Clean', 'Deep Clean', 'Move In/Out', 'Office Refresh'];
+const stageFilterOptions: Array<{ value: StageFilter; label: string }> = [
+  { value: 'all', label: 'All' },
+  { value: 'request_received', label: 'Request Received' },
+  { value: 'onsite_evaluation', label: 'Onsite Evaluation' },
+  { value: 'awaiting_approval', label: 'Awaiting Approval' },
+  { value: 'confirmed', label: 'Confirmed' },
+  { value: 'in_progress', label: 'In Progress' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'cancelled', label: 'Cancelled' }
+];
 type StageFilter =
   | 'all'
   | 'request_received'
@@ -48,21 +57,40 @@ export const DashboardPage = () => {
     completed: 0,
     cancelled: 0
   });
+  const prevFilterKeyRef = useRef('');
 
   const filteredCount = useMemo(() => totalCount, [totalCount]);
   const totalPages = useMemo(() => Math.max(1, Math.ceil(totalCount / pageSize)), [totalCount, pageSize]);
+  const startDateBound = useMemo(() => (endDate ? new Date(`${endDate}T00:00:00`) : undefined), [endDate]);
+  const endDateBound = useMemo(() => (startDate ? new Date(`${startDate}T00:00:00`) : undefined), [startDate]);
 
   const activeFilterParts = useMemo(() => {
     const parts: string[] = [];
-    if (stage !== 'request_received' && stage !== 'all') parts.push(`Stage: ${stage.replace('_', ' ')}`);
-    if (stage === 'all' && status !== 'all') parts.push(`Status: ${status.replace('_', ' ')}`);
+    if (stage !== 'request_received' && stage !== 'all') parts.push(`Stage: ${formatStageLabel(stage)}`);
+    if (stage === 'all' && status !== 'all') parts.push(`Status: ${formatStatusLabel(status)}`);
     if (serviceType !== 'all') parts.push(`Service: ${serviceType}`);
-    if (startDate || endDate) parts.push(`Date: ${startDate || '…'}–${endDate || '…'}`);
+    if (startDate || endDate) {
+      const fromLabel = startDate ? formatShortDate(startDate) : 'Any';
+      const toLabel = endDate ? formatShortDate(endDate) : 'Any';
+      parts.push(`Date range: From ${fromLabel} to ${toLabel}`);
+    }
     if (search.trim()) parts.push(`Search: ${search.trim()}`);
     return parts;
   }, [stage, status, serviceType, startDate, endDate, search]);
 
   const hasActiveFilters = activeFilterParts.length > 0;
+
+  const applyStageSelection = (nextStage: StageFilter) => {
+    setStage(nextStage);
+    if (nextStage === 'all') setStatus('all');
+    else if (nextStage === 'request_received') setStatus('new');
+    else if (nextStage === 'onsite_evaluation') setStatus('new');
+    else if (nextStage === 'awaiting_approval') setStatus('all');
+    else if (nextStage === 'confirmed') setStatus('confirmed');
+    else if (nextStage === 'in_progress') setStatus('in_progress');
+    else if (nextStage === 'completed') setStatus('completed');
+    else if (nextStage === 'cancelled') setStatus('cancelled');
+  };
 
   const getManageLink = (booking: Booking) =>
     booking.manage_token ? `${window.location.origin}/manage?token=${booking.manage_token}` : null;
@@ -299,6 +327,19 @@ export const DashboardPage = () => {
     const { data, error, count } = await query.range(from, to);
 
     if (error) {
+      const errorCode = typeof (error as any)?.code === 'string' ? (error as any).code : '';
+      const errorMessage = typeof error.message === 'string' ? error.message.toLowerCase() : '';
+      const isRangeError =
+        errorCode === 'PGRST103' ||
+        errorMessage.includes('requested range') ||
+        errorMessage.includes('range not satisfiable');
+
+      if (isRangeError && page > 1) {
+        setPage(1);
+        setLoading(false);
+        return;
+      }
+
       console.error(error);
       toast.error('Unable to load requests.');
       setLoading(false);
@@ -311,16 +352,23 @@ export const DashboardPage = () => {
   };
 
   useEffect(() => {
+    const filterKey = [status, stage, serviceType, startDate, endDate, search, pageSize].join('|');
+    const filtersChanged = prevFilterKeyRef.current !== '' && prevFilterKeyRef.current !== filterKey;
+    prevFilterKeyRef.current = filterKey;
+
+    // If filters changed while user is on a later page, move to page 1 first.
+    // This prevents a transient out-of-range request and false error toast.
+    if (filtersChanged && page > 1) {
+      setPage(1);
+      return;
+    }
+
     loadBookings();
   }, [status, stage, serviceType, startDate, endDate, search, page, pageSize]);
 
   useEffect(() => {
     loadSummary();
   }, [serviceType, startDate, endDate, search]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [status, stage, serviceType, startDate, endDate, search, pageSize]);
 
   return (
     <div className="min-h-screen w-full max-w-full bg-gradient-to-b from-slate-100/70 to-white">
@@ -380,19 +428,10 @@ export const DashboardPage = () => {
                 onClick={() => {
                   const wasActive = stage === chip.key;
                   if (wasActive) {
-                    setStage('all');
-                    setStatus('all');
+                    applyStageSelection('all');
                     return;
                   }
-                  setStage(chip.key);
-                  // Keep the dropdown feeling coherent (chips are the quick filter).
-                  if (chip.key === 'request_received') setStatus('new');
-                  else if (chip.key === 'onsite_evaluation') setStatus('new');
-                  else if (chip.key === 'awaiting_approval') setStatus('all');
-                  else if (chip.key === 'confirmed') setStatus('confirmed');
-                  else if (chip.key === 'in_progress') setStatus('in_progress');
-                  else if (chip.key === 'completed') setStatus('completed');
-                  else if (chip.key === 'cancelled') setStatus('cancelled');
+                  applyStageSelection(chip.key);
                 }}
                 className={`inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                   active
@@ -431,13 +470,10 @@ export const DashboardPage = () => {
         </div>
 
         <Reveal className="relative z-50">
-          <section className="mt-6 card relative z-30 p-3 md:p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Filters</p>
-                <p className="mt-1 text-sm text-slate-600 md:hidden">
-                  {filtersOpen ? 'Tap to collapse' : 'Tap to expand'}
-                </p>
+          <section className="mt-6 card relative z-30 p-2.5 md:p-4">
+            <div className="flex h-9 items-center justify-between gap-3">
+              <div className="inline-flex h-9 items-center">
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] leading-none text-slate-500">Filters</p>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -449,16 +485,15 @@ export const DashboardPage = () => {
                 </button>
                 <button
                   type="button"
-                  className="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] md:hidden"
+                  className="group inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] md:hidden"
                   onClick={() => setFiltersOpen((prev) => !prev)}
                   aria-expanded={filtersOpen}
                 >
-                  {filtersOpen ? 'Collapse filters' : 'Expand filters'}
+                  {filtersOpen ? 'Hide filters' : 'Show filters'}
                   <svg
                     viewBox="0 0 24 24"
-                    className={`h-4 w-4 will-change-transform transition-transform duration-200 ease-out group-hover:translate-y-[1px] ${
-                      filtersOpen ? 'rotate-180' : ''
-                    }`}
+                    className="h-4 w-4 transition-transform duration-200 ease-out"
+                    style={{ transform: filtersOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
                     fill="none"
                     aria-hidden="true"
                   >
@@ -474,7 +509,7 @@ export const DashboardPage = () => {
               </div>
             </div>
 
-            {((stage !== 'all' && stage !== 'request_received') ||
+            {(stage !== 'all' ||
               serviceType !== 'all' ||
               startDate ||
               endDate ||
@@ -492,7 +527,7 @@ export const DashboardPage = () => {
                   </button>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {stage !== 'all' && stage !== 'request_received' ? (
+                  {stage !== 'all' ? (
                     <button
                       type="button"
                       className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
@@ -502,7 +537,7 @@ export const DashboardPage = () => {
                       }}
                     >
                       <span className="min-w-0 break-words [overflow-wrap:anywhere]">
-                        Stage: {stage.replace('_', ' ')}
+                        Stage: {formatStageLabel(stage)}
                       </span>
                       <span aria-hidden="true">×</span>
                     </button>
@@ -515,7 +550,7 @@ export const DashboardPage = () => {
                       onClick={() => setStatus('all')}
                     >
                       <span className="min-w-0 break-words [overflow-wrap:anywhere]">
-                        Status: {status.replace('_', ' ')}
+                        Status: {formatStatusLabel(status)}
                       </span>
                       <span aria-hidden="true">×</span>
                     </button>
@@ -542,7 +577,8 @@ export const DashboardPage = () => {
                       }}
                     >
                       <span className="min-w-0 break-words [overflow-wrap:anywhere]">
-                        Date: {startDate || '…'}–{endDate || '…'}
+                        Date range: {startDate ? formatShortDate(startDate) : 'Any'} to{' '}
+                        {endDate ? formatShortDate(endDate) : 'Any'}
                       </span>
                       <span aria-hidden="true">×</span>
                     </button>
@@ -563,30 +599,31 @@ export const DashboardPage = () => {
             )}
 
             <div
-              className={`mt-5 overflow-hidden transition-[max-height,opacity] duration-300 ease-out md:mt-5 md:max-h-none md:opacity-100 ${
-                filtersOpen ? 'max-h-[900px] opacity-100 pointer-events-auto' : 'max-h-0 opacity-0 pointer-events-none'
-              }`}
+              className={`transition-[max-height,opacity,margin] duration-300 ease-out md:mt-5 md:max-h-none md:opacity-100 md:overflow-visible ${
+                filtersOpen
+                  ? 'mt-3 max-h-[900px] opacity-100 pointer-events-auto overflow-visible'
+                  : 'mt-0 max-h-0 opacity-0 pointer-events-none overflow-hidden'
+              } md:pointer-events-auto`}
               aria-hidden={!filtersOpen}
             >
-              <div className="flex flex-wrap items-end gap-3">
-              <div className="min-w-0 w-full flex-1 flex flex-col sm:w-auto">
-                <label className="label h-5 text-slate-600">Status</label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+              <div className="min-w-0 w-full flex flex-col">
+                <label className="label h-5 text-slate-600">Stage</label>
                 <select
                   className="input select-input"
-                  value={status}
+                  value={stage}
                   onChange={(e) => {
-                    setStatus(e.target.value as any);
-                    setStage('all');
+                    applyStageSelection(e.target.value as StageFilter);
                   }}
                 >
-                  {statusOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
+                  {stageFilterOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
                     </option>
                   ))}
                 </select>
               </div>
-              <div className="min-w-0 w-full flex-1 flex flex-col sm:w-auto">
+              <div className="min-w-0 w-full flex flex-col">
                 <label className="label h-5 text-slate-600">Service</label>
                 <select className="input select-input" value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
                   {serviceOptions.map((option) => (
@@ -596,18 +633,33 @@ export const DashboardPage = () => {
                   ))}
                 </select>
               </div>
-              <div className="min-w-0 w-full flex-1 flex flex-col sm:w-auto">
+              <div className="min-w-0 w-full flex flex-col xl:col-span-2">
                 <label className="label h-5 text-slate-600">Date range</label>
-                <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
+                <div className="mt-1.5 flex min-w-0 flex-col gap-2 sm:flex-row">
                   <div className="min-w-0 w-full flex-1">
-                    <DatePicker value={startDate} onChange={setStartDate} />
+                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                      From
+                    </label>
+                    <DatePicker
+                      value={startDate}
+                      maxDate={startDateBound}
+                      onChange={(value) => {
+                        setStartDate(value);
+                        if (endDate && value && endDate < value) {
+                          setEndDate(value);
+                        }
+                      }}
+                    />
                   </div>
                   <div className="min-w-0 w-full flex-1">
-                    <DatePicker value={endDate} onChange={setEndDate} />
+                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                      To
+                    </label>
+                    <DatePicker value={endDate} minDate={endDateBound} onChange={setEndDate} />
                   </div>
                 </div>
               </div>
-              <div className="min-w-0 w-full flex-[1.2] flex flex-col sm:w-auto">
+              <div className="min-w-0 w-full flex flex-col">
                 <label className="label h-5 text-slate-600">Search</label>
                 <input
                   className="input w-full max-w-full"
@@ -616,10 +668,10 @@ export const DashboardPage = () => {
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
-              <div className="flex min-w-0 w-full flex-1 flex-wrap items-end gap-2 sm:w-auto sm:justify-end">
+              <div className="flex min-w-0 w-full items-end gap-2 sm:justify-end xl:col-span-5">
                 <button
                   type="button"
-                  className="inline-flex items-center text-sm font-semibold text-slate-600 underline-offset-4 hover:underline"
+                  className="button-outline h-10 px-4 text-sm"
                   onClick={resetAll}
                 >
                   Clear
@@ -673,12 +725,21 @@ export const DashboardPage = () => {
                 <h2 className="mt-4 text-lg font-semibold text-ink">No requests found</h2>
                 <p className="mt-2 text-sm text-slate-600">
                   {hasActiveFilters ? (
-                    <>
-                      Nothing matches your current filters:
-                      <span className="ml-1 break-words font-medium text-slate-700 [overflow-wrap:anywhere]">
-                        {activeFilterParts.join(' • ')}
+                    <span className="inline-flex w-full flex-col items-center gap-2">
+                      <span>Nothing matches your current filters.</span>
+                      <span className="w-full max-w-xl rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left">
+                        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                          Active Filters
+                        </span>
+                        <span className="block space-y-1">
+                          {activeFilterParts.map((part) => (
+                            <span key={part} className="block break-words font-medium text-slate-700 [overflow-wrap:anywhere]">
+                              • {part}
+                            </span>
+                          ))}
+                        </span>
                       </span>
-                    </>
+                    </span>
                   ) : (
                     'There are no requests to show right now.'
                   )}
@@ -688,18 +749,6 @@ export const DashboardPage = () => {
                     <button type="button" className="button" onClick={resetAll}>
                       Clear filters
                     </button>
-                    {stage !== 'all' ? (
-                      <button
-                        type="button"
-                        className="button-outline"
-                        onClick={() => {
-                          setStage('all');
-                          setStatus('all');
-                        }}
-                      >
-                        Clear quick filter
-                      </button>
-                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -1406,3 +1455,23 @@ export const DashboardPage = () => {
     </div>
   );
 };
+  const formatStatusLabel = (value: 'all' | BookingStatus) => {
+    if (value === 'all') return 'All';
+    if (value === 'new') return 'New';
+    if (value === 'confirmed') return 'Confirmed';
+    if (value === 'in_progress') return 'In Progress';
+    if (value === 'completed') return 'Completed';
+    if (value === 'cancelled') return 'Cancelled';
+    return value;
+  };
+
+  const formatStageLabel = (value: StageFilter) => {
+    if (value === 'request_received') return 'Request Received';
+    if (value === 'onsite_evaluation') return 'Onsite Evaluation';
+    if (value === 'awaiting_approval') return 'Awaiting Approval';
+    if (value === 'in_progress') return 'In Progress';
+    if (value === 'completed') return 'Completed';
+    if (value === 'cancelled') return 'Cancelled';
+    if (value === 'confirmed') return 'Confirmed';
+    return 'All';
+  };
