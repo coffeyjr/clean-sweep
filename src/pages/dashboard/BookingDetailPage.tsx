@@ -449,11 +449,6 @@ export const BookingDetailPage = () => {
     booking?.status !== 'cancelled' &&
     booking?.status !== 'completed' &&
     !onsiteRequired;
-  const canConfirm =
-    Boolean(booking?.final_price_approved) &&
-    booking?.status !== 'cancelled' &&
-    booking?.status !== 'in_progress' &&
-    booking?.status !== 'completed';
   const canInProgress = booking?.status === 'confirmed';
   const canComplete = booking?.status === 'in_progress';
 
@@ -934,14 +929,6 @@ export const BookingDetailPage = () => {
                           }
                         >
                           {sendingApproval ? 'Sending…' : 'Send approval email'}
-                        </button>
-                        <button
-                          className="button-outline h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
-                          onClick={() => handleStatusUpdate('confirmed')}
-                          disabled={saving || !canConfirm || booking.status === 'confirmed'}
-                          title={canConfirm ? 'Mark as confirmed' : 'Await customer approval first.'}
-                        >
-                          Mark confirmed
                         </button>
                       </div>
                     </div>
