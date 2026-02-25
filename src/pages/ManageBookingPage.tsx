@@ -552,7 +552,7 @@ export const ManageBookingPage = () => {
                       <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-600">
                         Booking ID
                       </p>
-                      <p className="mt-1 font-mono text-[13px] font-semibold text-ink">{booking.id}</p>
+                      <p className="mt-1 break-all font-mono text-[13px] font-semibold text-ink">{booking.id}</p>
                     </div>
                     <button
                       type="button"
@@ -588,8 +588,63 @@ export const ManageBookingPage = () => {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
                   </div>
-                  <div className="mt-4 overflow-x-auto pb-1">
-                    <div className="relative min-w-[720px] px-2">
+                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:hidden">
+                    {(
+                      [
+                        { key: 'request', label: 'Request received' },
+                        { key: 'onsite', label: 'Onsite evaluation' },
+                        { key: 'awaiting', label: 'Awaiting approval' },
+                        { key: 'confirmed', label: 'Confirmed' },
+                        { key: 'in_progress', label: 'In progress' },
+                        { key: 'completed', label: 'Completed' }
+                      ] as const
+                    ).map((stage, index) => {
+                      const isCurrent = currentStage === stage.key;
+                      const completed = isStageComplete(stage.key);
+                      const isSkipped = stage.key === 'onsite' && !onsiteRequired && !hasOnsiteScheduled;
+                      const isFuture = stageIndex < index;
+
+                      const circleClass = isSkipped
+                        ? 'border-slate-200 bg-slate-100 text-slate-400'
+                        : completed
+                        ? 'border-transparent bg-[#022645] text-white'
+                        : isCurrent
+                        ? 'border-[#022645] bg-white text-[#022645] ring-2 ring-[#022645]/15'
+                        : 'border-slate-200 bg-white text-slate-400';
+
+                      const labelClass = isSkipped
+                        ? 'text-slate-400 line-through'
+                        : isCurrent
+                        ? 'text-slate-900'
+                        : completed
+                        ? 'text-slate-700'
+                        : 'text-slate-400';
+
+                      return (
+                        <div
+                          key={stage.key}
+                          className={`min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 ${isFuture ? 'opacity-70' : ''}`}
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass} ${
+                                isCurrent ? 'status-stage-current-node' : ''
+                              }`}
+                              aria-label={stage.label}
+                            >
+                              {isSkipped ? '—' : completed ? '✓' : index + 1}
+                            </div>
+                            <span className={`min-w-0 break-words text-[11px] font-semibold leading-tight ${labelClass}`}>
+                              {stage.label}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-4 hidden md:block">
+                    <div className="relative px-2">
                       <div className="absolute left-5 right-5 top-[14px] h-px bg-slate-200" aria-hidden="true" />
                       <div
                         className={`absolute left-5 top-[14px] h-px rounded-full ${
@@ -639,7 +694,9 @@ export const ManageBookingPage = () => {
                           return (
                             <div key={stage.key} className={`flex min-w-0 flex-1 flex-col items-center ${isFuture ? 'opacity-70' : ''}`}>
                               <div
-                                className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass}`}
+                                className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass} ${
+                                  isCurrent ? 'status-stage-current-node' : ''
+                                }`}
                                 aria-label={stage.label}
                               >
                                 {isSkipped ? (
@@ -760,7 +817,7 @@ export const ManageBookingPage = () => {
                         </svg>
                         Contact
                       </p>
-                      <p className="mt-1 font-medium text-ink">
+                      <p className="mt-1 break-words font-medium text-ink">
                         {booking.email} • {formatPhone(booking.phone)}
                       </p>
                     </div>
