@@ -240,6 +240,21 @@ export const DashboardPage = () => {
     return 'bg-blue-100 text-blue-800';
   };
 
+  const parseFinalPriceInput = (raw: string): { value: number | null; error: string | null } => {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      return { value: null, error: 'Enter a final price.' };
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      return { value: null, error: 'Enter a valid number.' };
+    }
+    if (parsed < 0) {
+      return { value: null, error: 'Final price cannot be negative.' };
+    }
+    return { value: parsed, error: null };
+  };
+
   const getOnsiteRequiredEffective = (booking: Booking) => {
     const hasPriorBooking = hasPriorBookingById[booking.id];
     const defaultOnsiteRequired =
@@ -369,16 +384,19 @@ export const DashboardPage = () => {
 
   const handleQuickFinalPriceSave = async () => {
     if (!quickPricingBooking) return;
-    const value = quickFinalPrice.trim() === '' ? null : Number(quickFinalPrice);
-    if (quickFinalPrice.trim() !== '' && Number.isNaN(value)) {
-      toast.error('Enter a valid number.');
+    const { value, error: validationError } = parseFinalPriceInput(quickFinalPrice);
+    if (validationError || value == null) {
+      toast.error(validationError ?? 'Enter a valid number.');
       return;
     }
 
     setQuickSaving(true);
-    const { error } = await supabase.from('bookings').update({ final_price: value }).eq('id', quickPricingBooking.id);
-    if (error) {
-      console.error(error);
+    const { error: updateError } = await supabase
+      .from('bookings')
+      .update({ final_price: value })
+      .eq('id', quickPricingBooking.id);
+    if (updateError) {
+      console.error(updateError);
       toast.error('Unable to save final price.');
       setQuickSaving(false);
       return;
@@ -400,9 +418,9 @@ export const DashboardPage = () => {
       return;
     }
 
-    const value = quickFinalPrice.trim() === '' ? null : Number(quickFinalPrice);
-    if (quickFinalPrice.trim() === '' || value == null || Number.isNaN(value)) {
-      toast.error('Enter a valid final price first.');
+    const { value, error: validationError } = parseFinalPriceInput(quickFinalPrice);
+    if (validationError || value == null) {
+      toast.error(validationError ?? 'Enter a valid final price first.');
       return;
     }
 
@@ -418,12 +436,12 @@ export const DashboardPage = () => {
       return;
     }
 
-    const { data, error } = await supabase.functions.invoke('send-booking-email', {
+    const { data, error: invokeError } = await supabase.functions.invoke('send-booking-email', {
       body: { action: 'request-approval', booking_id: quickPricingBooking.id }
     });
 
-    if (error || !data?.ok) {
-      const contextBody = (error as any)?.context?.body;
+    if (invokeError || !data?.ok) {
+      const contextBody = (invokeError as any)?.context?.body;
       const parsed =
         typeof contextBody === 'string'
           ? (() => {
@@ -436,7 +454,12 @@ export const DashboardPage = () => {
           : contextBody && typeof contextBody === 'object'
             ? contextBody
             : null;
-      toast.error((data as any)?.error ?? (parsed as any)?.error ?? (error as any)?.message ?? 'Unable to send approval email.');
+      toast.error(
+        (data as any)?.error ??
+          (parsed as any)?.error ??
+          (invokeError as any)?.message ??
+          'Unable to send approval email.'
+      );
       setQuickSendingApproval(false);
       return;
     }

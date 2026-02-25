@@ -270,15 +270,30 @@ export const BookingDetailPage = () => {
     setBooking({ ...booking, onsite_eval_required: nextValue });
   };
 
+  const parseFinalPriceInput = (raw: string): { value: number | null; error: string | null } => {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      return { value: null, error: 'Enter a final price. Use Clear to remove an existing price.' };
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      return { value: null, error: 'Enter a valid number.' };
+    }
+    if (parsed < 0) {
+      return { value: null, error: 'Final price cannot be negative.' };
+    }
+    return { value: parsed, error: null };
+  };
+
   const handleFinalPriceSave = async () => {
     if (!booking) return;
     if (onsiteRequired) {
       toast.error('Schedule the onsite evaluation before setting a final price.');
       return;
     }
-    const value = finalPrice ? Number(finalPrice) : null;
-    if (finalPrice && Number.isNaN(value)) {
-      toast.error('Enter a valid number.');
+    const { value, error: validationError } = parseFinalPriceInput(finalPrice);
+    if (validationError || value == null) {
+      toast.error(validationError ?? 'Enter a valid number.');
       return;
     }
     const { error } = await supabase.from('bookings').update({ final_price: value }).eq('id', booking.id);
