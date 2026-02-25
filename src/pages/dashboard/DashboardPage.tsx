@@ -436,12 +436,12 @@ export const DashboardPage = () => {
                 className={`inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? completedChip
-                      ? 'border-brand-500 bg-brand-500 text-white'
+                      ? 'border-green-300 bg-green-100 text-green-800'
                       : cancelledChip
-                        ? 'border-rose-600 bg-rose-600 text-white'
+                        ? 'border-rose-300 bg-rose-100 text-rose-700'
                       : 'border-brand-700 bg-brand-700 text-white'
                     : completedChip
-                      ? 'border-brand-200 bg-white text-brand-700 hover:bg-brand-50'
+                      ? 'border-green-200 bg-white text-green-700 hover:bg-green-50'
                       : cancelledChip
                         ? 'border-rose-200 bg-white text-rose-700 hover:bg-rose-50'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-brand-200'
