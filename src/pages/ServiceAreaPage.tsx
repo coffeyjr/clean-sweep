@@ -20,7 +20,7 @@ const MAP_WIDTH = 520;
 const MAP_HEIGHT = 360;
 const MAP_PADDING = 18;
 const WASHINGTON_X_OFFSET = 0;
-const MAP_GEOMETRY_ZOOM = 1.2;
+const MAP_GEOMETRY_ZOOM = 1.05;
 const GREENE_FILL = '#769f4e';
 const WASHINGTON_FILL = '#a7c489';
 const COUNTY_OPACITY = 0.3;
@@ -203,11 +203,11 @@ export const ServiceAreaPage = () => {
           <div className="mx-auto max-w-6xl px-6 py-10">
             <Reveal>
               <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-                <div className="rounded-3xl bg-gradient-to-br from-[#022645] via-[#3b6c95] to-[#86AA60] p-[1.5px] shadow-[0_18px_38px_rgba(2,38,69,0.16)]">
-                  <div className="rounded-[calc(1.5rem-1.5px)] bg-white p-6">
-                  <div className="flex items-center justify-between">
+                <div className="min-w-0 rounded-3xl bg-gradient-to-br from-[#022645] via-[#3b6c95] to-[#86AA60] p-[1.5px] shadow-[0_18px_38px_rgba(2,38,69,0.16)]">
+                  <div className="rounded-[calc(1.5rem-1.5px)] bg-white p-4 sm:p-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Coverage Area</p>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         aria-pressed="true"
@@ -227,8 +227,8 @@ export const ServiceAreaPage = () => {
                       </button>
                     </div>
                   </div>
-                  <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_18px_rgba(2,38,69,0.08)]">
-                    <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="h-72 w-full" aria-label="County outline map">
+                  <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-[0_8px_18px_rgba(2,38,69,0.08)]">
+                    <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="h-64 w-full sm:h-72" aria-label="County outline map">
                       <defs>
                         <pattern id="countyTexture" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(28)">
                           <line x1="0" y1="0" x2="0" y2="10" stroke="#013662" strokeWidth="0.8" strokeOpacity="0.1" />

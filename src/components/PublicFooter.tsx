@@ -1,7 +1,7 @@
 export const PublicFooter = () => {
   return (
     <footer className="border-t border-white/10 bg-brand-700">
-      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-11 text-sm text-brand-100 md:grid-cols-[1.2fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-8 px-5 py-11 text-sm text-brand-100 sm:px-6 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
             <img
@@ -14,7 +14,7 @@ export const PublicFooter = () => {
               <p className="text-xs text-brand-200">Residential & light commercial cleaning</p>
             </div>
           </div>
-          <div className="mt-3 flex flex-nowrap gap-1.5">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {['Fully Insured', 'Eco-Friendly', 'Locally Owned'].map((item) => (
               <span
                 key={item}
@@ -73,7 +73,10 @@ export const PublicFooter = () => {
             </span>
             (423) 470-1429
           </a>
-          <a href="mailto:hello@riseandshinetn.com" className="icon-hover inline-flex items-center gap-2 text-sm text-brand-100 transition hover:text-white">
+          <a
+            href="mailto:hello@riseandshinetn.com"
+            className="icon-hover inline-flex max-w-full items-center gap-2 text-sm text-brand-100 transition hover:text-white"
+          >
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-500/20 text-brand-50">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="micro-icon">
                 <path
@@ -91,7 +94,7 @@ export const PublicFooter = () => {
                 />
               </svg>
             </span>
-            hello@riseandshinetn.com
+            <span className="min-w-0 break-all">hello@riseandshinetn.com</span>
           </a>
           <div className="mt-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-200">Business Hours</p>
@@ -136,7 +139,7 @@ export const PublicFooter = () => {
         </div>
       </div>
       <div className="border-t border-white/12 bg-brand-800/35">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-2.5 text-xs text-brand-200 md:flex-row">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 py-2.5 text-xs text-brand-200 sm:px-6 md:flex-row">
           <p>© {new Date().getFullYear()} Rise & Shine Housekeeping. All rights reserved.</p>
           <a href="tel:+14234701429" className="text-brand-100 transition hover:text-white">
             Questions? Call or text anytime.
