@@ -45,6 +45,53 @@ const formatStatusBadgeLabel = (value: string | null | undefined) => {
   return `Status: ${formatStatus(value) || 'Pending'}`;
 };
 
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const parseStructuredNotes = (raw: string | null | undefined) => {
+  const lines = (raw ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  let preferredContact = '';
+  let homeAccess = '';
+  let addOns = '';
+  const remaining: string[] = [];
+
+  for (const line of lines) {
+    if (/^Preferred contact method\s*:/i.test(line)) {
+      preferredContact = line.replace(/^Preferred contact method\s*:\s*/i, '').trim();
+      continue;
+    }
+    if (/^Home access\s*:/i.test(line)) {
+      homeAccess = line.replace(/^Home access\s*:\s*/i, '').trim();
+      continue;
+    }
+    if (/^Add-?ons requested\s*:/i.test(line)) {
+      addOns = line.replace(/^Add-?ons requested\s*:\s*/i, '').trim();
+      continue;
+    }
+    if (/^Add-?ons\s*:/i.test(line)) {
+      addOns = line.replace(/^Add-?ons\s*:\s*/i, '').trim();
+      continue;
+    }
+    remaining.push(line);
+  }
+
+  return {
+    preferredContact,
+    homeAccess,
+    addOns,
+    remaining
+  };
+};
+
 const statusPill = (status: string) => {
   const normalized = status.toLowerCase();
   if (normalized === 'new') {
@@ -234,24 +281,15 @@ serve(async (req) => {
         : booking.product_sensitivity
         ? booking.product_sensitivity_details || 'Yes'
         : 'No';
-    const currentStatus = formatStatus(booking.status);
     const currentStatusPill = statusPill(booking.status ?? '');
     const statusBadgeLabel = formatStatusBadgeLabel(booking.status);
     const displayDate = formatDisplayDate(booking.date);
     const displayTimeWindow = formatDisplayTimeWindow(booking.time_window);
     const fullAddress = [booking.address, booking.city, booking.state, booking.zip].filter(Boolean).join(', ');
     const logoUrl = siteUrl ? `${siteUrl}/rise-and-shine-logo-512.png` : '';
-    const iconUrls = {
-      appointment: siteUrl ? `${siteUrl}/email-icons/appointment.svg` : '',
-      service: siteUrl ? `${siteUrl}/email-icons/service.svg` : '',
-      location: siteUrl ? `${siteUrl}/email-icons/location.svg` : '',
-      contact: siteUrl ? `${siteUrl}/email-icons/contact.svg` : '',
-      notes: siteUrl ? `${siteUrl}/email-icons/notes.svg` : ''
-    };
-    const sectionLabel = (key: keyof typeof iconUrls, text: string) => `
-      <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:${mutedText};display:flex;align-items:center;gap:6px;">
-        ${iconUrls[key] ? `<img src="${iconUrls[key]}" alt="" width="16" height="16" style="display:inline-block;vertical-align:middle;opacity:0.9;" />` : ''}
-        <span>${text}</span>
+    const sectionLabel = (text: string) => `
+      <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:${mutedText};">
+        ${text}
       </p>
     `;
     const homeDetails = [
@@ -271,17 +309,40 @@ serve(async (req) => {
               : null
           ].filter(Boolean) as string[]
         : ['No pets'];
+    const notesParsed = parseStructuredNotes(typeof booking.notes === 'string' ? booking.notes : '');
+    const structuredNoteRows = [
+      notesParsed.preferredContact
+        ? `<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#0b1f17;"><strong>Preferred contact:</strong> ${escapeHtml(notesParsed.preferredContact)}</p>`
+        : '',
+      notesParsed.homeAccess
+        ? `<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#0b1f17;"><strong>Home access:</strong> ${escapeHtml(notesParsed.homeAccess)}</p>`
+        : '',
+      notesParsed.addOns
+        ? `<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#0b1f17;"><strong>Add-ons:</strong> ${escapeHtml(notesParsed.addOns)}</p>`
+        : ''
+    ]
+      .filter(Boolean)
+      .join('');
+    const freeformNotes = notesParsed.remaining.map((line) => escapeHtml(line)).join('<br />');
+    const notesContent = structuredNoteRows || freeformNotes
+      ? `
+        ${structuredNoteRows}
+        ${freeformNotes ? `<div style="margin-top:${structuredNoteRows ? '8px' : '0'};padding-top:${structuredNoteRows ? '8px' : '0'};border-top:${structuredNoteRows ? '1px solid #e2e8f0' : 'none'};">
+          <p style="margin:0;font-size:13px;line-height:1.6;color:#334155;">${freeformNotes}</p>
+        </div>` : ''}
+      `
+      : '<p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">None</p>';
 
     const baseDetails = `
       <div style="margin:18px 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-        ${sectionLabel('appointment', 'Appointment')}
+        ${sectionLabel('Appointment')}
         <p style="margin:0;font-size:22px;line-height:1.25;color:#0b1f17;font-weight:700;">${displayDate}</p>
         <p style="margin:6px 0 0;font-size:16px;line-height:1.35;color:#1f2937;font-weight:600;">${displayTimeWindow}</p>
         <p style="margin:8px 0 0;font-size:12px;color:${mutedText};">${booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time cleaning'}</p>
       </div>
 
       <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-        ${sectionLabel('service', 'Service Details')}
+        ${sectionLabel('Service Details')}
         <p style="margin:0;font-size:15px;color:#0b1f17;font-weight:700;">${booking.service_type}</p>
         <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:10px;width:100%;border-collapse:separate;border-spacing:0 8px;">
           <tr>
@@ -303,19 +364,19 @@ serve(async (req) => {
       </div>
 
       <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-        ${sectionLabel('location', 'Location')}
+        ${sectionLabel('Location')}
         <p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">${fullAddress || booking.address || 'Not provided'}</p>
       </div>
 
       <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-        ${sectionLabel('contact', 'Contact')}
+        ${sectionLabel('Contact')}
         <p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">${booking.email}</p>
         <p style="margin:5px 0 0;font-size:13px;color:#334155;">${booking.phone}</p>
       </div>
 
       <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-        ${sectionLabel('notes', 'Notes')}
-        <p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">${booking.notes ?? 'None'}</p>
+        ${sectionLabel('Notes')}
+        ${notesContent}
       </div>
     `;
 
@@ -325,7 +386,8 @@ serve(async (req) => {
       title: string,
       body: string,
       buttonLabel = 'Manage your appointment',
-      buttonUrl?: string
+      buttonUrl?: string,
+      options?: { showManageHint?: boolean }
     ) => `
       <div style="background:#f3f6f9;padding:24px 0;font-family:'Plus Jakarta Sans', Arial, Helvetica, sans-serif;color:#0b1f17;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e5e7eb;">
@@ -352,7 +414,11 @@ serve(async (req) => {
                 ? `<p style="margin-top:18px;"><a href="${href}" style="display:block;width:100%;box-sizing:border-box;text-align:center;background:${brandPrimary};color:#ffffff;text-decoration:none;padding:13px 16px;border-radius:12px;font-size:14px;font-weight:700;">${buttonLabel} →</a></p>`
                 : '';
             })()}
-            <p style="margin:12px 0 0;font-size:12px;color:${mutedText};">Need to make changes? You can update your booking anytime before confirmation.</p>
+            ${
+              options?.showManageHint === false
+                ? ''
+                : `<p style="margin:12px 0 0;font-size:12px;color:${mutedText};">Need to make changes? You can update your booking anytime before confirmation.</p>`
+            }
           </div>
           <div style="padding:14px 26px;background:#f8fafc;font-size:12px;color:#6b7280;">
             Rise & Shine Housekeeping | (423) 470-1429 | ${contactEmail}
@@ -419,9 +485,6 @@ serve(async (req) => {
       await sendEmail({ to: booking.email, subject, html });
 
       if (ownerEmail) {
-        const estimateRange = booking.estimated_price
-          ? `${Math.round(booking.estimated_price * 0.9)}–${Math.round(booking.estimated_price * 1.1)}`
-          : null;
         const dashboardLink = siteUrl ? `${siteUrl}/dashboard/bookings/${booking.id}` : '';
         await sendEmail({
           to: ownerEmail,
@@ -431,12 +494,11 @@ serve(async (req) => {
             `
               <p style="margin:0 0 10px;color:#374151;font-size:14px;"><strong>Customer:</strong> ${booking.full_name}</p>
               <p style="margin:0 0 16px;color:#374151;font-size:14px;"><strong>Contact:</strong> ${booking.email} • ${booking.phone}</p>
-              <p style="margin:0 0 16px;color:#374151;font-size:14px;"><strong>Estimated price:</strong> ${booking.estimated_price ? `$${booking.estimated_price}${estimateRange ? ` (range $${estimateRange})` : ''}` : 'Not set'}</p>
               ${baseDetails}
-              <p style="margin-top:16px;font-size:14px;color:#374151;"><strong>Status:</strong> ${currentStatus}</p>
             `,
             'Open booking details',
-            dashboardLink || undefined
+            dashboardLink || undefined,
+            { showManageHint: false }
           )
         });
       }
