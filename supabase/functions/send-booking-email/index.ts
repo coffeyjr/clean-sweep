@@ -22,9 +22,38 @@ const successSoft = '#eef8f1';
 const mutedText = '#64748b';
 
 const formatStatus = (value: string | null | undefined) => (value ?? '').replace(/_/g, ' ').trim();
+const formatDisplayDate = (value: string | null | undefined) => {
+  if (!value) return 'Date not set';
+  const parts = value.split('-').map((p) => Number(p));
+  if (parts.length !== 3 || parts.some((p) => Number.isNaN(p))) return value;
+  const [year, month, day] = parts;
+  const date = new Date(year, month - 1, day);
+  return date.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  });
+};
+const formatDisplayTimeWindow = (value: string | null | undefined) => (value ?? '').replace(/\s*-\s*/g, ' – ');
+const formatStatusBadgeLabel = (value: string | null | undefined) => {
+  const normalized = (value ?? '').toLowerCase();
+  if (normalized === 'new') return 'New Request Received';
+  if (normalized === 'confirmed') return 'Confirmed';
+  if (normalized === 'in_progress') return 'In Progress';
+  if (normalized === 'completed') return 'Completed';
+  if (normalized === 'cancelled') return 'Cancelled';
+  return `Status: ${formatStatus(value) || 'Pending'}`;
+};
 
 const statusPill = (status: string) => {
   const normalized = status.toLowerCase();
+  if (normalized === 'new') {
+    return {
+      bg: '#ecfdf3',
+      color: '#166534',
+      border: '#bbf7d0'
+    };
+  }
   if (normalized === 'completed') {
     return {
       bg: '#86AA60',
@@ -207,36 +236,72 @@ serve(async (req) => {
         : 'No';
     const currentStatus = formatStatus(booking.status);
     const currentStatusPill = statusPill(booking.status ?? '');
+    const statusBadgeLabel = formatStatusBadgeLabel(booking.status);
+    const displayDate = formatDisplayDate(booking.date);
+    const displayTimeWindow = formatDisplayTimeWindow(booking.time_window);
+    const fullAddress = [booking.address, booking.city, booking.state, booking.zip].filter(Boolean).join(', ');
+    const homeDetails = [
+      `${booking.bedrooms ?? '—'} Bed${booking.bedrooms === 1 ? '' : 's'}`,
+      `${booking.bathrooms ?? '—'} Bath${booking.bathrooms === 1 ? '' : 's'}`,
+      `${booking.square_feet ?? '—'} Sq Ft`
+    ];
+    const petDetails =
+      booking.has_pets === null || booking.has_pets === undefined
+        ? ['Not specified']
+        : booking.has_pets
+        ? [
+            booking.pet_dogs ? `${booking.pet_dogs} Dog${booking.pet_dogs === 1 ? '' : 's'}` : null,
+            booking.pet_cats ? `${booking.pet_cats} Cat${booking.pet_cats === 1 ? '' : 's'}` : null,
+            booking.pet_other
+              ? `${booking.pet_other} Other${booking.pet_other === 1 ? '' : 's'}${booking.pet_other_details ? ` (${booking.pet_other_details})` : ''}`
+              : null
+          ].filter(Boolean) as string[]
+        : ['No pets'];
 
     const baseDetails = `
-      <div style="margin:16px 0;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;">
-        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedText};">Appointment</p>
-        <p style="margin:0;font-size:14px;color:#0b1f17;font-weight:600;">${booking.date} at ${booking.time_window}</p>
-        <p style="margin:5px 0 0;font-size:12px;color:${mutedText};">${booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time cleaning'}</p>
+      <div style="margin:18px 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
+        ${sectionLabel('appointment', 'Appointment')}
+        <p style="margin:0;font-size:22px;line-height:1.25;color:#0b1f17;font-weight:700;">${displayDate}</p>
+        <p style="margin:6px 0 0;font-size:16px;line-height:1.35;color:#1f2937;font-weight:600;">${displayTimeWindow}</p>
+        <p style="margin:8px 0 0;font-size:12px;color:${mutedText};">${booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time cleaning'}</p>
       </div>
 
-      <div style="margin:0 0 12px;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;">
-        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedText};">Service Details</p>
-        <p style="margin:0;font-size:14px;color:#0b1f17;font-weight:600;">${booking.service_type}</p>
-        <p style="margin:5px 0 0;font-size:12px;color:${mutedText};">Beds: ${booking.bedrooms ?? '—'} | Baths: ${booking.bathrooms ?? '—'} | Sq ft: ${booking.square_feet ?? '—'}</p>
-        <p style="margin:5px 0 0;font-size:12px;color:${mutedText};">Pets: ${petsLabel}</p>
-        <p style="margin:5px 0 0;font-size:12px;color:${mutedText};">Product sensitivity: ${productSensitivityLabel}</p>
+      <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
+        ${sectionLabel('service', 'Service Details')}
+        <p style="margin:0;font-size:15px;color:#0b1f17;font-weight:700;">${booking.service_type}</p>
+        <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:10px;width:100%;border-collapse:separate;border-spacing:0 8px;">
+          <tr>
+            <td style="width:50%;vertical-align:top;padding-right:8px;">
+              <div style="padding:10px 12px;background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;">
+                <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:${mutedText};">Home Details</p>
+                ${homeDetails.map((item) => `<p style="margin:0 0 4px;font-size:13px;color:#1f2937;">• ${item}</p>`).join('')}
+              </div>
+            </td>
+            <td style="width:50%;vertical-align:top;padding-left:8px;">
+              <div style="padding:10px 12px;background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;">
+                <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:${mutedText};">Pets</p>
+                ${petDetails.map((item) => `<p style="margin:0 0 4px;font-size:13px;color:#1f2937;">• ${item}</p>`).join('')}
+              </div>
+            </td>
+          </tr>
+        </table>
+        <p style="margin:6px 0 0;font-size:12px;color:${mutedText};">Product sensitivity: ${productSensitivityLabel}</p>
       </div>
 
-      <div style="margin:0 0 12px;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;">
-        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedText};">Location</p>
-        <p style="margin:0;font-size:13px;color:#0b1f17;">${booking.address}</p>
+      <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
+        ${sectionLabel('location', 'Location')}
+        <p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">${fullAddress || booking.address || 'Not provided'}</p>
       </div>
 
-      <div style="margin:0 0 12px;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;">
-        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedText};">Contact</p>
-        <p style="margin:0;font-size:13px;color:#0b1f17;">${booking.email}</p>
-        <p style="margin:5px 0 0;font-size:12px;color:${mutedText};">${booking.phone}</p>
+      <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
+        ${sectionLabel('contact', 'Contact')}
+        <p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">${booking.email}</p>
+        <p style="margin:5px 0 0;font-size:13px;color:#334155;">${booking.phone}</p>
       </div>
 
-      <div style="margin:0 0 12px;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;">
-        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedText};">Notes</p>
-        <p style="margin:0;font-size:13px;color:#0b1f17;">${booking.notes ?? 'None'}</p>
+      <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
+        ${sectionLabel('notes', 'Notes')}
+        <p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">${booking.notes ?? 'None'}</p>
       </div>
     `;
 
@@ -244,6 +309,19 @@ serve(async (req) => {
     const canManage = Boolean(manageLink) && booking.status !== 'completed';
 
     const logoUrl = siteUrl ? `${siteUrl}/rise-and-shine-logo-512.png` : '';
+    const iconUrls = {
+      appointment: siteUrl ? `${siteUrl}/email-icons/appointment.svg` : '',
+      service: siteUrl ? `${siteUrl}/email-icons/service.svg` : '',
+      location: siteUrl ? `${siteUrl}/email-icons/location.svg` : '',
+      contact: siteUrl ? `${siteUrl}/email-icons/contact.svg` : '',
+      notes: siteUrl ? `${siteUrl}/email-icons/notes.svg` : ''
+    };
+    const sectionLabel = (key: keyof typeof iconUrls, text: string) => `
+      <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:${mutedText};display:flex;align-items:center;gap:6px;">
+        ${iconUrls[key] ? `<img src="${iconUrls[key]}" alt="" width="16" height="16" style="display:inline-block;vertical-align:middle;opacity:0.9;" />` : ''}
+        <span>${text}</span>
+      </p>
+    `;
     const emailShell = (
       title: string,
       body: string,
@@ -264,17 +342,18 @@ serve(async (req) => {
           <div style="padding:26px;">
             <h2 style="margin:0 0 10px;font-size:20px;color:#013662;">${title}</h2>
             <div style="margin:0 0 14px;">
-              <span style="display:inline-block;border:1px solid ${currentStatusPill.border};background:${currentStatusPill.bg};color:${currentStatusPill.color};border-radius:999px;padding:6px 10px;font-size:12px;font-weight:600;text-transform:capitalize;">
-                Status: ${currentStatus}
+              <span style="display:inline-block;border:1px solid ${currentStatusPill.border};background:${currentStatusPill.bg};color:${currentStatusPill.color};border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;">
+                ${statusBadgeLabel}
               </span>
             </div>
             ${body}
             ${(() => {
               const href = buttonUrl ?? (canManage ? manageLink : '');
               return href
-                ? `<p style="margin-top:18px;"><a href="${href}" style="display:inline-block;background:${brandPrimary};color:#ffffff;text-decoration:none;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;">${buttonLabel}</a></p>`
+                ? `<p style="margin-top:18px;"><a href="${href}" style="display:block;width:100%;box-sizing:border-box;text-align:center;background:${brandPrimary};color:#ffffff;text-decoration:none;padding:13px 16px;border-radius:12px;font-size:14px;font-weight:700;">${buttonLabel} →</a></p>`
                 : '';
             })()}
+            <p style="margin:12px 0 0;font-size:12px;color:${mutedText};">Need to make changes? You can update your booking anytime before confirmation.</p>
           </div>
           <div style="padding:14px 26px;background:#f8fafc;font-size:12px;color:#6b7280;">
             Rise & Shine Housekeeping | (423) 470-1429 | ${contactEmail}
@@ -318,13 +397,24 @@ serve(async (req) => {
       const html = emailShell(
         'Thanks for your request',
         `
-          <p style="margin:0 0 10px;color:#374151;font-size:14px;">We’ve received your request and will schedule an onsite evaluation to confirm the final price and timing. We’ll follow up within one business day.</p>
+          <p style="margin:0 0 10px;color:#374151;font-size:14px;">We’ve received your request and will schedule an onsite evaluation to confirm the final price and timing.</p>
+          <div style="margin:0 0 16px;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
+            <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#0f172a;">What Happens Next?</p>
+            <ol style="margin:0;padding-left:18px;color:#334155;font-size:13px;line-height:1.6;">
+              <li>We’ll call you within 1 business day</li>
+              <li>We’ll schedule a quick onsite walkthrough</li>
+              <li>You’ll receive final pricing confirmation</li>
+              <li>Your service will be officially confirmed</li>
+            </ol>
+          </div>
           <p style="margin:0 0 16px;color:#6b7280;font-size:13px;">Your estimate is preliminary. Final pricing is confirmed after the onsite evaluation.</p>
           ${baseDetails}
-          <div style="margin-top:16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:13px;">
+          <div style="margin-top:16px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;color:#475569;font-size:12px;">
             <strong>Booking ID:</strong> ${booking.id}
           </div>
         `
+        ,
+        'Manage Booking'
       );
 
       await sendEmail({ to: booking.email, subject, html });
