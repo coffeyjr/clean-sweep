@@ -240,6 +240,20 @@ serve(async (req) => {
     const displayDate = formatDisplayDate(booking.date);
     const displayTimeWindow = formatDisplayTimeWindow(booking.time_window);
     const fullAddress = [booking.address, booking.city, booking.state, booking.zip].filter(Boolean).join(', ');
+    const logoUrl = siteUrl ? `${siteUrl}/rise-and-shine-logo-512.png` : '';
+    const iconUrls = {
+      appointment: siteUrl ? `${siteUrl}/email-icons/appointment.svg` : '',
+      service: siteUrl ? `${siteUrl}/email-icons/service.svg` : '',
+      location: siteUrl ? `${siteUrl}/email-icons/location.svg` : '',
+      contact: siteUrl ? `${siteUrl}/email-icons/contact.svg` : '',
+      notes: siteUrl ? `${siteUrl}/email-icons/notes.svg` : ''
+    };
+    const sectionLabel = (key: keyof typeof iconUrls, text: string) => `
+      <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:${mutedText};display:flex;align-items:center;gap:6px;">
+        ${iconUrls[key] ? `<img src="${iconUrls[key]}" alt="" width="16" height="16" style="display:inline-block;vertical-align:middle;opacity:0.9;" />` : ''}
+        <span>${text}</span>
+      </p>
+    `;
     const homeDetails = [
       `${booking.bedrooms ?? '—'} Bed${booking.bedrooms === 1 ? '' : 's'}`,
       `${booking.bathrooms ?? '—'} Bath${booking.bathrooms === 1 ? '' : 's'}`,
@@ -307,21 +321,6 @@ serve(async (req) => {
 
     const manageLink = booking.manage_token && siteUrl ? `${siteUrl}/manage?token=${booking.manage_token}` : '';
     const canManage = Boolean(manageLink) && booking.status !== 'completed';
-
-    const logoUrl = siteUrl ? `${siteUrl}/rise-and-shine-logo-512.png` : '';
-    const iconUrls = {
-      appointment: siteUrl ? `${siteUrl}/email-icons/appointment.svg` : '',
-      service: siteUrl ? `${siteUrl}/email-icons/service.svg` : '',
-      location: siteUrl ? `${siteUrl}/email-icons/location.svg` : '',
-      contact: siteUrl ? `${siteUrl}/email-icons/contact.svg` : '',
-      notes: siteUrl ? `${siteUrl}/email-icons/notes.svg` : ''
-    };
-    const sectionLabel = (key: keyof typeof iconUrls, text: string) => `
-      <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:${mutedText};display:flex;align-items:center;gap:6px;">
-        ${iconUrls[key] ? `<img src="${iconUrls[key]}" alt="" width="16" height="16" style="display:inline-block;vertical-align:middle;opacity:0.9;" />` : ''}
-        <span>${text}</span>
-      </p>
-    `;
     const emailShell = (
       title: string,
       body: string,
