@@ -115,6 +115,12 @@ const statusPill = (status: string) => {
   };
 };
 
+const awaitingApprovalPill = {
+  bg: '#fff7ed',
+  color: '#9a3412',
+  border: '#fed7aa'
+};
+
 const getSupabase = () => {
   if (!supabaseUrl) {
     throw new Error('Missing Supabase URL (set PROJECT_URL or SUPABASE_URL).');
@@ -387,7 +393,11 @@ serve(async (req) => {
       body: string,
       buttonLabel = 'Manage your appointment',
       buttonUrl?: string,
-      options?: { showManageHint?: boolean }
+      options?: {
+        showManageHint?: boolean;
+        statusBadgeLabel?: string;
+        statusPill?: { bg: string; color: string; border: string };
+      }
     ) => `
       <div style="background:#f3f6f9;padding:24px 0;font-family:'Plus Jakarta Sans', Arial, Helvetica, sans-serif;color:#0b1f17;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e5e7eb;">
@@ -403,8 +413,8 @@ serve(async (req) => {
           <div style="padding:26px;">
             <h2 style="margin:0 0 10px;font-size:20px;color:#013662;">${title}</h2>
             <div style="margin:0 0 14px;">
-              <span style="display:inline-block;border:1px solid ${currentStatusPill.border};background:${currentStatusPill.bg};color:${currentStatusPill.color};border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;">
-                ${statusBadgeLabel}
+              <span style="display:inline-block;border:1px solid ${(options?.statusPill ?? currentStatusPill).border};background:${(options?.statusPill ?? currentStatusPill).bg};color:${(options?.statusPill ?? currentStatusPill).color};border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;">
+                ${options?.statusBadgeLabel ?? statusBadgeLabel}
               </span>
             </div>
             ${body}
@@ -448,7 +458,9 @@ serve(async (req) => {
             </div>
             ${baseDetails}
           `,
-          'Review & sign to confirm'
+          'Review & sign to confirm',
+          undefined,
+          { statusBadgeLabel: 'Awaiting Approval', statusPill: awaitingApprovalPill }
         )
       });
 
