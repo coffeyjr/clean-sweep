@@ -61,6 +61,7 @@ export const DashboardPage = () => {
   const [quickFinalPrice, setQuickFinalPrice] = useState('');
   const [quickSaving, setQuickSaving] = useState(false);
   const [quickSendingApproval, setQuickSendingApproval] = useState(false);
+  const [sendingTestEmailId, setSendingTestEmailId] = useState<string | null>(null);
   const [summaryCounts, setSummaryCounts] = useState({
     requestReceived: 0,
     onsiteEvaluation: 0,
@@ -481,6 +482,38 @@ export const DashboardPage = () => {
     setQuickSendingApproval(false);
     await loadBookings();
     await loadSummary();
+  };
+
+  const handleSendTestCustomerEmail = async (booking: Booking) => {
+    setSendingTestEmailId(booking.id);
+    const { data, error } = await supabase.functions.invoke('send-booking-email', {
+      body: { type: 'INSERT', booking_id: booking.id }
+    });
+    if (error || !data?.ok) {
+      const contextBody = (error as any)?.context?.body;
+      const parsed =
+        typeof contextBody === 'string'
+          ? (() => {
+              try {
+                return JSON.parse(contextBody);
+              } catch {
+                return null;
+              }
+            })()
+          : contextBody && typeof contextBody === 'object'
+            ? contextBody
+            : null;
+      toast.error(
+        (data as any)?.error ??
+          (parsed as any)?.error ??
+          (error as any)?.message ??
+          'Unable to send test customer email.'
+      );
+      setSendingTestEmailId(null);
+      return;
+    }
+    toast.success('Test customer email sent.');
+    setSendingTestEmailId(null);
   };
 
   const resetAll = () => {
@@ -1571,6 +1604,15 @@ export const DashboardPage = () => {
                                 }
                               >
                                 Copy manage link
+                              </button>
+                              <button
+                                type="button"
+                                className="button-outline"
+                                onClick={() => void handleSendTestCustomerEmail(booking)}
+                                disabled={sendingTestEmailId === booking.id}
+                                title="Send request-received email to this customer"
+                              >
+                                {sendingTestEmailId === booking.id ? 'Sending test email…' : 'Send test customer email'}
                               </button>
                               {!isTerminal && nextQuickAction ? (
                                 <button
