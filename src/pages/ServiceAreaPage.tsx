@@ -20,7 +20,9 @@ const MAP_WIDTH = 520;
 const MAP_HEIGHT = 360;
 const MAP_PADDING = 18;
 const WASHINGTON_X_OFFSET = 0;
-const MAP_GEOMETRY_ZOOM = 1.05;
+const MAP_GEOMETRY_ZOOM = 1.2;
+const MOBILE_GREENE_GEOMETRY_ZOOM = 1.5;
+const MOBILE_WASHINGTON_GEOMETRY_ZOOM = 2.0;
 const GREENE_FILL = '#769f4e';
 const WASHINGTON_FILL = '#a7c489';
 const COUNTY_OPACITY = 0.3;
@@ -37,6 +39,14 @@ const CITY_MARKERS: CityMarker[] = [
   { name: 'Gray', lat: 36.4184, lon: -82.4726, county: 'washington', labelDx: -8, labelDy: 6, labelAnchor: 'end' },
   { name: 'Boone’s Creek', lat: 36.3656, lon: -82.4141, county: 'washington', labelDx: -10, labelDy: 14, labelAnchor: 'end' }
 ];
+const MOBILE_CITY_LABEL_OVERRIDES: Record<string, { dx?: number; dy?: number }> = {
+  Tusculum: { dx: 4, dy: 18 },
+  Mosheim: { dy: 20 },
+  Chuckey: { dx: -6 },
+  'Johnson City': { dx: -28, dy: 22 }
+};
+const DESKTOP_CITY_LABEL_FONT_SIZE = 11;
+const MOBILE_CITY_LABEL_FONT_SIZE = 18;
 const GREENE_CITIES = ['Greeneville', 'Tusculum', 'Mosheim', 'Baileyton', 'Chuckey'];
 const WASHINGTON_CITIES = ['Johnson City', 'Jonesborough', 'Oak Grove', 'Gray', 'Boone’s Creek'];
 
@@ -73,6 +83,15 @@ export const ServiceAreaPage = () => {
   const [greenePoints, setGreenePoints] = useState<GeoPoint[]>([]);
   const [washingtonPoints, setWashingtonPoints] = useState<GeoPoint[]>([]);
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
+  const [activeCounty, setActiveCounty] = useState<'greene' | 'washington'>('greene');
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const syncViewport = () => setIsMobile(window.innerWidth < 768);
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    return () => window.removeEventListener('resize', syncViewport);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -101,6 +120,8 @@ export const ServiceAreaPage = () => {
       return {
         greenePath: '',
         washingtonPath: '',
+        greeneBounds: null as ReturnType<typeof getBounds> | null,
+        washingtonBounds: null as ReturnType<typeof getBounds> | null,
       cityMarkers: [] as Array<{
         name: string;
         county: 'greene' | 'washington';
@@ -132,13 +153,15 @@ export const ServiceAreaPage = () => {
     });
     const mapCenterX = MAP_WIDTH / 2;
     const mapCenterY = MAP_HEIGHT / 2;
-    const zoomPoint = (point: { x: number; y: number }) => ({
-      x: mapCenterX + (point.x - mapCenterX) * MAP_GEOMETRY_ZOOM,
-      y: mapCenterY + (point.y - mapCenterY) * MAP_GEOMETRY_ZOOM
+    const zoomPoint = (point: { x: number; y: number }, zoom: number) => ({
+      x: mapCenterX + (point.x - mapCenterX) * zoom,
+      y: mapCenterY + (point.y - mapCenterY) * zoom
     });
+    const greeneZoom = isMobile ? MOBILE_GREENE_GEOMETRY_ZOOM : MAP_GEOMETRY_ZOOM;
+    const washingtonZoom = isMobile ? MOBILE_WASHINGTON_GEOMETRY_ZOOM : MAP_GEOMETRY_ZOOM;
 
-    let projectedGreene = greenePoints.map((point) => zoomPoint(project(point)));
-    let projectedWashington = washingtonPoints.map((point) => zoomPoint(project(point, WASHINGTON_X_OFFSET)));
+    let projectedGreene = greenePoints.map((point) => zoomPoint(project(point), greeneZoom));
+    let projectedWashington = washingtonPoints.map((point) => zoomPoint(project(point, WASHINGTON_X_OFFSET), washingtonZoom));
 
     let cityMarkers = CITY_MARKERS.map((city) => ({
       name: city.name,
@@ -146,7 +169,14 @@ export const ServiceAreaPage = () => {
       labelDx: city.labelDx ?? 8,
       labelDy: city.labelDy ?? 3,
       labelAnchor: city.labelAnchor ?? 'start',
-      ...zoomPoint(project(city, city.county === 'washington' ? WASHINGTON_X_OFFSET : 0))
+      ...zoomPoint(
+        project(city, city.county === 'washington' ? WASHINGTON_X_OFFSET : 0),
+        isMobile
+          ? city.county === 'washington'
+            ? MOBILE_WASHINGTON_GEOMETRY_ZOOM
+            : MOBILE_GREENE_GEOMETRY_ZOOM
+          : MAP_GEOMETRY_ZOOM
+      )
     }));
 
     const centeredBounds = getBounds([...projectedGreene, ...projectedWashington]);
@@ -163,14 +193,28 @@ export const ServiceAreaPage = () => {
     return {
       greenePath: toPath(projectedGreene),
       washingtonPath: toPath(projectedWashington),
+      greeneBounds: projectedGreene.length ? getBounds(projectedGreene) : null,
+      washingtonBounds: projectedWashington.length ? getBounds(projectedWashington) : null,
       cityMarkers
     };
-  }, [greenePoints, washingtonPoints]);
+  }, [greenePoints, washingtonPoints, isMobile]);
 
   const hoveredCounty = useMemo(() => {
     if (!hoveredCity) return null;
     return CITY_MARKERS.find((city) => city.name === hoveredCity)?.county ?? null;
   }, [hoveredCity]);
+
+  const showGreene = !isMobile || activeCounty === 'greene';
+  const showWashington = !isMobile || activeCounty === 'washington';
+  const mobileCountyOffset = useMemo(() => {
+    if (!isMobile) return { x: 0, y: 0 };
+    const bounds = activeCounty === 'greene' ? mapGeometry.greeneBounds : mapGeometry.washingtonBounds;
+    if (!bounds) return { x: 0, y: 0 };
+    return {
+      x: MAP_WIDTH / 2 - (bounds.minX + bounds.maxX) / 2,
+      y: MAP_HEIGHT / 2 - (bounds.minY + bounds.maxY) / 2
+    };
+  }, [activeCounty, isMobile, mapGeometry.greeneBounds, mapGeometry.washingtonBounds]);
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -208,23 +252,53 @@ export const ServiceAreaPage = () => {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Coverage Area</p>
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        aria-pressed="true"
-                        className="inline-flex items-center gap-2 rounded-full border border-brand-700 bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(2,38,69,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(2,38,69,0.34)]"
-                      >
-                        Greene County
-                        <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
-                          Primary
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed="false"
-                        className="inline-flex items-center rounded-full border border-brand-300 bg-white px-4 py-2 text-sm font-semibold text-brand-700 shadow-[0_4px_12px_rgba(2,38,69,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-[0_8px_18px_rgba(2,38,69,0.2)]"
-                      >
-                        Washington County
-                      </button>
+                      {isMobile ? (
+                        <>
+                          <button
+                            type="button"
+                            aria-pressed={activeCounty === 'greene'}
+                            onClick={() => setActiveCounty('greene')}
+                            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                              activeCounty === 'greene'
+                                ? 'border-brand-700 bg-brand-700 text-white shadow-[0_8px_18px_rgba(2,38,69,0.28)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(2,38,69,0.34)]'
+                                : 'border-brand-300 bg-white text-brand-700 shadow-[0_4px_12px_rgba(2,38,69,0.08)] hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-[0_8px_18px_rgba(2,38,69,0.2)]'
+                            }`}
+                          >
+                            Greene County
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                                activeCounty === 'greene' ? 'bg-white/20 text-white' : 'bg-brand-100 text-brand-700'
+                              }`}
+                            >
+                              Primary
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={activeCounty === 'washington'}
+                            onClick={() => setActiveCounty('washington')}
+                            className={`inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                              activeCounty === 'washington'
+                                ? 'border-brand-700 bg-brand-700 text-white shadow-[0_8px_18px_rgba(2,38,69,0.28)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(2,38,69,0.34)]'
+                                : 'border-brand-300 bg-white text-brand-700 shadow-[0_4px_12px_rgba(2,38,69,0.08)] hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-[0_8px_18px_rgba(2,38,69,0.2)]'
+                            }`}
+                          >
+                            Washington County
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <span className="inline-flex items-center gap-2 rounded-full border border-brand-700 bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(2,38,69,0.28)]">
+                            Greene County
+                            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+                              Primary
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center rounded-full border border-brand-300 bg-white px-4 py-2 text-sm font-semibold text-brand-700 shadow-[0_4px_12px_rgba(2,38,69,0.08)]">
+                            Washington County
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
                   <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-[0_8px_18px_rgba(2,38,69,0.08)]">
@@ -234,7 +308,8 @@ export const ServiceAreaPage = () => {
                           <line x1="0" y1="0" x2="0" y2="10" stroke="#013662" strokeWidth="0.8" strokeOpacity="0.1" />
                         </pattern>
                       </defs>
-                      {mapGeometry.washingtonPath ? (
+                      <g transform={`translate(${mobileCountyOffset.x.toFixed(2)} ${mobileCountyOffset.y.toFixed(2)})`}>
+                      {showWashington && mapGeometry.washingtonPath ? (
                         <>
                           <path
                             d={mapGeometry.washingtonPath}
@@ -260,7 +335,7 @@ export const ServiceAreaPage = () => {
                           />
                         </>
                       ) : null}
-                      {mapGeometry.greenePath ? (
+                      {showGreene && mapGeometry.greenePath ? (
                         <>
                           <path
                             d={mapGeometry.greenePath}
@@ -285,8 +360,13 @@ export const ServiceAreaPage = () => {
                           />
                         </>
                       ) : null}
-                      {mapGeometry.cityMarkers.map((city) => {
+                      {mapGeometry.cityMarkers
+                        .filter((city) => (isMobile ? city.county === activeCounty : true))
+                        .map((city) => {
                         const isHovered = hoveredCity === city.name;
+                        const mobileOverride = isMobile ? MOBILE_CITY_LABEL_OVERRIDES[city.name] : undefined;
+                        const labelDx = mobileOverride?.dx ?? city.labelDx;
+                        const labelDy = mobileOverride?.dy ?? city.labelDy;
                         return (
                         <g key={city.name}>
                           {isHovered ? (
@@ -305,11 +385,11 @@ export const ServiceAreaPage = () => {
                             fill={isHovered ? '#013662' : city.county === 'washington' ? '#022645' : '#013662'}
                           />
                           <text
-                            x={city.x + city.labelDx}
-                            y={city.y + city.labelDy}
+                            x={city.x + labelDx}
+                            y={city.y + labelDy}
                             textAnchor={city.labelAnchor}
                             fill={isHovered ? '#022645' : '#013662'}
-                            fontSize="11"
+                            fontSize={isMobile ? MOBILE_CITY_LABEL_FONT_SIZE : DESKTOP_CITY_LABEL_FONT_SIZE}
                             fontWeight={isHovered ? '700' : '600'}
                             fontFamily="Plus Jakarta Sans, sans-serif"
                           >
@@ -318,6 +398,7 @@ export const ServiceAreaPage = () => {
                         </g>
                         );
                       })}
+                      </g>
                     </svg>
                   </div>
                   </div>
