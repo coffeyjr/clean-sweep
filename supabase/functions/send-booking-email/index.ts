@@ -439,22 +439,22 @@ serve(async (req) => {
 
     if (payload.action === 'request-approval') {
       if (!booking.final_price) {
-        return new Response(JSON.stringify({ ok: false, error: 'Final price not set yet.' }), {
+        return new Response(JSON.stringify({ ok: false, error: 'Final service total is not set yet.' }), {
           status: 400,
           headers: { 'Content-Type': 'application/json', ...corsHeaders }
         });
       }
       await sendEmail({
         to: booking.email,
-        subject: 'Please approve your final price',
+        subject: 'Please approve your final service total',
         html: emailShell(
-          'Final price ready for approval',
+          'Final service total ready for approval',
           `
             <p style="margin:0 0 12px;color:#374151;font-size:14px;">
-              Your onsite evaluation is complete. Please review and approve your final price to confirm the booking.
+              Your onsite evaluation is complete. Please review and approve your final service total to confirm the booking.
             </p>
             <div style="margin:0 0 16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:14px;">
-              <strong>Final price:</strong> $${booking.final_price}
+              <strong>Final service total:</strong> $${booking.final_price}
             </div>
             ${baseDetails}
           `,
@@ -474,17 +474,17 @@ serve(async (req) => {
       const html = emailShell(
         'Thanks for your request',
         `
-          <p style="margin:0 0 10px;color:#374151;font-size:14px;">We’ve received your request and will schedule an onsite evaluation to confirm the final price and timing.</p>
+          <p style="margin:0 0 10px;color:#374151;font-size:14px;">We’ve received your request and will schedule an onsite evaluation to confirm the final service details and timing.</p>
           <div style="margin:0 0 16px;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
             <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#0f172a;">What Happens Next?</p>
             <ol style="margin:0;padding-left:18px;color:#334155;font-size:13px;line-height:1.6;">
               <li>We’ll call you within 1 business day</li>
               <li>We’ll schedule a quick onsite walkthrough</li>
-              <li>You’ll receive final pricing confirmation</li>
+              <li>You’ll receive final service confirmation</li>
               <li>Your service will be officially confirmed</li>
             </ol>
           </div>
-          <p style="margin:0 0 16px;color:#6b7280;font-size:13px;">Your estimate is preliminary. Final pricing is confirmed after the onsite evaluation.</p>
+          <p style="margin:0 0 16px;color:#6b7280;font-size:13px;">Your initial request details are preliminary. Final service details are confirmed after the onsite evaluation.</p>
           ${baseDetails}
           <div style="margin-top:16px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;color:#475569;font-size:12px;">
             <strong>Booking ID:</strong> ${booking.id}
@@ -556,7 +556,7 @@ serve(async (req) => {
           const subject = current === 'confirmed' ? 'Your cleaning is confirmed' : `Your booking is now ${prettyStatus}`;
           const statusMessage =
             current === 'confirmed'
-              ? 'Your final price has been approved and your appointment is confirmed. We’ll see you soon!'
+              ? 'Your final service total has been approved and your appointment is confirmed. We’ll see you soon!'
               : `Your booking status changed from <strong>${previousPrettyStatus}</strong> to <strong>${prettyStatus}</strong>.`;
           await sendEmail({
             to: booking.email,
@@ -565,7 +565,7 @@ serve(async (req) => {
               current === 'confirmed' ? 'You’re confirmed' : 'Booking status updated',
               `
                 <p style="margin:0 0 16px;color:#374151;font-size:14px;">${statusMessage}</p>
-                ${current === 'confirmed' && booking.final_price ? `<div style="margin:0 0 16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:14px;"><strong>Final price:</strong> $${booking.final_price}</div>` : ''}
+                ${current === 'confirmed' && booking.final_price ? `<div style="margin:0 0 16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:14px;"><strong>Final service total:</strong> $${booking.final_price}</div>` : ''}
                 ${baseDetails}
                 <div style="margin-top:16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:13px;">
                   <strong>Booking ID:</strong> ${booking.id}

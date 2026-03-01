@@ -74,7 +74,7 @@ export const LoginPage = () => {
               />
               <p className="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-brand-600">Owner Portal</p>
               <h1 className="mt-2 font-display text-3xl text-ink">Owner login</h1>
-              <p className="mt-2 text-sm text-slate-600">Sign in to manage bookings and pricing.</p>
+              <p className="mt-2 text-sm text-slate-600">Sign in to manage bookings and approvals.</p>
             </div>
 
             {inlineError ? (

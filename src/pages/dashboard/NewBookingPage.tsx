@@ -442,7 +442,7 @@ export const NewBookingPage = () => {
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="label">Final price (optional)</label>
+              <label className="label">Service total (optional)</label>
               <input
                 className="input"
                 type="number"

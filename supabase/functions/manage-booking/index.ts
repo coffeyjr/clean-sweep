@@ -19,6 +19,10 @@ type RequestBody = {
   cancel_details?: string;
 };
 
+const validActions = new Set<RequestBody['action']>(['get', 'update', 'cancel', 'approve']);
+const uuidLikePattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 const isExpired = (booking: { status?: string | null; manage_token_expires_at?: string | null }) => {
   if (booking.status !== 'completed') return false;
   if (!booking.manage_token_expires_at) return true;
@@ -27,7 +31,8 @@ const isExpired = (booking: { status?: string | null; manage_token_expires_at?: 
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 
 serve(async (req) => {
@@ -50,6 +55,20 @@ serve(async (req) => {
       });
     }
 
+    if (!validActions.has(body.action)) {
+      return new Response(JSON.stringify({ ok: false, error: 'Unsupported action' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+      });
+    }
+
+    if (!uuidLikePattern.test(body.token)) {
+      return new Response(JSON.stringify({ ok: false, error: 'Invalid token' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+      });
+    }
+
     const { data: booking, error } = await supabase
       .from('bookings')
       .select('*')
@@ -57,7 +76,13 @@ serve(async (req) => {
       .single();
 
     if (error) {
-      return new Response(JSON.stringify({ ok: false, error: `Database lookup failed: ${error.message}` }), {
+      if (error.code === 'PGRST116') {
+        return new Response(JSON.stringify({ ok: false, error: 'Invalid or expired link.' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
+        });
+      }
+      return new Response(JSON.stringify({ ok: false, error: 'Database lookup failed.' }), {
         status: 500,
         headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
@@ -157,7 +182,7 @@ serve(async (req) => {
         return new Response(
           JSON.stringify({
             ok: false,
-            error: 'Rescheduling is locked after final price approval. Please contact us for changes.'
+            error: 'Rescheduling is locked after final approval. Please contact us for changes.'
           }),
           {
             status: 409,
@@ -210,7 +235,7 @@ serve(async (req) => {
 
     if (body.action === 'approve') {
       if (!booking.final_price) {
-        return new Response(JSON.stringify({ ok: false, error: 'Final price not set yet.' }), {
+        return new Response(JSON.stringify({ ok: false, error: 'Final service total is not set yet.' }), {
           status: 400,
           headers: { 'Content-Type': 'application/json', ...corsHeaders }
         });

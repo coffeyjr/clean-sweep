@@ -206,12 +206,12 @@ export const DeepCleanPage = () => {
         <section className="section-surface">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="accent-card p-8 md:-mt-8">
-              <h3 className="text-xl font-semibold text-ink">Pricing guidance</h3>
+              <h3 className="text-xl font-semibold text-ink">Visit planning</h3>
               <p className="mt-3 text-sm text-slate-600">
-                Deep cleans are priced by size and level of detail. We confirm scope before arrival.
+                Deep cleans are tailored to the home's size and detail level. We confirm the full scope before arrival.
               </p>
               <div className="mt-4 inline-flex items-center rounded-full border border-brand-200 bg-white px-4 py-2 text-sm font-semibold text-brand-700">
-                Typical range: $250-$400
+                Custom service details confirmed before scheduling
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link to="/book?service=Deep%20Clean" className="button">

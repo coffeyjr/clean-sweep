@@ -199,12 +199,12 @@ export const OfficeRefreshPage = () => {
         <section className="section-surface">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="accent-card p-8 md:-mt-8">
-              <h3 className="text-xl font-semibold text-ink">Pricing guidance</h3>
+              <h3 className="text-xl font-semibold text-ink">Visit planning</h3>
               <p className="mt-3 text-sm text-slate-600">
-                Office refresh pricing depends on square footage and frequency. We&apos;ll confirm scope up front.
+                Office refresh visits are tailored to your square footage, traffic, and cadence. We&apos;ll confirm the scope up front.
               </p>
               <div className="mt-4 inline-flex items-center rounded-full border border-brand-200 bg-white px-4 py-2 text-sm font-semibold text-brand-700">
-                Typical range: $120-$260
+                Custom service details confirmed before scheduling
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link to="/book?service=Office%20Refresh" className="button">

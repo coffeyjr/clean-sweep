@@ -39,6 +39,7 @@ export const DatePicker = ({
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [openUp, setOpenUp] = useState(false);
+  const [alignRight, setAlignRight] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -56,7 +57,11 @@ export const DatePicker = ({
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const spaceBelow = window.innerHeight - rect.bottom;
+    const desiredPopoverWidth = 320;
+    const viewportPadding = 12;
+    const spaceRight = window.innerWidth - rect.left;
     setOpenUp(spaceBelow < 360);
+    setAlignRight(spaceRight < desiredPopoverWidth + viewportPadding);
   }, [open]);
 
   const { days, startOffset, monthLabel } = useMemo(() => {
@@ -125,7 +130,7 @@ export const DatePicker = ({
         </button>
       </div>
       {open && (
-        <div className={`date-picker-popover ${openUp ? 'popover-up' : ''}`}>
+        <div className={`date-picker-popover ${openUp ? 'popover-up' : ''} ${alignRight ? 'popover-right' : ''}`}>
           <div className="date-picker">
             <div className="date-picker-header">
               <button type="button" className="date-picker-nav" onClick={goToPrevious}>

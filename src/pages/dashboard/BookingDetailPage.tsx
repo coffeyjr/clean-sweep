@@ -20,16 +20,16 @@ export const BookingDetailPage = () => {
   const [showCancel, setShowCancel] = useState(false);
   const [showManageLink, setShowManageLink] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  const [detailsTab, setDetailsTab] = useState<'overview' | 'pricing' | 'agreement' | 'signature'>('overview');
+  const [detailsTab, setDetailsTab] = useState<'overview' | 'serviceTotal' | 'agreement' | 'signature'>('overview');
   const [finalPrice, setFinalPrice] = useState('');
   const [onsiteEvalDate, setOnsiteEvalDate] = useState('');
   const [onsiteEvalTimeWindow, setOnsiteEvalTimeWindow] = useState('');
   const [editingOnsiteEval, setEditingOnsiteEval] = useState(true);
   const [sendingApproval, setSendingApproval] = useState(false);
   const [hasPriorBooking, setHasPriorBooking] = useState<boolean | null>(null);
-  const [focusFlash, setFocusFlash] = useState<'onsite' | 'pricing' | null>(null);
-  const [pendingFocus, setPendingFocus] = useState<'onsite' | 'pricing' | null>(null);
-  const pricingPanelRef = useRef<HTMLDivElement | null>(null);
+  const [focusFlash, setFocusFlash] = useState<'onsite' | 'serviceTotal' | null>(null);
+  const [pendingFocus, setPendingFocus] = useState<'onsite' | 'serviceTotal' | null>(null);
+  const serviceTotalPanelRef = useRef<HTMLDivElement | null>(null);
   const onsitePanelRef = useRef<HTMLDivElement | null>(null);
   const timeWindows = ['8:00 AM - 12:00 PM', '1:00 PM - 5:00 PM'];
 
@@ -110,13 +110,13 @@ export const BookingDetailPage = () => {
   }, [id]);
 
   useEffect(() => {
-    let storageFocus: 'onsite' | 'pricing' | null = null;
+    let storageFocus: 'onsite' | 'serviceTotal' | null = null;
     try {
       const raw = sessionStorage.getItem('dashboardQuickFocus');
       if (raw) {
-        const parsed = JSON.parse(raw) as { bookingId?: string; focus?: 'onsite' | 'pricing'; ts?: number };
+        const parsed = JSON.parse(raw) as { bookingId?: string; focus?: 'onsite' | 'serviceTotal'; ts?: number };
         const fresh = typeof parsed.ts === 'number' ? Date.now() - parsed.ts < 60_000 : false;
-        if (fresh && parsed.bookingId === id && (parsed.focus === 'onsite' || parsed.focus === 'pricing')) {
+        if (fresh && parsed.bookingId === id && (parsed.focus === 'onsite' || parsed.focus === 'serviceTotal')) {
           storageFocus = parsed.focus;
         }
       }
@@ -128,8 +128,8 @@ export const BookingDetailPage = () => {
     const focusFromHash =
       typeof window !== 'undefined' && window.location.hash === '#onsite-eval'
         ? 'onsite'
-        : typeof window !== 'undefined' && window.location.hash === '#pricing'
-        ? 'pricing'
+        : typeof window !== 'undefined' && window.location.hash === '#service-total'
+        ? 'serviceTotal'
         : null;
     const focus = storageFocus ?? focusFromQuery ?? focusFromHash;
     if (!focus) return;
@@ -139,10 +139,10 @@ export const BookingDetailPage = () => {
       setShowDetails(true);
       setDetailsTab('overview');
       setEditingOnsiteEval(true);
-    } else if (focus === 'pricing') {
-      setPendingFocus('pricing');
+    } else if (focus === 'serviceTotal') {
+      setPendingFocus('serviceTotal');
       setShowDetails(true);
-      setDetailsTab('pricing');
+      setDetailsTab('serviceTotal');
     }
 
     try {
@@ -157,12 +157,12 @@ export const BookingDetailPage = () => {
     if (!target) return;
     if (!booking) return;
 
-    const ref = target === 'onsite' ? onsitePanelRef : pricingPanelRef;
+    const ref = target === 'onsite' ? onsitePanelRef : serviceTotalPanelRef;
     const targetEl =
       ref.current ??
       (target === 'onsite'
         ? document.getElementById('onsite-eval-panel')
-        : document.getElementById('pricing-panel'));
+        : document.getElementById('service-total-panel'));
     if (!targetEl) return;
 
     requestAnimationFrame(() => {
@@ -183,7 +183,7 @@ export const BookingDetailPage = () => {
   const handleStatusUpdate = async (status: BookingStatus) => {
     if (!booking) return;
     if (status === 'confirmed' && !booking.final_price_approved) {
-      toast.error('Final price must be approved before confirming.');
+      toast.error('Final service total must be approved before confirming.');
       return;
     }
     if (status === 'in_progress' && booking.status !== 'confirmed') {
@@ -273,14 +273,14 @@ export const BookingDetailPage = () => {
   const parseFinalPriceInput = (raw: string): { value: number | null; error: string | null } => {
     const trimmed = raw.trim();
     if (!trimmed) {
-      return { value: null, error: 'Enter a final price. Use Clear to remove an existing price.' };
+      return { value: null, error: 'Enter a final service total. Use Clear to remove an existing amount.' };
     }
     const parsed = Number(trimmed);
     if (!Number.isFinite(parsed)) {
       return { value: null, error: 'Enter a valid number.' };
     }
     if (parsed < 0) {
-      return { value: null, error: 'Final price cannot be negative.' };
+      return { value: null, error: 'Final service total cannot be negative.' };
     }
     return { value: parsed, error: null };
   };
@@ -288,7 +288,7 @@ export const BookingDetailPage = () => {
   const handleFinalPriceSave = async () => {
     if (!booking) return;
     if (onsiteRequired) {
-      toast.error('Schedule the onsite evaluation before setting a final price.');
+      toast.error('Schedule the onsite evaluation before setting a final service total.');
       return;
     }
     const { value, error: validationError } = parseFinalPriceInput(finalPrice);
@@ -298,10 +298,10 @@ export const BookingDetailPage = () => {
     }
     const { error } = await supabase.from('bookings').update({ final_price: value }).eq('id', booking.id);
     if (error) {
-      toast.error('Unable to update final price.');
+      toast.error('Unable to update the final service total.');
       return;
     }
-    toast.success('Final price updated.');
+    toast.success('Final service total updated.');
     setBooking({ ...booking, final_price: value });
   };
 
@@ -317,10 +317,10 @@ export const BookingDetailPage = () => {
       })
       .eq('id', booking.id);
     if (error) {
-      toast.error('Unable to clear final price.');
+      toast.error('Unable to clear the final service total.');
       return;
     }
-    toast.success('Final price cleared.');
+    toast.success('Final service total cleared.');
     setFinalPrice('');
     setBooking({
       ...booking,
@@ -334,7 +334,7 @@ export const BookingDetailPage = () => {
   const handleSendApproval = async () => {
     if (!booking) return;
     if (!booking.final_price) {
-      toast.error('Set a final price first.');
+      toast.error('Set a final service total first.');
       return;
     }
     if (onsiteRequired) {
@@ -420,7 +420,7 @@ export const BookingDetailPage = () => {
       : Math.min(1, stageIndex / (stageOrder.length - 1));
   const priceSummary =
     booking?.final_price != null
-      ? `Final $${booking.final_price}${booking.final_price_approved ? '' : ' (pending)'}`
+      ? `Total $${booking.final_price}${booking.final_price_approved ? '' : ' (pending)'}`
       : 'Pending';
   const fullAddressSummary =
     booking?.address && booking?.city && booking?.state && booking?.zip
@@ -452,25 +452,25 @@ export const BookingDetailPage = () => {
   const canInProgress = booking?.status === 'confirmed';
   const canComplete = booking?.status === 'in_progress';
 
-  const pricingPanel = booking ? (
+  const serviceTotalPanel = booking ? (
     <div
-      id="pricing-panel"
-      ref={pricingPanelRef}
+      id="service-total-panel"
+      ref={serviceTotalPanelRef}
       className={`rounded-2xl border bg-white p-6 shadow-sm transition sm:p-8 md:col-span-2 ${
-        focusFlash === 'pricing'
+        focusFlash === 'serviceTotal'
           ? 'border-brand-500 bg-brand-50/40 ring-2 ring-brand-300/80'
           : 'border-slate-200/70'
       }`}
     >
-      <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Pricing</p>
+      <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Service total</p>
 
       <div className="mt-4 rounded-2xl bg-slate-50 p-5 sm:p-6">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">
-            Price summary
+            Service summary
           </p>
           <p className="mt-1 text-sm leading-relaxed text-slate-500">
-            Customer must approve final price before confirmation.
+            Customer must approve the final service total before confirmation.
           </p>
         </div>
 
@@ -478,13 +478,13 @@ export const BookingDetailPage = () => {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="order-1 min-w-0 rounded-xl bg-brand-50 p-5 shadow-sm lg:order-2">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-700">
-                Final price
+                Final service total
               </p>
               <p className="mt-2 text-2xl font-bold tabular-nums leading-none text-slate-900">
                 {booking.final_price != null ? `$${booking.final_price}` : 'Not set'}
               </p>
               <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                The customer must approve this price to confirm.
+                The customer must approve this total to confirm.
               </p>
             </div>
 
@@ -534,21 +534,21 @@ export const BookingDetailPage = () => {
 
         {booking.status === 'completed' || booking.status === 'in_progress' || booking.status === 'confirmed' ? (
           <div className="mt-5 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
-            Final price is locked once the request is confirmed.
+            Final service total is locked once the request is confirmed.
           </div>
         ) : (
           <div className="mt-6">
             <div className="grid gap-4 md:grid-cols-[220px_1fr] md:items-end">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                  Final price input
+                  Service total input
                 </p>
                 <input
                   className="input mt-2 h-11 w-full max-w-full py-2"
                   type="number"
                   min="0"
                   step="1"
-                  placeholder="Enter final price"
+                  placeholder="Enter service total"
                   value={finalPrice}
                   onChange={(event) => setFinalPrice(event.target.value)}
                   disabled={!canSetFinalPrice}
@@ -559,15 +559,15 @@ export const BookingDetailPage = () => {
                   className="button h-11 w-full px-6 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                   onClick={handleFinalPriceSave}
                   disabled={!canSetFinalPrice}
-                  title={canSetFinalPrice ? 'Save final price' : 'Schedule the onsite evaluation first.'}
+                  title={canSetFinalPrice ? 'Save service total' : 'Schedule the onsite evaluation first.'}
                 >
-                  Save final price
+                  Save service total
                 </button>
                 <button
                   className="button-outline h-11 w-full px-6 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                   onClick={handleFinalPriceReset}
                   disabled={!booking.final_price}
-                  title={booking.final_price ? 'Clear final price and approval state' : 'No final price to clear.'}
+                  title={booking.final_price ? 'Clear the service total and approval state' : 'No service total to clear.'}
                 >
                   Clear
                 </button>
@@ -711,7 +711,7 @@ export const BookingDetailPage = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 1v22" />
                         <path strokeLinecap="round" strokeLinejoin="round" d="M17 6.5a4.5 4.5 0 0 0-9 0c0 2.5 2.2 3.7 4.5 4.4S17 12.4 17 15.1a4.5 4.5 0 0 1-9 0" />
                       </svg>
-                      Price
+                      Service total
                     </p>
                     <p className="mt-1 min-w-0 break-words text-sm font-semibold leading-tight text-ink sm:truncate">{priceSummary}</p>
                   </div>
@@ -892,7 +892,7 @@ export const BookingDetailPage = () => {
                   {booking.status === 'cancelled'
                     ? 'Cancelled. No further action needed.'
                     : approvalPending
-                    ? 'Final price ready—waiting on customer signature.'
+                    ? 'Final service total ready, waiting on customer signature.'
                     : booking.status === 'confirmed'
                     ? 'Confirmed. Service is scheduled.'
                     : booking.status === 'in_progress'
@@ -929,7 +929,7 @@ export const BookingDetailPage = () => {
                               ? 'Schedule the onsite evaluation first.'
                               : booking?.final_price
                               ? 'Approval already sent or completed.'
-                              : 'Set a final price first.'
+                              : 'Set a final service total first.'
                           }
                         >
                           {sendingApproval ? 'Sending…' : 'Send approval email'}
@@ -1048,7 +1048,7 @@ export const BookingDetailPage = () => {
                   ) : null}
                 </div>
               </div>
-              {!showDetails ? pricingPanel : null}
+              {!showDetails ? serviceTotalPanel : null}
 
               {showDetails ? (
                 <div className="dash-slide-down min-w-0 max-w-full md:col-span-2">
@@ -1059,7 +1059,7 @@ export const BookingDetailPage = () => {
                         {(
                           [
                             { key: 'overview', label: 'Overview' },
-                            { key: 'pricing', label: 'Pricing' },
+                            { key: 'serviceTotal', label: 'Service total' },
                             { key: 'agreement', label: 'Agreement' },
                             { key: 'signature', label: 'Signature' }
                           ] as const
@@ -1296,7 +1296,7 @@ export const BookingDetailPage = () => {
                     </div>
                     ) : null}
 
-                    {detailsTab === 'pricing' ? pricingPanel : null}
+                    {detailsTab === 'serviceTotal' ? serviceTotalPanel : null}
 
                     {detailsTab === 'agreement' ? (
                     <div className="grid gap-6 md:grid-cols-2">

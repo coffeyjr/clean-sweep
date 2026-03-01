@@ -133,7 +133,7 @@ export const ManageBookingPage = () => {
     const notes = booking?.notes ?? '';
     const match = notes.match(/Add-ons requested:\s*([^\n\r]+)/i);
     if (!match?.[1]) {
-      return { items: [] as Array<{ name: string; price: number | null }>, knownTotal: 0, hasUnknown: false };
+      return { items: [] as Array<{ name: string; amount: number | null }>, knownTotal: 0, hasUnknown: false };
     }
     const names = match[1]
       .split(',')
@@ -141,10 +141,10 @@ export const ManageBookingPage = () => {
       .filter(Boolean);
     const items = names.map((name) => ({
       name,
-      price: Object.prototype.hasOwnProperty.call(addOnPriceMap, name) ? addOnPriceMap[name] : null
+      amount: Object.prototype.hasOwnProperty.call(addOnPriceMap, name) ? addOnPriceMap[name] : null
     }));
-    const knownTotal = items.reduce((sum, item) => sum + (item.price ?? 0), 0);
-    const hasUnknown = items.some((item) => item.price == null);
+    const knownTotal = items.reduce((sum, item) => sum + (item.amount ?? 0), 0);
+    const hasUnknown = items.some((item) => item.amount == null);
     return { items, knownTotal, hasUnknown };
   }, [booking?.notes]);
   const minDate = useMemo(() => {
@@ -288,7 +288,7 @@ export const ManageBookingPage = () => {
 
   const handleReschedule = async () => {
     if (isRescheduleLocked) {
-      toast.error('Rescheduling is locked after final price approval. Please contact us for changes.');
+      toast.error('Rescheduling is locked after final approval. Please contact us for changes.');
       return;
     }
     if (!date || !timeWindow) {
@@ -385,11 +385,11 @@ export const ManageBookingPage = () => {
       body: { action: 'approve', token, signature_image: approvalSignature }
     });
     if (error || !data?.ok) {
-      setApprovalError(data?.error ?? error?.message ?? 'Unable to approve final price.');
+      setApprovalError(data?.error ?? error?.message ?? 'Unable to approve the final service total.');
       setApproving(false);
       return;
     }
-    toast.success('Final price approved. Your booking is confirmed!');
+    toast.success('Final service total approved. Your booking is confirmed!');
     setBooking((prev) =>
       prev
         ? {
@@ -408,7 +408,7 @@ export const ManageBookingPage = () => {
     const agreementPoints = [
       'We will clean during the scheduled service window.',
       'Cancellations require at least 24 hours’ notice.',
-      `The final price is $${booking.final_price}.`,
+      `The final service total is $${booking.final_price}.`,
       'Access instructions must be provided before the appointment.'
     ];
 
@@ -427,10 +427,10 @@ export const ManageBookingPage = () => {
     const generatedDate = new Date().toLocaleString();
     const terms = [
       'Service will be performed during the agreed appointment window.',
-      'Final price reflects the agreed scope and add-ons listed for this booking.',
+      'Final service total reflects the agreed scope and add-ons listed for this booking.',
       'Access instructions must be available before the scheduled start time.',
       'Cancellations or schedule changes require at least 24 hours notice when possible.',
-      'Any additional scope requested at visit time may require approval and pricing adjustment.'
+      'Any additional scope requested at visit time may require approval and a service total adjustment.'
     ];
 
     const html = `<!doctype html>
@@ -452,7 +452,7 @@ export const ManageBookingPage = () => {
       .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
       .row { font-size: 13px; line-height: 1.4; }
       .label { color: #4b5563; display: inline-block; min-width: 140px; }
-      .price { margin-top: 10px; font-size: 28px; font-weight: 700; }
+      .total { margin-top: 10px; font-size: 28px; font-weight: 700; }
       .terms { margin: 10px 0 0; padding: 0 0 0 18px; }
       .terms li { margin: 6px 0; font-size: 13px; line-height: 1.45; }
       .signature-wrap { margin-top: 16px; border-top: 1px solid #d1d5db; padding-top: 12px; }
@@ -491,7 +491,7 @@ export const ManageBookingPage = () => {
             <div class="row"><span class="label">Appointment:</span> ${escapeHtml(formatLongDateTime(booking.date, booking.time_window))}</div>
             <div class="row"><span class="label">Service Address:</span> ${escapeHtml(appointmentAddress || 'Not provided')}</div>
           </div>
-          <div class="price">Final Price: $${escapeHtml(String(booking.final_price))}</div>
+          <div class="total">Final Service Total: $${escapeHtml(String(booking.final_price))}</div>
         </div>
 
         <div class="section">
@@ -738,7 +738,7 @@ export const ManageBookingPage = () => {
                     {isCancelled
                       ? 'Cancelled. No further action is needed.'
                       : approvalPending
-                      ? 'Final price is ready. Please review and sign to confirm.'
+                      ? 'Your final service total is ready. Please review and sign to confirm.'
                     : isConfirmed
                     ? 'Confirmed. You are scheduled, and we are ready to serve.'
                     : isInProgress
@@ -762,11 +762,11 @@ export const ManageBookingPage = () => {
                       : isCompleted
                       ? 'This request is complete. Submit a new request anytime.'
                       : approvalPending
-                      ? 'Please review the final price and sign the service agreement to confirm your appointment.'
+                      ? 'Please review the final service total and sign the service agreement to confirm your appointment.'
                       : onsiteRequired && !hasOnsiteScheduled
                       ? 'We will contact you within 1 business day to schedule an onsite evaluation.'
                       : onsiteRequired && hasOnsiteScheduled
-                      ? 'We will complete the onsite evaluation, then send your final price for approval.'
+                      ? 'We will complete the onsite evaluation, then send your final service total for approval.'
                       : isConfirmed
                       ? 'You are confirmed. We will arrive during your scheduled window.'
                       : isInProgress
@@ -902,7 +902,7 @@ export const ManageBookingPage = () => {
                         {isRescheduleLocked ? (
                           <>
                             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-                              Date/time changes are locked after final price approval and signature. Contact us directly if
+                              Date/time changes are locked after final approval and signature. Contact us directly if
                               you need a scheduling adjustment.
                             </div>
                             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -1009,7 +1009,7 @@ export const ManageBookingPage = () => {
                                   />
                                 </svg>
                               </span>
-                              <span className="leading-5">Schedule changes can be requested until pricing is approved.</span>
+                              <span className="leading-5">Schedule changes can be requested until the service total is approved.</span>
                             </div>
                           </>
                         )}
@@ -1047,14 +1047,14 @@ export const ManageBookingPage = () => {
                             </svg>
                           </span>
                           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-600">
-                            {booking.final_price_approved ? 'Final price approved' : 'Final price ready for approval'}
+                            {booking.final_price_approved ? 'Service total approved' : 'Service total ready for approval'}
                           </p>
                         </div>
 
                         <div className="mt-4 grid gap-4 md:grid-cols-2">
                           <div className="rounded-xl border border-slate-200 bg-white p-4">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                              Final price
+                              Final service total
                             </p>
                             <p className="mt-2 text-4xl font-semibold tabular-nums text-ink">
                               ${booking.final_price}
@@ -1064,7 +1064,7 @@ export const ManageBookingPage = () => {
 
                           <div className="rounded-xl border border-slate-200 bg-white p-4">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                              Price summary
+                              Service summary
                             </p>
                             <div className="mt-3 space-y-2 text-sm">
                               <div className="flex items-center justify-between gap-3">
@@ -1099,7 +1099,7 @@ export const ManageBookingPage = () => {
                                         {item.name}
                                       </span>
                                       <span className="tabular-nums text-slate-600">
-                                        {item.price != null ? `$${item.price}` : ''}
+                                        {item.amount != null ? `$${item.amount}` : ''}
                                       </span>
                                     </li>
                                   ))}
@@ -1115,8 +1115,8 @@ export const ManageBookingPage = () => {
                             </div>
                             {addOnSummary.hasUnknown ? (
                               <p className="mt-3 text-xs text-slate-500">
-                                Some add-ons do not have a listed price in this summary. The total above is the agreed
-                                final price.
+                                Some add-ons do not have a listed amount in this summary. The total above is the agreed
+                                service total.
                               </p>
                             ) : null}
                           </div>
@@ -1245,7 +1245,7 @@ export const ManageBookingPage = () => {
                                 {[
                                   'We will clean during the scheduled service window.',
                                   'Cancellations require at least 24 hours’ notice.',
-                                  `The final price is $${booking.final_price}.`,
+                                  `The final service total is $${booking.final_price}.`,
                                   'Access instructions must be provided before the appointment.'
                                 ].map((item) => (
                                   <li key={item} className="flex items-start gap-2">
@@ -1293,7 +1293,7 @@ export const ManageBookingPage = () => {
                                   </span>
                                 </span>
                                 <span className="leading-6">
-                                  I agree to the final price and service agreement above <span className="text-rose-500">*</span>
+                                  I agree to the final service total and service agreement above <span className="text-rose-500">*</span>
                                 </span>
                               </label>
                               {!approvalAccepted ? (
@@ -1309,7 +1309,7 @@ export const ManageBookingPage = () => {
                                       />
                                     </svg>
                                   </span>
-                                  This checkbox is required to approve the final price.
+                                  This checkbox is required to approve the final service total.
                                 </div>
                               ) : null}
                             </div>
@@ -1317,7 +1317,7 @@ export const ManageBookingPage = () => {
                               <label className="label">Signature</label>
                               <p className="mt-2 text-xs text-slate-600">
                                 <span className="font-semibold text-slate-700">Signature required</span> to approve the final
-                                price. Signing confirms your agreement and locks the appointment time.
+                                service total. Signing confirms your agreement and locks the appointment time.
                               </p>
                               <SignaturePad
                                 onChange={(value) => {
@@ -1342,12 +1342,12 @@ export const ManageBookingPage = () => {
                       </div>
                     ) : (
                       <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm">
-                        <p className="text-xs uppercase tracking-[0.25em] text-slate-500">Pricing</p>
+                        <p className="text-xs uppercase tracking-[0.25em] text-slate-500">Service review</p>
                         <div className="mt-4 grid gap-3">
                           <div className="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                             <div>
                               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                                Final price
+                                Final service total
                               </p>
                               <p className="mt-1 font-semibold text-ink">Pending</p>
                             </div>
@@ -1365,7 +1365,7 @@ export const ManageBookingPage = () => {
                           </div>
                         </div>
                         <p className="mt-4 text-xs text-slate-500">
-                          Final pricing is confirmed after the onsite evaluation (if required).
+                          Final service details are confirmed after the onsite evaluation (if required).
                         </p>
                       </div>
                     )}
@@ -1449,7 +1449,7 @@ export const ManageBookingPage = () => {
                   <option value="">Select a reason (optional)</option>
                   <option value="Scheduling conflict">Scheduling conflict</option>
                   <option value="No longer needed">No longer needed</option>
-                  <option value="Price">Price</option>
+                  <option value="Budget">Budget</option>
                   <option value="Found another service">Found another service</option>
                   <option value="Other">Other</option>
                 </select>

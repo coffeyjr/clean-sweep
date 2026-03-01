@@ -3,10 +3,10 @@
 A complete Vite + React + TypeScript + Tailwind app for a small cleaning company.
 
 ## Features
-- Public marketing site with request form + estimate range
+- Public marketing site with request form + custom service planning
 - Bookings stored in Supabase Postgres
 - Customer "Manage your booking" page via secure token link
-- Final price approval flow (agreement + signature)
+- Final service total approval flow (agreement + signature)
 - Owner-only dashboard with Supabase Auth login
 - Workflow-focused admin UI: stage filters, expandable request rows, and a tabbed request detail view
 - RLS enforced: anonymous users can only insert bookings
@@ -275,7 +275,7 @@ add column if not exists state text,
 add column if not exists zip text;
 ```
 
-### Add pricing fields
+### Add service total fields
 If your table already exists, run:
 
 ```sql
@@ -431,7 +431,7 @@ Customer-facing workflow messaging is maintained in `src/pages/FaqPage.tsx`.
 
 Keep FAQ answers aligned with current behavior in:
 
-- `src/pages/BookingPage.tsx` (request flow, estimate wording, scheduling windows)
+- `src/pages/BookingPage.tsx` (request flow, service wording, scheduling windows)
 - `src/pages/ManageBookingPage.tsx` (approval/signature, reschedule lock behavior)
 - `src/pages/dashboard/BookingDetailPage.tsx` (owner-side stage flow and onsite rules)
 

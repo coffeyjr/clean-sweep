@@ -12,7 +12,7 @@ const testimonials = [
     source: 'Google',
     date: 'Jan 2026',
     rating: 5,
-      quote:
+      review:
       'I am thankful to have a godly, Christian woman who is trustworthy to come into my home and clean when I simply don’t have the time. My house looks amazing!'
   },
   {
@@ -22,7 +22,7 @@ const testimonials = [
     source: 'Facebook',
     date: 'Dec 2025',
     rating: 5,
-      quote:
+      review:
       'Absolutely the best experience. Dependable and trustworthy. We have 4 dogs and 8 cats, and Rise & Shine Housekeeping treated them like family. Highly recommend. Get your appointment today. I am already scheduled every two weeks for cleaning. Rise & Shine Housekeeping will book up fast!'
   },
   {
@@ -32,7 +32,7 @@ const testimonials = [
     source: 'Google',
     date: 'Nov 2025',
     rating: 5,
-    quote:
+    review:
       'Super reliable and easy to work with.'
   },
   {
@@ -42,7 +42,7 @@ const testimonials = [
     source: 'Facebook',
     date: 'Oct 2025',
     rating: 5,
-    quote:
+    review:
       'Used them for a move-out clean and it saved us a ton of stress. Great communication and very thorough.'
   },
   {
@@ -52,7 +52,7 @@ const testimonials = [
     source: 'Google',
     date: 'Jan 2026',
     rating: 5,
-    quote:
+    review:
       'We have kids and pets, and the home still felt fresh and clean for days. You can tell they care about details, and they always follow our notes exactly. It made a big difference for our weekly routine.'
   },
   {
@@ -62,7 +62,7 @@ const testimonials = [
     source: 'Google',
     date: 'Sep 2025',
     rating: 5,
-    quote:
+    review:
       'Booked a deep clean before family visited and it was worth every dollar. Professional service and consistent quality every time.'
   }
 ];
@@ -357,9 +357,6 @@ export const HomePage = () => {
                     {testimonials.map((item) => (
                       <div key={`mobile-${item.name}`} className="w-full shrink-0 snap-center pr-1">
                         <div className="relative flex h-[320px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6">
-                          <span className="pointer-events-none absolute -right-1 top-1 text-6xl font-serif leading-none text-brand-200/35">
-                            “
-                          </span>
                           <div className="flex items-center justify-between gap-3">
                             <p className="text-xs font-semibold tracking-[0.18em] text-[#86AA60]">
                               {'★'.repeat(item.rating)}
@@ -381,7 +378,7 @@ export const HomePage = () => {
                               WebkitBoxOrient: 'vertical'
                             }}
                           >
-                            “{item.quote}”
+                            {item.review}
                           </p>
                           <div className="mt-4 flex items-end justify-between gap-3">
                             <div>
@@ -424,9 +421,6 @@ export const HomePage = () => {
                               key={item.name}
                               className="relative flex h-[300px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 md:h-[320px] md:p-7"
                             >
-                              <span className="pointer-events-none absolute -right-1 top-1 text-6xl font-serif leading-none text-brand-200/35">
-                                “
-                              </span>
                               <div className="flex items-center justify-between gap-3">
                                 <p className="text-xs font-semibold tracking-[0.18em] text-[#86AA60]">
                                   {'★'.repeat(item.rating)}
@@ -448,7 +442,7 @@ export const HomePage = () => {
                                   WebkitBoxOrient: 'vertical'
                                 }}
                               >
-                                “{item.quote}”
+                                {item.review}
                               </p>
                               <div className="mt-4 flex items-end justify-between gap-3">
                                 <div>

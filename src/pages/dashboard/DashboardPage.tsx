@@ -32,7 +32,7 @@ type StageFilter =
 
 type QuickAction =
   | { kind: 'status'; label: string; title: string; next: BookingStatus }
-  | { kind: 'details'; label: string; title: string; focus: 'onsite' | 'pricing' };
+  | { kind: 'details'; label: string; title: string; focus: 'onsite' | 'serviceTotal' };
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
@@ -57,7 +57,7 @@ export const DashboardPage = () => {
   const [quickOnsiteBooking, setQuickOnsiteBooking] = useState<Booking | null>(null);
   const [quickOnsiteDate, setQuickOnsiteDate] = useState('');
   const [quickOnsiteTimeWindow, setQuickOnsiteTimeWindow] = useState('');
-  const [quickPricingBooking, setQuickPricingBooking] = useState<Booking | null>(null);
+  const [quickServiceTotalBooking, setQuickServiceTotalBooking] = useState<Booking | null>(null);
   const [quickFinalPrice, setQuickFinalPrice] = useState('');
   const [quickSaving, setQuickSaving] = useState(false);
   const [quickSendingApproval, setQuickSendingApproval] = useState(false);
@@ -152,7 +152,7 @@ export const DashboardPage = () => {
       return;
     }
     if (next === 'confirmed' && !booking.final_price_approved) {
-      toast.error('Final price must be approved before confirming.');
+      toast.error('Final service total must be approved before confirming.');
       return;
     }
     if (next === 'in_progress' && booking.status !== 'confirmed') {
@@ -243,14 +243,14 @@ export const DashboardPage = () => {
   const parseFinalPriceInput = (raw: string): { value: number | null; error: string | null } => {
     const trimmed = raw.trim();
     if (!trimmed) {
-      return { value: null, error: 'Enter a final price.' };
+      return { value: null, error: 'Enter a final service total.' };
     }
     const parsed = Number(trimmed);
     if (!Number.isFinite(parsed)) {
       return { value: null, error: 'Enter a valid number.' };
     }
     if (parsed < 0) {
-      return { value: null, error: 'Final price cannot be negative.' };
+      return { value: null, error: 'Final service total cannot be negative.' };
     }
     return { value: parsed, error: null };
   };
@@ -267,12 +267,12 @@ export const DashboardPage = () => {
     if (booking.status === 'completed') return 'Next step: Completed.';
     if (booking.status === 'in_progress') return 'Next step: Mark completed when finished.';
 
-    // Pricing approval requested but not signed yet.
+    // Service total approval requested but not signed yet.
     if (booking.approval_requested_at && booking.final_price_approved !== true) {
       return 'Next step: Waiting for customer approval.';
     }
 
-    // If the customer approved pricing but the request isn't marked confirmed yet.
+    // If the customer approved the service total but the request isn't marked confirmed yet.
     if (booking.final_price_approved === true && booking.status !== 'confirmed') {
       return 'Next step: Mark confirmed to lock the appointment.';
     }
@@ -286,9 +286,9 @@ export const DashboardPage = () => {
 
     if (onsiteRequiredEffective) {
       if (!booking.onsite_eval_date) return 'Next step: Schedule onsite evaluation.';
-      return 'Next step: Complete onsite evaluation, then set final price.';
+      return 'Next step: Complete onsite evaluation, then set the final service total.';
     }
-    return 'Next step: Set final price and send approval.';
+    return 'Next step: Set the final service total and send approval.';
   };
 
   const getNextQuickAction = (booking: Booking): QuickAction | null => {
@@ -315,9 +315,9 @@ export const DashboardPage = () => {
       }
       return {
         kind: 'details',
-        label: 'Set final price',
-        title: 'Open request and jump to pricing',
-        focus: 'pricing'
+        label: 'Set service total',
+        title: 'Open request and jump to the service total section',
+        focus: 'serviceTotal'
       };
     }
 
@@ -341,7 +341,7 @@ export const DashboardPage = () => {
       setQuickOnsiteTimeWindow(booking.onsite_eval_time_window ?? '');
       return;
     }
-    setQuickPricingBooking(booking);
+    setQuickServiceTotalBooking(booking);
     setQuickFinalPrice(booking.final_price != null ? String(booking.final_price) : '');
   };
 
@@ -383,7 +383,7 @@ export const DashboardPage = () => {
   };
 
   const handleQuickFinalPriceSave = async () => {
-    if (!quickPricingBooking) return;
+    if (!quickServiceTotalBooking) return;
     const { value, error: validationError } = parseFinalPriceInput(quickFinalPrice);
     if (validationError || value == null) {
       toast.error(validationError ?? 'Enter a valid number.');
@@ -394,25 +394,25 @@ export const DashboardPage = () => {
     const { error: updateError } = await supabase
       .from('bookings')
       .update({ final_price: value })
-      .eq('id', quickPricingBooking.id);
+      .eq('id', quickServiceTotalBooking.id);
     if (updateError) {
       console.error(updateError);
-      toast.error('Unable to save final price.');
+      toast.error('Unable to save the final service total.');
       setQuickSaving(false);
       return;
     }
-    toast.success('Final price saved.');
+    toast.success('Final service total saved.');
     setQuickSaving(false);
     await loadBookings();
     await loadSummary();
   };
 
   const handleQuickSaveAndSendApproval = async () => {
-    if (!quickPricingBooking) return;
-    const onsiteRequiredEffective = getOnsiteRequiredEffective(quickPricingBooking);
+    if (!quickServiceTotalBooking) return;
+    const onsiteRequiredEffective = getOnsiteRequiredEffective(quickServiceTotalBooking);
     if (
       onsiteRequiredEffective &&
-      (!quickPricingBooking.onsite_eval_date || !quickPricingBooking.onsite_eval_time_window)
+      (!quickServiceTotalBooking.onsite_eval_date || !quickServiceTotalBooking.onsite_eval_time_window)
     ) {
       toast.error('Schedule onsite evaluation before requesting approval.');
       return;
@@ -420,7 +420,7 @@ export const DashboardPage = () => {
 
     const { value, error: validationError } = parseFinalPriceInput(quickFinalPrice);
     if (validationError || value == null) {
-      toast.error(validationError ?? 'Enter a valid final price first.');
+      toast.error(validationError ?? 'Enter a valid service total first.');
       return;
     }
 
@@ -428,16 +428,16 @@ export const DashboardPage = () => {
     const { error: priceError } = await supabase
       .from('bookings')
       .update({ final_price: value })
-      .eq('id', quickPricingBooking.id);
+      .eq('id', quickServiceTotalBooking.id);
     if (priceError) {
       console.error(priceError);
-      toast.error('Unable to save final price.');
+      toast.error('Unable to save the final service total.');
       setQuickSendingApproval(false);
       return;
     }
 
     const { data, error: invokeError } = await supabase.functions.invoke('send-booking-email', {
-      body: { action: 'request-approval', booking_id: quickPricingBooking.id }
+      body: { action: 'request-approval', booking_id: quickServiceTotalBooking.id }
     });
 
     if (invokeError || !data?.ok) {
@@ -468,7 +468,7 @@ export const DashboardPage = () => {
     const { error: updateError } = await supabase
       .from('bookings')
       .update({ approval_requested_at: approvalTimestamp })
-      .eq('id', quickPricingBooking.id);
+      .eq('id', quickServiceTotalBooking.id);
 
     if (updateError) {
       toast.error('Approval email sent, but status could not be updated.');
@@ -476,7 +476,7 @@ export const DashboardPage = () => {
       toast.success('Approval email sent.');
     }
 
-    setQuickPricingBooking(null);
+    setQuickServiceTotalBooking(null);
     setQuickFinalPrice('');
     setQuickSendingApproval(false);
     await loadBookings();
@@ -770,214 +770,255 @@ export const DashboardPage = () => {
         </div>
 
         <Reveal className="relative z-50">
-          <section ref={filtersSectionRef} className="mt-6 card dashboard-filters-card relative z-30 p-2.5 md:p-4">
-            <div className="flex h-9 items-center justify-between gap-3">
-              <div className="inline-flex h-9 items-center">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] leading-none text-slate-500">Filters</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className="hidden text-sm font-semibold text-slate-600 underline-offset-4 hover:underline md:inline-flex"
-                  onClick={resetAll}
-                >
-                  Reset all
-                </button>
-                <button
-                  type="button"
-                  className="group inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] md:hidden"
-                  onClick={() => setFiltersOpen((prev) => !prev)}
-                  aria-expanded={filtersOpen}
-                >
-                  {filtersOpen ? 'Hide filters' : 'Show filters'}
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-4 w-4 transition-transform duration-200 ease-out"
-                    style={{ transform: filtersOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
-                    fill="none"
-                    aria-hidden="true"
+          <section
+            ref={filtersSectionRef}
+            className="dashboard-filters-card relative z-30 mt-6 overflow-hidden rounded-[28px] border border-slate-200/80 bg-gradient-to-br from-white via-slate-50/80 to-brand-50/40 p-3 shadow-[0_18px_45px_rgba(15,23,42,0.08)] md:p-5"
+          >
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-r from-brand-100/40 via-transparent to-emerald-100/30" />
+            <div className="relative">
+              <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500 shadow-sm">
+                    <span className="inline-flex h-2 w-2 rounded-full bg-brand-500" />
+                    Filters
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <p className="text-lg font-semibold text-ink">Refine the booking queue</p>
+                    <span className="inline-flex items-center rounded-full bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white">
+                      {hasActiveFilters ? `${activeFilterParts.length} active` : 'All requests'}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Narrow requests by workflow stage, service type, dates, or customer search.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className="hidden h-10 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 lg:inline-flex"
+                    onClick={resetAll}
                   >
-                    <path
-                      d="M6 9L12 15L18 9"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
+                    Reset all
+                  </button>
+                  <button
+                    type="button"
+                    className="group inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.99]"
+                    onClick={() => setFiltersOpen((prev) => !prev)}
+                    aria-expanded={filtersOpen}
+                    aria-controls="dashboard-filters-panel"
+                  >
+                    {filtersOpen ? 'Collapse filters' : 'Expand filters'}
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-4 w-4 transition-transform duration-200 ease-out"
+                      style={{ transform: filtersOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M6 9L12 15L18 9"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
-            </div>
 
-            {(stage !== 'all' ||
-              serviceType !== 'all' ||
-              startDate ||
-              endDate ||
-              search.trim() ||
-              (stage === 'all' && status !== 'all')) && (
-              <div className="mt-4">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                <div className="rounded-2xl border border-white/80 bg-white/90 px-4 py-3 shadow-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Stage view</p>
+                  <p className="mt-1 text-sm font-semibold text-ink">
+                    {stage !== 'all' ? formatStageLabel(stage) : status !== 'all' ? formatStatusLabel(status) : 'All stages'}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/80 bg-white/90 px-4 py-3 shadow-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Service</p>
+                  <p className="mt-1 text-sm font-semibold text-ink">{serviceType !== 'all' ? serviceType : 'All services'}</p>
+                </div>
+                <div className="rounded-2xl border border-white/80 bg-white/90 px-4 py-3 shadow-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Search</p>
+                  <p className="mt-1 truncate text-sm font-semibold text-ink">{search.trim() || 'No search term'}</p>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-2xl border border-slate-200/80 bg-white/80 p-3 md:p-4">
+                <div className="flex items-center gap-2">
                   <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Active filters</p>
                   <button
                     type="button"
-                    className="ml-auto text-xs font-semibold text-slate-600 underline-offset-4 hover:underline md:hidden"
+                    className="ml-auto text-xs font-semibold text-slate-600 underline-offset-4 hover:underline lg:hidden"
                     onClick={resetAll}
                   >
                     Reset all
                   </button>
                 </div>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {stage !== 'all' ? (
-                    <button
-                      type="button"
-                      className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                      onClick={() => {
-                        setStage('all');
-                        setStatus('all');
-                      }}
-                    >
-                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">
-                        Stage: {formatStageLabel(stage)}
-                      </span>
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  ) : null}
 
-                  {stage === 'all' && status !== 'all' ? (
-                    <button
-                      type="button"
-                      className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                      onClick={() => setStatus('all')}
-                    >
-                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">
-                        Status: {formatStatusLabel(status)}
-                      </span>
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  ) : null}
+                {hasActiveFilters ? (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {stage !== 'all' ? (
+                      <button
+                        type="button"
+                        className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-left text-xs font-semibold text-brand-800 transition hover:bg-brand-100"
+                        onClick={() => {
+                          setStage('all');
+                          setStatus('all');
+                        }}
+                      >
+                        <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+                          Stage: {formatStageLabel(stage)}
+                        </span>
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    ) : null}
 
-                  {serviceType !== 'all' ? (
-                    <button
-                      type="button"
-                      className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                      onClick={() => setServiceType('all')}
-                    >
-                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">Service: {serviceType}</span>
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  ) : null}
+                    {stage === 'all' && status !== 'all' ? (
+                      <button
+                        type="button"
+                        className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
+                        onClick={() => setStatus('all')}
+                      >
+                        <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+                          Status: {formatStatusLabel(status)}
+                        </span>
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    ) : null}
 
-                  {startDate || endDate ? (
-                    <button
-                      type="button"
-                      className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                      onClick={() => {
-                        setStartDate('');
-                        setEndDate('');
-                      }}
-                    >
-                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">
-                        Date range: {startDate ? formatShortDate(startDate) : 'Any'} to{' '}
-                        {endDate ? formatShortDate(endDate) : 'Any'}
-                      </span>
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  ) : null}
+                    {serviceType !== 'all' ? (
+                      <button
+                        type="button"
+                        className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-left text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+                        onClick={() => setServiceType('all')}
+                      >
+                        <span className="min-w-0 break-words [overflow-wrap:anywhere]">Service: {serviceType}</span>
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    ) : null}
 
-                  {search.trim() ? (
+                    {startDate || endDate ? (
+                      <button
+                        type="button"
+                        className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-left text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+                        onClick={() => {
+                          setStartDate('');
+                          setEndDate('');
+                        }}
+                      >
+                        <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+                          Date range: {startDate ? formatShortDate(startDate) : 'Any'} to{' '}
+                          {endDate ? formatShortDate(endDate) : 'Any'}
+                        </span>
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    ) : null}
+
+                    {search.trim() ? (
+                      <button
+                        type="button"
+                        className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                        onClick={() => setSearch('')}
+                      >
+                        <span className="min-w-0 break-words [overflow-wrap:anywhere]">Search: {search.trim()}</span>
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm text-slate-500">No filters applied. All current requests are visible.</p>
+                )}
+              </div>
+
+              <div
+                id="dashboard-filters-panel"
+                className={`transition-[max-height,opacity,margin] duration-300 ease-out ${
+                  filtersOpen
+                    ? 'mt-4 max-h-[1000px] opacity-100 pointer-events-auto overflow-visible'
+                    : 'mt-0 max-h-0 opacity-0 pointer-events-none overflow-hidden'
+                }`}
+                aria-hidden={!filtersOpen}
+              >
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm md:p-4">
+                  <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-5">
+                    <div className="min-w-0 w-full flex flex-col rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
+                      <label className="label h-5 text-slate-600">Stage</label>
+                      <select
+                        className="input select-input mt-1"
+                        value={stage}
+                        onChange={(e) => {
+                          applyStageSelection(e.target.value as StageFilter);
+                        }}
+                      >
+                        {stageFilterOptions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="min-w-0 w-full flex flex-col rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
+                      <label className="label h-5 text-slate-600">Service</label>
+                      <select className="input select-input mt-1" value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
+                        {serviceOptions.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="min-w-0 w-full flex flex-col rounded-2xl border border-slate-200 bg-slate-50/80 p-3 lg:col-span-2 xl:col-span-2">
+                      <label className="label h-5 text-slate-600">Date range</label>
+                      <div className="mt-2 grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
+                        <div className="min-w-0 w-full flex-1">
+                          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                            From
+                          </label>
+                          <DatePicker
+                            value={startDate}
+                            maxDate={startDateBound}
+                            onChange={(value) => {
+                              setStartDate(value);
+                              if (endDate && value && endDate < value) {
+                                setEndDate(value);
+                              }
+                            }}
+                          />
+                        </div>
+                        <div className="min-w-0 w-full flex-1">
+                          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                            To
+                          </label>
+                          <DatePicker value={endDate} minDate={endDateBound} onChange={setEndDate} />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="min-w-0 w-full flex flex-col rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
+                      <label className="label h-5 text-slate-600">Search</label>
+                      <input
+                        className="input mt-1 w-full max-w-full"
+                        placeholder="Name or email"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex min-w-0 w-full flex-col items-stretch gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-slate-600">
+                      {hasActiveFilters ? 'Filters are narrowing the visible requests.' : 'Use filters to focus on the requests that need attention first.'}
+                    </p>
                     <button
                       type="button"
-                      className="inline-flex min-w-0 max-w-full items-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                      onClick={() => setSearch('')}
+                      className="button-outline h-10 w-full shrink-0 px-4 text-sm sm:w-auto"
+                      onClick={resetAll}
                     >
-                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">Search: {search.trim()}</span>
-                      <span aria-hidden="true">×</span>
+                      Clear all
                     </button>
-                  ) : null}
+                  </div>
                 </div>
               </div>
-            )}
-
-            <div
-              className={`transition-[max-height,opacity,margin] duration-300 ease-out md:mt-5 md:max-h-none md:opacity-100 md:overflow-visible ${
-                filtersOpen
-                  ? 'mt-3 max-h-[900px] opacity-100 pointer-events-auto overflow-visible'
-                  : 'mt-0 max-h-0 opacity-0 pointer-events-none overflow-hidden'
-              } md:pointer-events-auto`}
-              aria-hidden={!filtersOpen}
-            >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-              <div className="min-w-0 w-full flex flex-col">
-                <label className="label h-5 text-slate-600">Stage</label>
-                <select
-                  className="input select-input"
-                  value={stage}
-                  onChange={(e) => {
-                    applyStageSelection(e.target.value as StageFilter);
-                  }}
-                >
-                  {stageFilterOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="min-w-0 w-full flex flex-col">
-                <label className="label h-5 text-slate-600">Service</label>
-                <select className="input select-input" value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
-                  {serviceOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="min-w-0 w-full flex flex-col xl:col-span-2">
-                <label className="label h-5 text-slate-600">Date range</label>
-                <div className="mt-1.5 flex min-w-0 flex-col gap-2 sm:flex-row">
-                  <div className="min-w-0 w-full flex-1">
-                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-                      From
-                    </label>
-                    <DatePicker
-                      value={startDate}
-                      maxDate={startDateBound}
-                      onChange={(value) => {
-                        setStartDate(value);
-                        if (endDate && value && endDate < value) {
-                          setEndDate(value);
-                        }
-                      }}
-                    />
-                  </div>
-                  <div className="min-w-0 w-full flex-1">
-                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-                      To
-                    </label>
-                    <DatePicker value={endDate} minDate={endDateBound} onChange={setEndDate} />
-                  </div>
-                </div>
-              </div>
-              <div className="min-w-0 w-full flex flex-col">
-                <label className="label h-5 text-slate-600">Search</label>
-                <input
-                  className="input w-full max-w-full"
-                  placeholder="Name or email"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-              <div className="flex min-w-0 w-full items-end gap-2 sm:justify-end xl:col-span-5">
-                <button
-                  type="button"
-                  className="button-outline h-10 px-4 text-sm"
-                  onClick={resetAll}
-                >
-                  Clear
-                </button>
-              </div>
-            </div>
             </div>
           </section>
         </Reveal>
@@ -1083,8 +1124,8 @@ export const DashboardPage = () => {
               const notesExpanded = !!expandedNotes[booking.id];
               const nextStep = getNextStep(booking);
               const priceLabel = booking.final_price
-                ? `Final: $${booking.final_price}`
-                : 'Price: —';
+                ? `Total: $${booking.final_price}`
+                : 'Service total: —';
 
               return (
                 <div
@@ -1823,15 +1864,15 @@ export const DashboardPage = () => {
         </div>
       ) : null}
 
-      {quickPricingBooking ? (
+      {quickServiceTotalBooking ? (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-900/45 p-4">
           <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Quick action</p>
-                <h2 className="mt-1 text-xl font-semibold text-ink">Set final price</h2>
+                <h2 className="mt-1 text-xl font-semibold text-ink">Set service total</h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  {quickPricingBooking.full_name} • {formatShortDate(quickPricingBooking.date)} • {quickPricingBooking.time_window}
+                  {quickServiceTotalBooking.full_name} • {formatShortDate(quickServiceTotalBooking.date)} • {quickServiceTotalBooking.time_window}
                 </p>
               </div>
               <button
@@ -1839,7 +1880,7 @@ export const DashboardPage = () => {
                 className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
                 onClick={() => {
                   if (quickSaving || quickSendingApproval) return;
-                  setQuickPricingBooking(null);
+                  setQuickServiceTotalBooking(null);
                   setQuickFinalPrice('');
                 }}
                 title="Close"
@@ -1849,13 +1890,13 @@ export const DashboardPage = () => {
             </div>
 
             <div className="mt-5">
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Final price</label>
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Service total</label>
               <input
                 className="input h-11 w-full"
                 type="number"
                 min="0"
                 step="1"
-                placeholder="Enter final price"
+                placeholder="Enter service total"
                 value={quickFinalPrice}
                 onChange={(event) => setQuickFinalPrice(event.target.value)}
               />
@@ -1867,7 +1908,7 @@ export const DashboardPage = () => {
                 className="button-outline h-10 px-4"
                 onClick={() => {
                   if (quickSaving || quickSendingApproval) return;
-                  setQuickPricingBooking(null);
+                  setQuickServiceTotalBooking(null);
                   setQuickFinalPrice('');
                 }}
                 disabled={quickSaving || quickSendingApproval}
@@ -1880,7 +1921,7 @@ export const DashboardPage = () => {
                 onClick={handleQuickFinalPriceSave}
                 disabled={quickSaving || quickSendingApproval}
               >
-                {quickSaving ? 'Saving…' : 'Save price'}
+                {quickSaving ? 'Saving…' : 'Save total'}
               </button>
               <button
                 type="button"

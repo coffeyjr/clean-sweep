@@ -205,12 +205,12 @@ export const StandardCleanPage = () => {
         <section className="section-surface">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="accent-card p-8 md:-mt-8">
-              <h3 className="text-xl font-semibold text-ink">Pricing guidance</h3>
+              <h3 className="text-xl font-semibold text-ink">Visit planning</h3>
               <p className="mt-3 text-sm text-slate-600">
-                Standard cleans are priced by home size and frequency. We confirm everything before your visit.
+                Standard cleans are tailored to your home size, layout, and routine. We confirm the full scope before your visit.
               </p>
               <div className="mt-4 inline-flex items-center rounded-full border border-brand-200 bg-white px-4 py-2 text-sm font-semibold text-brand-700">
-                Typical range: $150-$250
+                Custom service details confirmed before scheduling
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link to="/book?service=Standard%20Clean" className="button">
@@ -252,7 +252,7 @@ export const StandardCleanPage = () => {
                   },
                   {
                     q: 'Can I add inside oven or fridge cleaning?',
-                    a: 'Yes. Those are available as add-ons and can be included in your quote request.'
+                    a: 'Yes. Those are available as add-ons and can be included when we review your service request.'
                   }
                 ].map((item, index) => (
                   <div
