@@ -217,19 +217,14 @@ export const ServiceAreaPage = () => {
   }, [activeCounty, isMobile, mapGeometry.greeneBounds, mapGeometry.washingtonBounds]);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-surface">
+        <section className="relative overflow-hidden bg-white">
           <div className="relative mx-auto max-w-6xl px-6 py-12">
             <Reveal>
-              <div className="inline-flex items-center gap-3">
-                <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
-                  Service Area
-                </span>
-                <span className="h-[1px] w-20 bg-brand-200" />
-              </div>
-              <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Greene County, TN and nearby areas</h1>
+              <p className="home-kicker">Service Area</p>
+              <h1 className="font-display text-4xl text-ink md:text-5xl">Greene County, TN and nearby areas</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
                 We focus locally so your appointments get faster confirmations and consistent care. Washington County
                 requests are welcome while we expand coverage.
@@ -243,7 +238,7 @@ export const ServiceAreaPage = () => {
           </div>
         </section>
 
-        <section className="section-muted">
+        <section className="bg-[#f3f4ec]">
           <div className="mx-auto max-w-6xl px-6 py-10">
             <Reveal>
               <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">

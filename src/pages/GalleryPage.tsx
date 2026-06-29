@@ -110,19 +110,14 @@ export const GalleryPage = () => {
   }, [galleryPhoto]);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-surface">
+        <section className="relative overflow-hidden bg-white">
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
-              <div className="inline-flex items-center gap-3">
-                <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
-                  Gallery
-                </span>
-                <span className="h-[1px] w-16 bg-brand-200" />
-              </div>
-              <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Recent cleanings</h1>
+              <p className="home-kicker">Gallery</p>
+              <h1 className="font-display text-4xl text-ink md:text-5xl">Recent cleanings</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
                 A few fresh finishes from homes we&apos;ve cared for lately. Tap any photo to zoom.
               </p>
@@ -136,7 +131,7 @@ export const GalleryPage = () => {
           </div>
         </section>
 
-        <section className="section-muted relative overflow-hidden">
+        <section className="bg-[#f3f4ec] relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#022645]/[0.03] via-[#86AA60]/[0.06] to-transparent" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal delay={80}>

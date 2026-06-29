@@ -21,24 +21,21 @@ export const StandardCleanPage = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-surface">
+        <section className="relative overflow-hidden bg-white">
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <div className="grid gap-8 md:grid-cols-[1fr_360px] md:items-center">
                 <div>
-                  <div className="inline-flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
-                      Standard Clean
-                    </span>
+                  <p className="home-kicker">Standard Clean</p>
+                  <div className="mb-4 inline-flex">
                     <span className="rounded-full border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-amber-800">
                       Most Popular
                     </span>
-                    <span className="h-[1px] w-20 bg-brand-200" />
                   </div>
-                  <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Reliable upkeep for busy schedules</h1>
+                  <h1 className="font-display text-4xl text-ink md:text-5xl">Reliable upkeep for busy schedules</h1>
                   <p className="mt-4 max-w-2xl text-lg text-slate-600">
                     Designed for routine upkeep. We keep kitchens, baths, and living areas consistently refreshed between
                     visits.
@@ -72,7 +69,7 @@ export const StandardCleanPage = () => {
           </div>
         </section>
 
-        <section className="section-muted">
+        <section className="bg-[#f3f4ec]">
           <div className="mx-auto max-w-6xl px-6 py-12">
             <div className="grid gap-4 md:grid-cols-3">
               {[
@@ -110,7 +107,7 @@ export const StandardCleanPage = () => {
           </div>
         </section>
 
-        <section className="section-muted">
+        <section className="bg-[#f3f4ec]">
           <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
             <Reveal>
@@ -202,7 +199,7 @@ export const StandardCleanPage = () => {
           </div>
         </section>
 
-        <section className="section-surface">
+        <section className="bg-white">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="accent-card p-8 md:-mt-8">
               <h3 className="text-xl font-semibold text-ink">Visit planning</h3>
@@ -224,7 +221,7 @@ export const StandardCleanPage = () => {
           </div>
         </section>
 
-        <section className="section-muted">
+        <section className="bg-[#f3f4ec]">
           <div className="mx-auto max-w-6xl px-6 py-10">
             <div className="rounded-2xl border border-brand-200 bg-white p-6 shadow-soft">
               <p className="text-sm tracking-[0.2em] text-[#86AA60]">★★★★★</p>
@@ -236,7 +233,7 @@ export const StandardCleanPage = () => {
           </div>
         </section>
 
-        <section className="section-surface">
+        <section className="bg-white">
           <div className="mx-auto max-w-6xl px-6 pt-10 pb-16">
             <div className="card p-6">
               <h3 className="text-xl font-semibold text-ink">Standard Clean FAQ</h3>

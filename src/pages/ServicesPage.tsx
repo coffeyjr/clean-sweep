@@ -25,19 +25,14 @@ export const ServicesPage = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-surface">
+        <section className="relative overflow-hidden bg-white">
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal>
-              <div className="inline-flex items-center gap-3">
-                <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
-                  Services
-                </span>
-                <span className="h-[1px] w-16 bg-brand-200" />
-              </div>
-              <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Cleaning built around your schedule</h1>
+              <p className="home-kicker">Services</p>
+              <h1 className="font-display text-4xl text-ink md:text-5xl">Cleaning built around your schedule</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
                 From recurring upkeep to deep resets and move-out refreshes, we tailor each visit to your home.
               </p>
@@ -50,7 +45,7 @@ export const ServicesPage = () => {
           </div>
         </section>
 
-        <section className="section-muted">
+        <section className="bg-[#f3f4ec]">
           <div className="mx-auto max-w-6xl px-6 py-12">
           <div className="grid gap-6 md:grid-cols-2">
             {[
@@ -163,7 +158,7 @@ export const ServicesPage = () => {
           </div>
         </section>
 
-        <section className="section-surface">
+        <section className="bg-white">
           <div className="mx-auto max-w-6xl px-6 pt-12 pb-4">
             <Reveal>
               <div className="edge-card overflow-hidden p-0">
@@ -209,18 +204,13 @@ export const ServicesPage = () => {
           </div>
         </section>
 
-        <section className="section-surface pt-0">
+        <section className="bg-white pt-0">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <Reveal>
               <div className="grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-stretch">
                 <div className="edge-card p-8">
-                  <div className="inline-flex items-center gap-3">
-                    <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
-                      Process
-                    </span>
-                    <span className="h-[1px] w-12 bg-brand-200" />
-                  </div>
-                  <h3 className="mt-4 text-xl font-semibold text-ink">What to expect</h3>
+                  <p className="home-kicker">Process</p>
+                  <h3 className="text-xl font-semibold text-ink">What to expect</h3>
                   <p className="mt-3 text-sm text-slate-600">
                     We arrive with eco-friendly supplies and a clear checklist. You&apos;ll receive confirmation and
                     follow-up after your cleaning is complete.
@@ -247,13 +237,8 @@ export const ServicesPage = () => {
                   </ul>
                 </div>
                 <div className="accent-card p-8">
-                  <div className="inline-flex items-center gap-3">
-                    <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
-                      Custom
-                    </span>
-                    <span className="h-[1px] w-12 bg-brand-200" />
-                  </div>
-                  <h3 className="mt-4 text-xl font-semibold text-ink">Need a custom plan?</h3>
+                  <p className="home-kicker">Custom</p>
+                  <h3 className="text-xl font-semibold text-ink">Need a custom plan?</h3>
                   <p className="mt-3 text-sm text-slate-600">
                     Share your priorities and we&apos;ll tailor a checklist that fits your home.
                   </p>

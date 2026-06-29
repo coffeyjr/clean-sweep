@@ -64,31 +64,22 @@ export const FaqPage = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden section-surface">
+        <section className="relative overflow-hidden bg-white">
           <div className="relative mx-auto max-w-6xl px-6 py-12">
             <Reveal>
-              <div className="inline-flex items-center gap-3">
-                <span className="rounded-full bg-brand-700/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-brand-700">
-                  FAQ
-                </span>
-                <span className="h-[1px] w-16 bg-brand-200" />
-              </div>
-              <h1 className="mt-4 font-display text-4xl text-ink md:text-5xl">Answers to common questions</h1>
+              <p className="home-kicker">FAQ</p>
+              <h1 className="font-display text-4xl text-ink md:text-5xl">Answers to common questions</h1>
               <p className="mt-4 max-w-2xl text-lg text-slate-600">
                 Everything you need to know about scheduling, supplies, and what to expect.
               </p>
-              <div className="mt-6 flex items-center gap-3" aria-hidden="true">
-                <span className="h-[2px] w-14 rounded-full bg-brand-700" />
-                <span className="h-[1px] w-28 bg-brand-200" />
-              </div>
             </Reveal>
           </div>
         </section>
 
-        <section className="section-muted bg-gradient-to-b from-[#f4f9ef] via-slate-50 to-slate-50">
+        <section className="bg-[#f3f4ec]">
           <div className="mx-auto max-w-6xl px-6 py-10">
           <div className="space-y-4">
             {faqs.map((item, index) => {
@@ -141,7 +132,7 @@ export const FaqPage = () => {
           </div>
           <Reveal delay={120}>
             <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-600">Need more help?</p>
+              <p className="home-kicker">Need more help?</p>
               <h3 className="mt-3 text-2xl font-semibold text-ink">Still have questions?</h3>
               <p className="mt-2 text-sm text-slate-600">
                 We can walk you through service options, scheduling, and home-specific details.
