@@ -937,18 +937,42 @@ export const BookingPage = () => {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <PublicHeader />
-      <main className="w-full max-w-full flex-1 px-5 pt-10 pb-40 sm:px-6 sm:pt-12 lg:pb-12">
-        <div className="mx-auto w-full max-w-5xl">
+      <main className="home-page w-full max-w-full flex-1 pb-40 lg:pb-12">
+
+        {/* ── Hero ───────────────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-5xl px-5 pt-12 pb-10 sm:px-6">
+            <Reveal>
+              <div className="home-about-card">
+                <div className="home-about-copy">
+                  <p className="home-kicker">Book Online</p>
+                  <h1 className="home-section-title text-4xl font-semibold text-ink md:text-5xl">
+                    Request your cleaning
+                  </h1>
+                  <p className="home-section-text mt-4 text-lg text-slate-600">
+                    Complete the form and we&apos;ll confirm availability within one business day.
+                    No payment required today.
+                  </p>
+                </div>
+                <div className="home-about-image max-h-72">
+                  <img
+                    src="/cleaning-pictures/619536859_122109863397206845_4754482213750700177_n.jpg"
+                    alt="Bright kitchen counters after cleaning"
+                    className="h-72 w-full object-cover"
+                    loading="eager"
+                  />
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <div className="mx-auto w-full max-w-5xl px-5 sm:px-6">
           {/* On desktop, keep items aligned to the top (not stretched). If the sidebar stretches to the full
-              height of the left column, sticky has no visible effect because the element can’t “move”. */}
+              height of the left column, sticky has no visible effect because the element can’t "move". */}
           <div className="w-full max-w-full flex flex-col gap-8 lg:flex-row lg:items-start">
           <Reveal className="lg:flex-1">
             <div>
-            <h1 className="font-display text-2xl text-ink sm:text-3xl">Request your cleaning</h1>
-            <p className="mt-2 text-slate-600 sm:mt-3">
-              Complete the form and we will confirm availability within one business day.
-            </p>
-
             <div className="mt-4 card p-5 lg:hidden">
               <h2 className="text-base font-semibold text-ink">What happens next?</h2>
               <ul className="mt-3 space-y-2">

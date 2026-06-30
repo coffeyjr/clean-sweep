@@ -112,36 +112,53 @@ export const GalleryPage = () => {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <PublicHeader />
-      <main className="flex-1">
-        <section className="relative overflow-hidden bg-white">
-          <div className="relative mx-auto max-w-6xl px-6 py-16">
+      <main className="home-page flex-1 pb-20 md:pb-0">
+
+        {/* ── Hero ───────────────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-6xl px-6 pt-12 pb-16">
             <Reveal>
-              <p className="home-kicker">Gallery</p>
-              <h1 className="font-display text-4xl text-ink md:text-5xl">Recent cleanings</h1>
-              <p className="mt-4 max-w-2xl text-lg text-slate-600">
-                A few fresh finishes from homes we&apos;ve cared for lately. Tap any photo to zoom.
-              </p>
-              <div className="mt-6 inline-flex max-w-2xl flex-col gap-2 rounded-2xl border border-brand-200 bg-white/90 px-5 py-4 shadow-soft">
-                <p className="text-sm tracking-[0.2em] text-[#86AA60]">★★★★★</p>
-                <p className="text-sm font-medium text-slate-700">
-                  &ldquo;Best cleaning service in Greeneville - my kitchen looked brand new.&rdquo;
-                </p>
+              <div className="home-about-card">
+                <div className="home-about-copy">
+                  <p className="home-kicker">Gallery</p>
+                  <h1 className="home-section-title text-4xl font-semibold text-ink md:text-5xl">
+                    Recent cleanings
+                  </h1>
+                  <p className="home-section-text mt-4 text-lg text-slate-600">
+                    A few fresh finishes from homes we&apos;ve cared for lately. Tap any photo to zoom in.
+                  </p>
+                  <div className="mt-6 inline-flex flex-col gap-2 rounded-2xl border border-brand-200 bg-white/90 px-5 py-4 shadow-soft">
+                    <p className="text-sm tracking-[0.2em] text-[#86AA60]">★★★★★</p>
+                    <p className="text-sm font-medium text-slate-700">
+                      &ldquo;Best cleaning service in Greeneville — my kitchen looked brand new.&rdquo;
+                    </p>
+                  </div>
+                </div>
+                <div className="home-about-image max-h-72">
+                  <img
+                    src="/cleaning-pictures/622716550_122109863481206845_8420345369354552748_n.jpg"
+                    alt="Dining area refreshed and spotless after cleaning"
+                    className="h-72 w-full object-cover"
+                    loading="eager"
+                  />
+                </div>
               </div>
             </Reveal>
           </div>
         </section>
 
+        {/* ── Gallery grid ───────────────────────────────────────── */}
         <section className="bg-[#f3f4ec] relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#022645]/[0.03] via-[#86AA60]/[0.06] to-transparent" />
           <div className="relative mx-auto max-w-6xl px-6 py-16">
             <Reveal delay={80}>
-              <div className="mb-6 flex flex-wrap gap-2">
+              <div className="mb-8 flex flex-wrap gap-2.5">
                 {(['All', 'Kitchens', 'Bathrooms', 'Floors', 'Move-Out'] as const).map((category) => (
                   <button
                     key={category}
                     type="button"
                     onClick={() => setActiveCategory(category)}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
+                    className={`rounded-full border px-4 py-2 text-sm font-semibold uppercase tracking-[0.1em] transition-all duration-200 ${
                       activeCategory === category
                         ? 'border-brand-700 bg-brand-700 text-white shadow-[0_8px_18px_rgba(2,38,69,0.22)]'
                         : 'border-slate-300 bg-white text-slate-700 hover:border-brand-400 hover:bg-brand-50'
@@ -180,16 +197,64 @@ export const GalleryPage = () => {
                 </Reveal>
               ))}
             </div>
-            <Reveal delay={120}>
-              <div className="mt-10 rounded-2xl border border-brand-200 bg-gradient-to-r from-brand-700/[0.04] to-[#86AA60]/[0.08] p-6 text-center shadow-soft">
-                <p className="text-lg font-semibold text-ink">Like what you see? Let&apos;s make your home shine.</p>
-                <Link to="/book" className="button mt-4">
-                  Request a Cleaning
-                </Link>
-              </div>
-            </Reveal>
           </div>
         </section>
+
+        {/* ── CTA ────────────────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-6xl px-6 py-14">
+            <div className="home-quote-layout">
+              <Reveal>
+                <div className="home-quote-card">
+                  <p className="home-kicker">Request service</p>
+                  <h2 className="home-section-title text-3xl font-semibold text-ink">
+                    Like what you see?
+                  </h2>
+                  <p className="mt-4 text-base leading-7 text-slate-700">
+                    Every home in this gallery started with a simple request. Submit yours in minutes and
+                    we&apos;ll follow up within one business day.
+                  </p>
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    {[
+                      'Simple online request',
+                      'Fast follow-up',
+                      'Tailored to your home',
+                      'Recurring or one-time'
+                    ].map((item) => (
+                      <div key={item} className="home-quote-chip">{item}</div>
+                    ))}
+                  </div>
+                  <Link to="/book" className="button mt-7">
+                    Request a Cleaning
+                  </Link>
+                  <p className="mt-4 text-sm text-slate-500">
+                    Or call/text{' '}
+                    <a href="tel:+14234701429" className="font-medium text-brand-700 hover:underline">
+                      (423) 470-1429
+                    </a>
+                  </p>
+                </div>
+              </Reveal>
+              <Reveal delay={80} className="home-quote-image">
+                <img
+                  src="/cleaning-pictures/622413855_122109863439206845_4595286165246643990_n.jpg"
+                  alt="Bathroom sink detail after cleaning"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="home-guarantee-card">
+                  <h3>
+                    <span className="home-guarantee-card__icon" aria-hidden="true">
+                      <img src="/Website Icons/icons8-check-96.png" alt="" />
+                    </span>
+                    <span>100% satisfaction guarantee</span>
+                  </h3>
+                  <p>Your satisfaction is our top priority. We stand behind every visit with dependable, detail-driven service.</p>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
       </main>
       <PublicFooter />
 
@@ -221,13 +286,7 @@ export const GalleryPage = () => {
               aria-label="Previous image"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M15 5L8 12L15 19"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <path d="M15 5L8 12L15 19" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
             <button
@@ -237,13 +296,7 @@ export const GalleryPage = () => {
               aria-label="Next image"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M9 5L16 12L9 19"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <path d="M9 5L16 12L9 19" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
             <div className="absolute left-4 top-4 rounded-full border border-white/35 bg-black/65 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-white">

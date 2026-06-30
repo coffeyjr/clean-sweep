@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
-import { QuestionIcon } from '../components/ListIcons';
 
 const faqs = [
   {
@@ -66,89 +65,158 @@ export const FaqPage = () => {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <PublicHeader />
-      <main className="flex-1">
-        <section className="relative overflow-hidden bg-white">
-          <div className="relative mx-auto max-w-6xl px-6 py-12">
+      <main className="home-page flex-1 pb-20 md:pb-0">
+
+        {/* ── Hero ───────────────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-6xl px-6 pt-12 pb-16">
             <Reveal>
-              <p className="home-kicker">FAQ</p>
-              <h1 className="font-display text-4xl text-ink md:text-5xl">Answers to common questions</h1>
-              <p className="mt-4 max-w-2xl text-lg text-slate-600">
-                Everything you need to know about scheduling, supplies, and what to expect.
-              </p>
+              <div className="home-about-card">
+                <div className="home-about-copy">
+                  <p className="home-kicker">FAQ</p>
+                  <h1 className="home-section-title text-4xl font-semibold text-ink md:text-5xl">
+                    Answers to common questions
+                  </h1>
+                  <p className="home-section-text mt-4 text-lg text-slate-600">
+                    Everything you need to know about scheduling, supplies, and what to expect before,
+                    during, and after your visit.
+                  </p>
+                  <div className="mt-8 flex flex-wrap gap-4">
+                    <Link to="/book" className="button">
+                      Request a cleaning
+                    </Link>
+                    <a href="tel:+14234701429" className="button-outline">
+                      Call us
+                    </a>
+                  </div>
+                </div>
+                <div className="home-about-image max-h-72">
+                  <img
+                    src="/cleaning-pictures/623175908_122109863589206845_3046129577679144930_n.jpg"
+                    alt="Bedroom refreshed and cared for after cleaning"
+                    className="h-72 w-full object-cover"
+                    loading="eager"
+                  />
+                </div>
+              </div>
             </Reveal>
           </div>
         </section>
 
-        <section className="bg-[#f3f4ec]">
-          <div className="mx-auto max-w-6xl px-6 py-10">
-          <div className="space-y-4">
-            {faqs.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <Reveal key={item.q} delay={index * 60}>
-                  <div className="card overflow-hidden border border-slate-200 bg-slate-50 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_14px_30px_rgba(2,38,69,0.14)]">
-                    <button
-                      type="button"
-                      className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left"
-                      onClick={() => setOpenFaq(isOpen ? null : index)}
-                    >
-                      <span className="flex items-center gap-3">
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <QuestionIcon className="h-3.5 w-3.5" />
-                        </span>
-                        <span className="text-base font-semibold text-ink">{item.q}</span>
+        {/* ── FAQ accordion ──────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-6xl px-6 py-10">
+            <div className="home-faq-layout">
+              <Reveal className="home-faq-sticky">
+                <div className="home-faq-intro">
+                  <p className="home-kicker">FAQs</p>
+                  <h2 className="home-section-title text-3xl font-semibold text-ink">
+                    Common questions
+                  </h2>
+                  <div className="home-contact-card">
+                    <p>Have a question not answered here?</p>
+                    <a href="tel:+14234701429" className="home-contact-pill">
+                      <span className="home-contact-pill__icon" aria-hidden="true">
+                        <img src="/Website Icons/icons8-call-96.png" alt="" />
                       </span>
-                      <span
-                        className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 ${
-                          isOpen
-                            ? 'border-brand-700 bg-brand-700 text-white'
-                            : 'border-brand-200 bg-white text-brand-700 hover:border-brand-400 hover:bg-brand-50'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 14 14"
-                          className={`transition-transform duration-300 ${isOpen ? 'rotate-45' : 'rotate-0'}`}
-                          fill="none"
-                        >
-                          <path d="M7 2V12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                          <path d="M2 7H12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                        </svg>
-                      </span>
-                    </button>
-                    <div
-                      className={`overflow-hidden px-6 text-sm text-slate-600 transition-all duration-300 ease-out ${
-                        isOpen ? 'max-h-[200px] pb-5 opacity-100' : 'max-h-0 opacity-0'
-                      }`}
-                    >
-                      {item.a}
-                    </div>
+                      (423) 470-1429
+                    </a>
                   </div>
-                </Reveal>
-              );
-            })}
-          </div>
-          <Reveal delay={120}>
-            <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
-              <p className="home-kicker">Need more help?</p>
-              <h3 className="mt-3 text-2xl font-semibold text-ink">Still have questions?</h3>
-              <p className="mt-2 text-sm text-slate-600">
-                We can walk you through service options, scheduling, and home-specific details.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <a href="tel:+14234701429" className="button-outline">
-                  Contact Us
-                </a>
-                <Link to="/book" className="button">
-                  Request a Cleaning
-                </Link>
+                </div>
+              </Reveal>
+              <div className="home-faq-list">
+                {faqs.map((item, index) => {
+                  const isOpen = openFaq === index;
+                  return (
+                    <Reveal key={item.q} delay={index * 40}>
+                      <div className={`home-faq-item ${isOpen ? 'home-faq-item--open' : ''}`}>
+                        <button
+                          type="button"
+                          className="home-faq-trigger"
+                          onClick={() => setOpenFaq(isOpen ? null : index)}
+                          aria-expanded={isOpen}
+                        >
+                          <span>{item.q}</span>
+                          <span className="home-faq-plus" aria-hidden="true">
+                            <img
+                              src="/Website Icons/icons8-plus-96.png"
+                              alt=""
+                              className="home-faq-plus__img home-faq-plus__img--default"
+                            />
+                            <img
+                              src="/Website Icons/icons8-plus-active-96.png"
+                              alt=""
+                              className="home-faq-plus__img home-faq-plus__img--active"
+                            />
+                          </span>
+                        </button>
+                        <div className={`home-faq-answer ${isOpen ? 'home-faq-answer--open' : ''}`}>
+                          <p>{item.a}</p>
+                        </div>
+                      </div>
+                    </Reveal>
+                  );
+                })}
               </div>
             </div>
-          </Reveal>
           </div>
         </section>
+
+        {/* ── CTA ────────────────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-6xl px-6 py-14">
+            <div className="home-quote-layout">
+              <Reveal>
+                <div className="home-quote-card">
+                  <p className="home-kicker">Ready to get started?</p>
+                  <h2 className="home-section-title text-3xl font-semibold text-ink">
+                    Let&apos;s make your home shine
+                  </h2>
+                  <p className="mt-4 text-base leading-7 text-slate-700">
+                    Submit your request in minutes. We&apos;ll follow up within one business day to
+                    confirm details, scope, and scheduling.
+                  </p>
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    {[
+                      'Simple online request',
+                      'Fast follow-up',
+                      'Tailored to your home',
+                      'Recurring or one-time'
+                    ].map((item) => (
+                      <div key={item} className="home-quote-chip">{item}</div>
+                    ))}
+                  </div>
+                  <Link to="/book" className="button mt-7">
+                    Request a Cleaning
+                  </Link>
+                  <p className="mt-4 text-sm text-slate-500">
+                    Or call/text{' '}
+                    <a href="tel:+14234701429" className="font-medium text-brand-700 hover:underline">
+                      (423) 470-1429
+                    </a>
+                  </p>
+                </div>
+              </Reveal>
+              <Reveal delay={80} className="home-quote-image">
+                <img
+                  src="/cleaning-pictures/619536859_122109863397206845_4754482213750700177_n.jpg"
+                  alt="Bright kitchen counters after cleaning"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="home-guarantee-card">
+                  <h3>
+                    <span className="home-guarantee-card__icon" aria-hidden="true">
+                      <img src="/Website Icons/icons8-check-96.png" alt="" />
+                    </span>
+                    <span>100% satisfaction guarantee</span>
+                  </h3>
+                  <p>Your satisfaction is our top priority. We stand behind every visit with dependable, detail-driven service.</p>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
       </main>
       <PublicFooter />
     </div>
