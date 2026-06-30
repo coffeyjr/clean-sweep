@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
 import { Link } from 'react-router-dom';
+import { PageSEO } from '../components/PageSEO';
 
 type GalleryPhoto = {
   src: string;
@@ -12,7 +13,7 @@ type GalleryPhoto = {
   index: number;
 };
 
-const galleryPhotos = [
+const galleryPhotos: Omit<GalleryPhoto, 'index'>[] = [
   {
     src: '/cleaning-pictures/619536859_122109863397206845_4754482213750700177_n.jpg',
     alt: 'Bright kitchen counters after cleaning',
@@ -61,18 +62,29 @@ export const GalleryPage = () => {
   const [galleryPhoto, setGalleryPhoto] = useState<GalleryPhoto | null>(null);
   const [lightboxVisible, setLightboxVisible] = useState(false);
   const [activeCategory, setActiveCategory] = useState<'All' | GalleryPhoto['category']>('All');
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const triggerBtnRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const filteredPhotos = useMemo(
     () => (activeCategory === 'All' ? galleryPhotos : galleryPhotos.filter((photo) => photo.category === activeCategory)),
     [activeCategory]
   );
 
+  const lastOpenedIndex = useRef<number | null>(null);
   const openGallery = (index: number) => {
+    lastOpenedIndex.current = index;
     setGalleryPhoto({ ...filteredPhotos[index], index });
-    requestAnimationFrame(() => setLightboxVisible(true));
+    requestAnimationFrame(() => {
+      setLightboxVisible(true);
+      window.setTimeout(() => closeBtnRef.current?.focus(), 50);
+    });
   };
   const closeGallery = () => {
     setLightboxVisible(false);
-    window.setTimeout(() => setGalleryPhoto(null), 180);
+    const idx = lastOpenedIndex.current;
+    window.setTimeout(() => {
+      setGalleryPhoto(null);
+      if (idx !== null) triggerBtnRefs.current[idx]?.focus();
+    }, 180);
   };
   const goPrev = () => {
     if (!galleryPhoto) return;
@@ -111,8 +123,15 @@ export const GalleryPage = () => {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
+      <PageSEO
+        title="Cleaning Gallery"
+        description="Browse recent home cleanings by Rise & Shine Housekeeping in Greeneville and Greene County, TN. Kitchen, bathroom, floor, and move-out results from our team."
+        path="/gallery"
+        image="https://www.riseandshinetn.com/cleaning-pictures/622413855_122109863439206845_4595286165246643990_n.jpg"
+        imageAlt="Bathroom freshly cleaned by Rise & Shine Housekeeping"
+      />
       <PublicHeader />
-      <main className="home-page flex-1 pb-20 md:pb-0">
+      <main id="main-content" className="home-page flex-1 pb-20 md:pb-0">
 
         {/* ── Hero ───────────────────────────────────────────────── */}
         <section className="home-section">
@@ -128,7 +147,8 @@ export const GalleryPage = () => {
                     A few fresh finishes from homes we&apos;ve cared for lately. Tap any photo to zoom in.
                   </p>
                   <div className="mt-6 inline-flex flex-col gap-2 rounded-2xl border border-brand-200 bg-white/90 px-5 py-4 shadow-soft">
-                    <p className="text-sm tracking-[0.2em] text-[#86AA60]">★★★★★</p>
+                    <p className="text-sm tracking-[0.2em] text-[#86AA60]" aria-hidden="true">★★★★★</p>
+                    <span className="sr-only">5 out of 5 stars</span>
                     <p className="text-sm font-medium text-slate-700">
                       &ldquo;Best cleaning service in Greeneville — my kitchen looked brand new.&rdquo;
                     </p>
@@ -158,6 +178,7 @@ export const GalleryPage = () => {
                     key={category}
                     type="button"
                     onClick={() => setActiveCategory(category)}
+                    aria-pressed={activeCategory === category}
                     className={`rounded-full border px-4 py-2 text-sm font-semibold uppercase tracking-[0.1em] transition-all duration-200 ${
                       activeCategory === category
                         ? 'border-brand-700 bg-brand-700 text-white shadow-[0_8px_18px_rgba(2,38,69,0.22)]'
@@ -173,9 +194,11 @@ export const GalleryPage = () => {
               {filteredPhotos.map((photo, index) => (
                 <Reveal key={photo.src} delay={index * 70} variant="pop">
                   <button
+                    ref={(el) => { triggerBtnRefs.current[index] = el; }}
                     type="button"
                     className="group mb-4 w-full overflow-hidden rounded-2xl border border-slate-100 bg-slate-900 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_36px_rgba(2,38,69,0.22)] hover:ring-4 hover:ring-brand-500/80"
                     onClick={() => openGallery(index)}
+                    aria-label={`View photo: ${photo.alt}`}
                   >
                     <div className="relative w-full overflow-hidden bg-slate-900">
                       <span className="absolute left-3 top-3 z-10 rounded-full border border-white/25 bg-black/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white">
@@ -248,7 +271,7 @@ export const GalleryPage = () => {
                     </span>
                     <span>100% satisfaction guarantee</span>
                   </h3>
-                  <p>Your satisfaction is our top priority. We stand behind every visit with dependable, detail-driven service.</p>
+                  <p>Not satisfied? Let us know within 24 hours and we'll come back to make it right — at no charge.</p>
                 </div>
               </Reveal>
             </div>
@@ -260,6 +283,9 @@ export const GalleryPage = () => {
 
       {galleryPhoto && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={galleryPhoto.alt}
           className={`fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md transition-all duration-200 md:p-6 ${
             lightboxVisible ? 'bg-black/70 opacity-100' : 'bg-black/0 opacity-0'
           }`}
@@ -272,6 +298,7 @@ export const GalleryPage = () => {
             onClick={(event) => event.stopPropagation()}
           >
             <button
+              ref={closeBtnRef}
               type="button"
               className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-black/60 text-white transition hover:bg-black/80"
               onClick={closeGallery}

@@ -3,14 +3,14 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
+import { FaqAccordion } from '../components/FaqAccordion';
+import { PageSEO, LOCAL_BUSINESS_SCHEMA } from '../components/PageSEO';
 
 const testimonials = [
   {
     name: 'Michael Ottinger',
     town: 'Greeneville, TN',
     source: 'Google',
-    date: 'Jan 2026',
-    rating: 5,
     review:
       'My wife always said she would like to have someone to come in and clean where she didn’t have time. Stacie and her family are what we needed! We trust them 100% and they do an excellent job! My wife was amazed how well they cleaned!!'
   },
@@ -18,8 +18,6 @@ const testimonials = [
     name: 'Jeni Donahue',
     town: 'Greeneville, TN',
     source: 'Facebook',
-    date: 'Dec 2025',
-    rating: 5,
     review:
       'Stacie and her crew did amazing at our place of business. Everything was sparkling clean and she even detail cleaned some extra things for a nice added touch. We are so happy with her service we now have her scheduled for cleaning twice a month! I highly recommend her services.'
   },
@@ -27,8 +25,6 @@ const testimonials = [
     name: 'Amanda Wright',
     town: 'Greeneville, TN',
     source: 'Google',
-    date: 'Jan 2026',
-    rating: 5,
     review:
       'Absolutely the best experience. Dependable and trustworthy. We have 4 dogs and 8 cats and Clean Sweep treated them like family! Reasonable prices for excellent work. Highly recommend. Get your appointment today. I am already scheduled every 2 weeks for cleaning. Clean Sweep will book up fast!'
   },
@@ -36,16 +32,12 @@ const testimonials = [
     name: 'Destiny Gilder',
     town: 'Greeneville, TN',
     source: 'Google',
-    date: 'Jan 2026',
-    rating: 5,
     review: 'Sweet family. Did a great job with deep cleaning. Highly recommend!'
   },
   {
     name: 'Rehea Hensley',
     town: 'Greeneville, TN',
     source: 'Facebook',
-    date: 'Oct 2025',
-    rating: 5,
     review:
       'I am thankful that I have a godly, Christian woman that is trustworthy to come into my home and clean when I simply don’t have the time! Pricing is competitive and my house looks AMAZING!'
   }
@@ -96,8 +88,8 @@ const faqPreview = [
     a: 'Yes. You can request weekly, bi-weekly, monthly, bi-monthly, or quarterly recurring service.'
   },
   {
-    q: 'What supplies do you bring?',
-    a: 'We bring supplies and can note product sensitivities and pet details in your request so your service is tailored to your home.'
+    q: 'How much does a cleaning cost?',
+    a: 'Pricing depends on your home size, service type, and frequency. We don\'t publish fixed rates because every home is different — submit a request and we\'ll provide a clear quote before any commitment.'
   }
 ];
 
@@ -114,7 +106,6 @@ export const HomePage = () => {
   const [isReviewTrackAnimating, setIsReviewTrackAnimating] = useState(true);
   const mobileReviewsRef = useRef<HTMLDivElement | null>(null);
   const [activeMobileReview, setActiveMobileReview] = useState(0);
-  const [openHomeFaq, setOpenHomeFaq] = useState<number | null>(null);
   const mobileServicesRef = useRef<HTMLDivElement | null>(null);
   const [activeMobileService, setActiveMobileService] = useState(0);
 
@@ -189,8 +180,14 @@ export const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
+      <PageSEO
+        title="Professional Home Cleaning in Greeneville & Greene County, TN"
+        description="5-star house cleaning in Greeneville and Greene County, TN. Standard, deep, move-in/out, and office cleaning. Request a cleaning online — we follow up within one business day."
+        path="/"
+        structuredData={LOCAL_BUSINESS_SCHEMA}
+      />
       <PublicHeader />
-      <main className="home-page flex-1 pb-20 md:pb-0">
+      <main id="main-content" className="home-page flex-1 pb-20 md:pb-0">
         <section id="top" className="home-hero">
           <div className="home-hero__backdrop" style={heroStyle} aria-hidden="true" />
           <div className="home-hero__veil" aria-hidden="true" />
@@ -200,8 +197,8 @@ export const HomePage = () => {
               <div className="home-hero__card">
                 <h1 className="home-hero__title">A refreshingly clean home, without the hassle.</h1>
                 <p className="home-hero__copy">
-                  Christian-owned and faith-driven, we provide dependable house cleaning with integrity, care, and
-                  excellence. We treat every home as a blessing and every client with respect.
+                  Professional home cleaning in Greeneville and Greene County, TN. Faith-driven, locally owned, and
+                  detail-focused — we bring honesty and care to every home we serve.
                 </p>
                 <div className="home-hero__actions">
                   <Link to="/book" className="button">
@@ -212,18 +209,13 @@ export const HomePage = () => {
                   </Link>
                 </div>
                 <dl className="home-hero__trust-list" aria-label="Company highlights">
-                  {[
-                    { stat: 'Faith-driven', label: '' },
-                    { stat: 'Locally owned', label: '' },
-                    { stat: 'Detail-focused', label: '' }
-                  ].map((item) => (
-                    <div key={item.label} className="home-hero__trust-item">
+                  {['Faith-driven', 'Locally owned', 'Detail-focused'].map((label) => (
+                    <div key={label} className="home-hero__trust-item">
                       <span className="home-hero__trust-icon" aria-hidden="true">
                         <img src="/Website Icons/icons8-check-96.png" alt="" />
                       </span>
                       <div className="home-hero__trust-copy">
-                        <dt className="home-hero__trust-value">{item.stat}</dt>
-                        <dd className="home-hero__trust-label">{item.label}</dd>
+                        <dt className="home-hero__trust-value">{label}</dt>
                       </div>
                     </div>
                   ))}
@@ -312,8 +304,8 @@ export const HomePage = () => {
                   <p className="home-kicker">Who we are</p>
                   <h2 className="home-section-title text-3xl font-semibold text-ink">A housekeeping team you can feel good about inviting in</h2>
                   <p className="home-section-text mt-4 text-slate-600">
-                    Christian-owned and faith-driven, we provide dependable house cleaning with integrity, care, and excellence.
-                    We treat every home as a blessing and every client with respect.
+                    Rise & Shine is a family business rooted in Greeneville. We started cleaning homes because we
+                    believe a tidy space changes how a family lives — and we take that seriously on every visit.
                   </p>
                   <div className="home-about-points">
                     {[
@@ -336,6 +328,8 @@ export const HomePage = () => {
                     src="/cleaning-pictures/josue-michel-FhsFUo-Wfc0-unsplash.jpg"
                     alt="Rise and Shine team member cleaning a home"
                     className="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
               </Reveal>
@@ -389,7 +383,7 @@ export const HomePage = () => {
               <div className="home-why-stats">
                 {[
                   ['72 hrs', 'Typical notice for new requests'],
-                  ['3 areas', 'Greeneville, Tusculum, and Mosheim'],
+                  ['Greene Co.+', 'Greene & Washington counties'],
                   ['1 day', 'Average follow-up time'],
                   ['5.0 ★', 'Customer rating']
                 ].map(([value, label]) => (
@@ -428,13 +422,14 @@ export const HomePage = () => {
                 <Reveal key={item.title} delay={index * 80}>
                   <Link to={item.link} className="home-service-tile">
                     <div className="home-service-media">
-                      <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
+                      <img src={item.image} alt={item.title} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                       <span className="home-service-media__badge" aria-hidden="true">
                         <img src={item.icon} alt="" className="home-service-media__badge-icon" />
                       </span>
                     </div>
                     <div className="home-service-body">
                       <h3 className="home-service-title font-medium leading-tight text-ink">{item.title}</h3>
+                      <p className="mt-1 text-sm text-slate-500">{item.copy}</p>
                     </div>
                     <div className="home-service-link">
                       <span>Learn more</span>
@@ -466,7 +461,8 @@ export const HomePage = () => {
                     container.scrollTo({ left: container.clientWidth * index, behavior: 'smooth' });
                   }}
                   className={`home-services-dot ${activeMobileService === index ? 'home-services-dot--active' : ''}`}
-                  aria-label={`Show service ${index + 1}`}
+                  aria-label={`View ${serviceCards[index].title}`}
+                  aria-current={activeMobileService === index ? 'true' : undefined}
                 />
               ))}
             </div>
@@ -488,6 +484,8 @@ export const HomePage = () => {
                     <div
                       ref={mobileReviewsRef}
                       className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                      aria-live="polite"
+                      aria-atomic="false"
                       onScroll={(event) => {
                         const element = event.currentTarget;
                         const width = element.clientWidth || 1;
@@ -499,21 +497,16 @@ export const HomePage = () => {
                     >
                       {testimonials.map((item) => (
                         <div key={`mobile-${item.name}`} className="w-full shrink-0 snap-center pr-1">
-                          <div className="home-review-card home-review-card--large flex h-[320px] flex-col p-6">
-                            <div className="text-4xl font-semibold leading-none text-ink">&ldquo;</div>
-                            <p
-                              className="home-review-text mt-5 flex-1 overflow-hidden text-base text-slate-700"
-                              style={{
-                                display: '-webkit-box',
-                                WebkitLineClamp: 5,
-                                WebkitBoxOrient: 'vertical'
-                              }}
-                            >
+                          <div className="home-review-card home-review-card--large flex flex-col p-6">
+                            <p className="text-sm tracking-[0.18em] text-[#86AA60]" aria-hidden="true">★★★★★</p>
+                            <span className="sr-only">5 out of 5 stars</span>
+                            <div className="text-4xl font-semibold leading-none text-ink mt-3">&ldquo;</div>
+                            <p className="home-review-text mt-4 flex-1 text-base text-slate-700">
                               {item.review}
                             </p>
                             <div className="home-review-meta mt-6">
                               <p className="home-review-name text-base font-semibold uppercase tracking-[0.06em] text-ink">{item.name}</p>
-                              <p className="home-review-town text-sm text-slate-500">{item.town}</p>
+                              <p className="home-review-town text-sm text-slate-500">{item.town} · {item.source}</p>
                             </div>
                           </div>
                         </div>
@@ -527,6 +520,7 @@ export const HomePage = () => {
                           onClick={() => scrollToMobileReview(index)}
                           className={`h-2.5 rounded-full transition-all ${activeMobileReview === index ? 'w-6 bg-slate-500' : 'w-2.5 bg-slate-300 hover:bg-brand-400'}`}
                           aria-label={`Show review ${index + 1}`}
+                          aria-current={activeMobileReview === index ? 'true' : undefined}
                         />
                       ))}
                     </div>
@@ -554,7 +548,7 @@ export const HomePage = () => {
                         </span>
                       </button>
                     ) : null}
-                    <div className="relative overflow-hidden bg-transparent">
+                    <div className="relative overflow-hidden bg-transparent" aria-live="polite" aria-atomic="false">
                       <div
                         className={`flex ${isReviewTrackAnimating ? 'transition-transform duration-500 ease-out' : ''}`}
                         style={{ transform: `translateX(-${activeSlide * 100}%)` }}
@@ -563,21 +557,16 @@ export const HomePage = () => {
                           <div key={`slide-${slideIndex}`} className="w-full shrink-0">
                             <div className="grid gap-5 md:grid-cols-2">
                               {slide.map((item) => (
-                                <div key={item.name} className="home-review-card home-review-card--large flex h-[360px] flex-col p-7">
-                                  <div className="text-4xl font-semibold leading-none text-ink">&ldquo;</div>
-                                  <p
-                                    className="home-review-text mt-5 flex-1 overflow-hidden text-[1.02rem] text-slate-700"
-                                    style={{
-                                      display: '-webkit-box',
-                                      WebkitLineClamp: 5,
-                                      WebkitBoxOrient: 'vertical'
-                                    }}
-                                  >
+                                <div key={item.name} className="home-review-card home-review-card--large flex flex-col p-7">
+                                  <p className="text-sm tracking-[0.18em] text-[#86AA60]" aria-hidden="true">★★★★★</p>
+                            <span className="sr-only">5 out of 5 stars</span>
+                                  <div className="text-4xl font-semibold leading-none text-ink mt-3">&ldquo;</div>
+                                  <p className="home-review-text mt-4 flex-1 text-[1.02rem] text-slate-700">
                                     {item.review}
                                   </p>
                                   <div className="home-review-meta mt-6">
                                     <p className="home-review-name text-base font-semibold uppercase tracking-[0.06em] text-ink">{item.name}</p>
-                                    <p className="home-review-town text-sm text-slate-500">{item.town}</p>
+                                    <p className="home-review-town text-sm text-slate-500">{item.town} · {item.source}</p>
                                   </div>
                                 </div>
                               ))}
@@ -616,6 +605,7 @@ export const HomePage = () => {
                         onClick={() => goToDesktopReviewSlide(index)}
                         className={`h-2.5 rounded-full transition-all ${activeDesktopDot === index ? 'w-6 bg-slate-500' : 'w-2.5 bg-slate-300 hover:bg-brand-400'}`}
                         aria-label={`Show review slide ${index + 1}`}
+                        aria-current={activeDesktopDot === index ? 'true' : undefined}
                       />
                     ))}
                   </div>
@@ -671,6 +661,8 @@ export const HomePage = () => {
                   src="/cleaning-pictures/622355956_122109863631206845_32578564772782742_n.jpg"
                   alt="Rise and Shine team cleaning a bright home"
                   className="absolute inset-0 h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div className="home-guarantee-card">
                   <h3>
@@ -679,7 +671,7 @@ export const HomePage = () => {
                     </span>
                     <span>100% satisfaction guarantee</span>
                   </h3>
-                  <p>Your satisfaction is our top priority. We stand behind every visit with dependable, detail-driven service.</p>
+                  <p>Not satisfied? Let us know within 24 hours and we'll come back to make it right — at no charge.</p>
                 </div>
               </Reveal>
             </div>
@@ -704,40 +696,7 @@ export const HomePage = () => {
                   </div>
                 </div>
               </Reveal>
-              <div className="home-faq-list">
-                {faqPreview.map((item, index) => {
-                  const isOpen = openHomeFaq === index;
-                  return (
-                    <Reveal key={item.q} delay={index * 70}>
-                      <div className={`home-faq-item ${isOpen ? 'home-faq-item--open' : ''}`}>
-                        <button
-                          type="button"
-                          className="home-faq-trigger"
-                          onClick={() => setOpenHomeFaq(isOpen ? null : index)}
-                          aria-expanded={isOpen}
-                        >
-                          <span>{item.q}</span>
-                          <span className="home-faq-plus" aria-hidden="true">
-                            <img
-                              src="/Website Icons/icons8-plus-96.png"
-                              alt=""
-                              className="home-faq-plus__img home-faq-plus__img--default"
-                            />
-                            <img
-                              src="/Website Icons/icons8-plus-active-96.png"
-                              alt=""
-                              className="home-faq-plus__img home-faq-plus__img--active"
-                            />
-                          </span>
-                        </button>
-                        <div className={`home-faq-answer ${isOpen ? 'home-faq-answer--open' : ''}`}>
-                          <p>{item.a}</p>
-                        </div>
-                      </div>
-                    </Reveal>
-                  );
-                })}
-              </div>
+              <FaqAccordion items={faqPreview} />
             </div>
           </div>
         </section>

@@ -28,7 +28,7 @@ export const BackToTopButton = () => {
       type="button"
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className={`fixed bottom-32 right-6 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-brand-200 bg-white text-brand-700 shadow-lg transition sm:bottom-6 ${
+      className={`back-to-top-btn fixed bottom-32 right-6 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-brand-200 bg-white text-brand-700 sm:bottom-6 ${
         showScrollTop && !modalOpen ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
       }`}
     >

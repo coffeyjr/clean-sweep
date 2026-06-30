@@ -1,10 +1,15 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
+import { FaqAccordion } from '../components/FaqAccordion';
+import { PageSEO, makeFaqSchema } from '../components/PageSEO';
 
 const faqs = [
+  {
+    q: 'How much does a cleaning cost?',
+    a: 'Pricing depends on your home size, service type, and frequency. We don\'t publish fixed rates because every home is different — submit a request and we\'ll provide a clear quote before any commitment.'
+  },
   {
     q: 'How does the request process work?',
     a: 'Submit your request online and we will follow up within one business day. We confirm details, complete any needed onsite evaluation, and then lock in your cleaning date.'
@@ -60,12 +65,16 @@ const faqs = [
 ];
 
 export const FaqPage = () => {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
   return (
     <div className="min-h-screen bg-white flex flex-col">
+      <PageSEO
+        title="Frequently Asked Questions"
+        description="Answers about Rise & Shine Housekeeping's booking process, service scope, scheduling, pricing, and service area in Greene County, TN."
+        path="/faq"
+        structuredData={makeFaqSchema(faqs)}
+      />
       <PublicHeader />
-      <main className="home-page flex-1 pb-20 md:pb-0">
+      <main id="main-content" className="home-page flex-1 pb-20 md:pb-0">
 
         {/* ── Hero ───────────────────────────────────────────────── */}
         <section className="home-section">
@@ -124,40 +133,7 @@ export const FaqPage = () => {
                   </div>
                 </div>
               </Reveal>
-              <div className="home-faq-list">
-                {faqs.map((item, index) => {
-                  const isOpen = openFaq === index;
-                  return (
-                    <Reveal key={item.q} delay={index * 40}>
-                      <div className={`home-faq-item ${isOpen ? 'home-faq-item--open' : ''}`}>
-                        <button
-                          type="button"
-                          className="home-faq-trigger"
-                          onClick={() => setOpenFaq(isOpen ? null : index)}
-                          aria-expanded={isOpen}
-                        >
-                          <span>{item.q}</span>
-                          <span className="home-faq-plus" aria-hidden="true">
-                            <img
-                              src="/Website Icons/icons8-plus-96.png"
-                              alt=""
-                              className="home-faq-plus__img home-faq-plus__img--default"
-                            />
-                            <img
-                              src="/Website Icons/icons8-plus-active-96.png"
-                              alt=""
-                              className="home-faq-plus__img home-faq-plus__img--active"
-                            />
-                          </span>
-                        </button>
-                        <div className={`home-faq-answer ${isOpen ? 'home-faq-answer--open' : ''}`}>
-                          <p>{item.a}</p>
-                        </div>
-                      </div>
-                    </Reveal>
-                  );
-                })}
-              </div>
+              <FaqAccordion items={faqs} delayStep={40} />
             </div>
           </div>
         </section>
@@ -210,7 +186,7 @@ export const FaqPage = () => {
                     </span>
                     <span>100% satisfaction guarantee</span>
                   </h3>
-                  <p>Your satisfaction is our top priority. We stand behind every visit with dependable, detail-driven service.</p>
+                  <p>Not satisfied? Let us know within 24 hours and we'll come back to make it right — at no charge.</p>
                 </div>
               </Reveal>
             </div>

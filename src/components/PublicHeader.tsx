@@ -7,6 +7,8 @@ export const PublicHeader = () => {
   const [mobileVisible, setMobileVisible] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const closeTimeoutRef = useRef<number | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const openBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `site-header__nav-link ${isActive ? 'site-header__nav-link--active' : ''}`;
@@ -29,8 +31,12 @@ export const PublicHeader = () => {
       if (closeTimeoutRef.current) window.clearTimeout(closeTimeoutRef.current);
       setMobileVisible(true);
       setMobileServicesOpen(false);
+      // Move focus into the panel when it opens
+      window.setTimeout(() => closeBtnRef.current?.focus(), 50);
     } else if (mobileVisible) {
       closeTimeoutRef.current = window.setTimeout(() => setMobileVisible(false), 220);
+      // Return focus to the open button when panel closes
+      openBtnRef.current?.focus();
     }
 
     return () => {
@@ -48,9 +54,15 @@ export const PublicHeader = () => {
     html.style.overflow = 'hidden';
     body.style.overflow = 'hidden';
 
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenu();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     return () => {
       html.style.overflow = previousHtmlOverflow;
       body.style.overflow = previousBodyOverflow;
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [mobileOpen]);
 
@@ -61,6 +73,9 @@ export const PublicHeader = () => {
 
   return (
     <header className="site-header">
+      <a href="#main-content" className="skip-to-content">
+        Skip to main content
+      </a>
       <div className="site-header__main">
         <div className="site-header__inner">
           <Link to="/" className="site-header__brand">
@@ -95,12 +110,12 @@ export const PublicHeader = () => {
                   />
                 </svg>
               </NavLink>
-              <div className="site-header__dropdown-menu">
-                <NavLink to="/services" end className="site-header__dropdown-item">
+              <div className="site-header__dropdown-menu" role="menu">
+                <NavLink to="/services" end className="site-header__dropdown-item" role="menuitem">
                   All Services
                 </NavLink>
                 {serviceLinks.map((service) => (
-                  <NavLink key={service.label} to={service.to} className="site-header__dropdown-item">
+                  <NavLink key={service.label} to={service.to} className="site-header__dropdown-item" role="menuitem">
                     {service.label}
                   </NavLink>
                 ))}
@@ -124,10 +139,13 @@ export const PublicHeader = () => {
               Request a Cleaning
             </Link>
             <button
+              ref={openBtnRef}
               type="button"
-              className="site-header__menu-button md:hidden"
+              className="site-header__menu-button"
               onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-panel"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -142,53 +160,67 @@ export const PublicHeader = () => {
           <div
             className={`site-header__mobile-overlay ${mobileOpen ? 'site-header__mobile-overlay--open' : ''}`}
             onClick={closeMenu}
+            aria-hidden="true"
           >
             <div
+              id="mobile-nav-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation menu"
               className={`site-header__mobile-panel ${mobileOpen ? 'site-header__mobile-panel--open' : ''}`}
               onClick={(event) => event.stopPropagation()}
             >
               <div className="site-header__mobile-head">
-                <span className="site-header__mobile-title">Menu</span>
-                <button type="button" className="site-header__mobile-close" onClick={closeMenu} aria-label="Close menu">
+                <span className="site-header__mobile-title" aria-hidden="true">Menu</span>
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  className="site-header__mobile-close"
+                  onClick={closeMenu}
+                  aria-label="Close navigation menu"
+                >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                   </svg>
                 </button>
               </div>
 
-              <div className="site-header__mobile-links">
-                <NavLink to="/" end className="site-header__mobile-link" onClick={closeMenu}>
-                  Home
-                </NavLink>
-                <div className="site-header__mobile-group">
-                  <button
-                    type="button"
-                    className="site-header__mobile-link site-header__mobile-link--button"
-                    onClick={() => setMobileServicesOpen((prev) => !prev)}
-                    aria-expanded={mobileServicesOpen}
-                  >
-                    <span>Services</span>
-                    <span>{mobileServicesOpen ? '−' : '+'}</span>
-                  </button>
-                  {mobileServicesOpen ? (
-                    <div className="site-header__mobile-submenu">
-                      <NavLink to="/services" end className="site-header__mobile-subitem" onClick={closeMenu}>
-                        All Services
-                      </NavLink>
-                      {serviceLinks.map((service) => (
-                        <NavLink key={service.label} to={service.to} className="site-header__mobile-subitem" onClick={closeMenu}>
-                          {service.label}
-                        </NavLink>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-                {navLinks.map((link) => (
-                  <NavLink key={link.label} to={link.to} className="site-header__mobile-link" onClick={closeMenu}>
-                    {link.label}
+              <nav aria-label="Mobile navigation">
+                <div className="site-header__mobile-links">
+                  <NavLink to="/" end className="site-header__mobile-link" onClick={closeMenu}>
+                    Home
                   </NavLink>
-                ))}
-              </div>
+                  <div className="site-header__mobile-group">
+                    <button
+                      type="button"
+                      className="site-header__mobile-link site-header__mobile-link--button"
+                      onClick={() => setMobileServicesOpen((prev) => !prev)}
+                      aria-expanded={mobileServicesOpen}
+                      aria-controls="mobile-services-submenu"
+                    >
+                      <span>Services</span>
+                      <span aria-hidden="true">{mobileServicesOpen ? '−' : '+'}</span>
+                    </button>
+                    {mobileServicesOpen ? (
+                      <div id="mobile-services-submenu" className="site-header__mobile-submenu">
+                        <NavLink to="/services" end className="site-header__mobile-subitem" onClick={closeMenu}>
+                          All Services
+                        </NavLink>
+                        {serviceLinks.map((service) => (
+                          <NavLink key={service.label} to={service.to} className="site-header__mobile-subitem" onClick={closeMenu}>
+                            {service.label}
+                          </NavLink>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                  {navLinks.map((link) => (
+                    <NavLink key={link.label} to={link.to} className="site-header__mobile-link" onClick={closeMenu}>
+                      {link.label}
+                    </NavLink>
+                  ))}
+                </div>
+              </nav>
 
               <div className="site-header__mobile-actions">
                 <a href="tel:+14234701429" className="button-outline">

@@ -6,6 +6,7 @@ import { PublicFooter } from '../components/PublicFooter';
 import { DatePicker } from '../components/DatePicker';
 import { supabase } from '../lib/supabaseClient';
 import { Reveal } from '../components/Reveal';
+import { PageSEO } from '../components/PageSEO';
 import { formatLongDateTime } from '../lib/dateFormat';
 import { formatPhone } from '../lib/formatPhone';
 import { SignaturePad } from '../components/SignaturePad';
@@ -405,13 +406,6 @@ export const ManageBookingPage = () => {
 
   const handlePrintAgreement = () => {
     if (!booking?.final_price) return;
-    const agreementPoints = [
-      'We will clean during the scheduled service window.',
-      'Cancellations require at least 24 hours’ notice.',
-      `The final service total is $${booking.final_price}.`,
-      'Access instructions must be provided before the appointment.'
-    ];
-
     const escapeHtml = (value: string) =>
       value
         .replace(/&/g, '&amp;')
@@ -539,8 +533,14 @@ export const ManageBookingPage = () => {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
+      <PageSEO
+        title="Manage Your Booking"
+        description="View, reschedule, or cancel your Rise & Shine Housekeeping appointment."
+        path="/manage"
+        noindex={true}
+      />
       <PublicHeader />
-      <main className="mx-auto max-w-4xl flex-1 px-6 py-12">
+      <main id="main-content" className="mx-auto max-w-4xl flex-1 px-6 py-12">
         <Reveal>
           <div className="card p-8">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">

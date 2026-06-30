@@ -103,6 +103,8 @@ export const SignaturePad = ({ onChange }: SignaturePadProps) => {
       <canvas
         ref={canvasRef}
         className="h-40 w-full touch-none rounded-lg bg-white"
+        role="img"
+        aria-label={hasInk ? 'Signature captured' : 'Signature pad — use mouse or finger to sign'}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrawing}

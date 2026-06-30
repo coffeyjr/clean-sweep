@@ -3,13 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Rise & Shine Housekeeping</title>
+
+    <!--
+      Fallback title/description for the initial HTML payload.
+      react-helmet-async overrides these per-page once JS runs.
+      Do NOT add canonical, OG, or Twitter tags here — they're
+      managed per-route by PageSEO to avoid duplicate tags.
+    -->
+    <title>Rise &amp; Shine Housekeeping | Greene County, TN House Cleaning</title>
+    <meta name="description" content="Professional house cleaning in Greene County, TN. Standard, deep, move-in/out, and office cleaning with same-day follow-up and 5-star service." />
+
+    <!-- Favicons -->
     <link rel="icon" type="image/png" sizes="512x512" href="/rise-and-shine-logo-512.png" />
     <link rel="apple-touch-icon" href="/rise-and-shine-logo-512.png" />
-    <meta property="og:title" content="Rise & Shine Housekeeping" />
-    <meta property="og:description" content="Dust Bunnies Don't Have A Prayer" />
-    <meta property="og:image" content="/rise-and-shine-logo-1024.png" />
-    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

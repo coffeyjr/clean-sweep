@@ -87,18 +87,17 @@ body {
 
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 700ms ease-out, transform 700ms ease-out;
-  will-change: transform, opacity;
+  transform: translateY(16px);
+  transition: opacity 680ms cubic-bezier(0.22, 1, 0.36, 1), transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
 .reveal-pop {
-  transform: translateY(12px) scale(0.98);
+  transform: translateY(10px) scale(0.975);
 }
 
 .reveal-slide {
-  transform: translateY(14px);
+  transform: translateY(16px);
 }
 
 .reveal-visible {
@@ -109,36 +108,47 @@ body {
 }
 
 .page-enter {
-  animation: page-enter 420ms ease-out both;
+  animation: page-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes page-enter {
   from {
     opacity: 0;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
+    transform: none;
   }
 }
 
 .card,
 .button,
 .button-outline {
-  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, background-color 180ms ease, border-color 180ms ease;
 }
 
-.button:hover,
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(1, 54, 98, 0.26);
+}
+
 .button-outline:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(1, 54, 98, 0.13);
 }
 
 .button:active,
 .button-outline:active {
-  transform: translateY(0.5px);
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(1, 54, 98, 0.1);
+  transition-duration: 80ms;
 }
 
 .card:hover {
-  border-color: rgba(1, 54, 98, 0.2);
+  border-color: rgba(1, 54, 98, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 22px 44px rgba(2, 38, 69, 0.11);
+  transform: translateY(-2px);
 }
 
 .dashboard-filters-card {
@@ -188,7 +198,6 @@ body {
 
 .dashboard-row {
   animation: dashboard-row-in 300ms ease both;
-  will-change: transform, opacity;
 }
 
 @keyframes dashboard-row-in {
@@ -933,6 +942,7 @@ body {
 .home-review-card--large {
   border-radius: 1.9rem;
   background: rgba(255, 255, 255, 0.98);
+  height: 100%;
 }
 
 .home-review-text {
@@ -1096,11 +1106,11 @@ body {
   border: 0;
   background: transparent;
   transform: translateY(-50%);
-  transition: transform 180ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .home-review-arrow:hover {
-  transform: translateY(-50%) scale(1.04);
+  transform: translateY(-50%) scale(1.08);
 }
 
 .home-review-arrow--prev {
@@ -1182,12 +1192,12 @@ body {
   border-radius: 2rem;
   background: linear-gradient(142deg, rgba(1, 54, 98, 0.18) 0%, rgba(134, 170, 96, 0.34) 70%);
   box-shadow: 0 16px 32px rgba(18, 34, 49, 0.07);
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
 }
 
 .home-service-tile:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 22px 40px rgba(18, 34, 49, 0.1);
+  transform: translateY(-5px);
+  box-shadow: 0 30px 54px rgba(18, 34, 49, 0.13);
 }
 
 .home-service-media {
@@ -1253,6 +1263,16 @@ body {
   box-shadow: inset 0 0 0 1px rgba(134, 170, 96, 0.12);
 }
 
+.home-service-link-arrow {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background 260ms ease, box-shadow 260ms ease;
+}
+
+.home-service-tile:hover .home-service-link-arrow {
+  transform: scale(1.12);
+  background: rgba(134, 170, 96, 0.24);
+  box-shadow: 0 4px 12px rgba(134, 170, 96, 0.28);
+}
+
 .home-service-link-arrow__img {
   position: absolute;
   inset: 0;
@@ -1260,7 +1280,7 @@ body {
   height: 1.3rem;
   margin: auto;
   object-fit: contain;
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .home-service-link-arrow__img--hover {
@@ -1509,12 +1529,12 @@ body {
   overflow: hidden;
   border-radius: 1.6rem;
   background: #f3f4ec;
-  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, background-color 220ms ease;
 }
 
 .home-faq-item:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(18, 34, 49, 0.06);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(18, 34, 49, 0.08);
 }
 
 .home-faq-item--open {
@@ -1545,7 +1565,13 @@ body {
   height: 2.5rem;
   border-radius: 999px;
   background: white;
-  transition: transform 220ms ease;
+  box-shadow: 0 2px 8px rgba(18, 34, 49, 0.08);
+  transition: transform 300ms cubic-bezier(0.34, 1.3, 0.64, 1), box-shadow 220ms ease, background 220ms ease;
+}
+
+.home-faq-item:hover .home-faq-plus {
+  box-shadow: 0 4px 14px rgba(18, 34, 49, 0.12);
+  background: #f7f9f2;
 }
 
 .home-faq-plus__img {
@@ -1581,11 +1607,11 @@ body {
   max-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: max-height 220ms ease, opacity 220ms ease, padding 220ms ease;
+  transition: max-height 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, padding 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .home-faq-answer--open {
-  max-height: 12rem;
+  max-height: 24rem;
   opacity: 1;
   padding: 0 1.7rem 1.5rem;
 }
@@ -1668,12 +1694,13 @@ body {
   color: #111827;
   font-size: 0.92rem;
   font-weight: 700;
-  transition: color 180ms ease, background-color 180ms ease;
+  transition: color 180ms ease, background-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-header__nav-link:hover {
   background: rgba(1, 54, 98, 0.12);
   color: var(--color-primary);
+  transform: translateY(-1px);
 }
 
 .site-header__nav-link--active {
@@ -1722,12 +1749,14 @@ body {
   color: rgba(22, 48, 70, 0.8);
   font-size: 0.9rem;
   font-weight: 600;
+  transition: background-color 160ms ease, color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-header__dropdown-item:hover,
 .site-header__dropdown-item.active {
   background: rgba(233, 244, 212, 0.72);
   color: #013662;
+  transform: translateX(3px);
 }
 
 .site-header__actions {
@@ -1777,7 +1806,8 @@ body {
   object-fit: contain;
 }
 
-.site-header__cta {
+/* Use a chained selector so this display:none beats the .button utility (equal specificity, later in file) */
+.site-header__actions .site-header__cta {
   display: none;
   align-items: center;
   justify-content: center;
@@ -1966,13 +1996,19 @@ body {
 
 .site-footer__link,
 .site-footer__meta {
+  display: block;
   color: rgba(22, 48, 70, 0.74);
   font-size: 0.95rem;
   line-height: 1.6;
 }
 
+.site-footer__link {
+  transition: color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .site-footer__link:hover {
   color: #013662;
+  transform: translateX(3px);
 }
 
 .site-footer__link--email {
@@ -2364,7 +2400,7 @@ body {
   }
 
   .site-header__call,
-  .site-header__cta {
+  .site-header__actions .site-header__cta {
     display: inline-flex;
   }
 
@@ -2390,6 +2426,91 @@ body {
     align-items: center;
     justify-content: space-between;
   }
+}
+
+/* ── Micro-interaction enhancements ─────────────────────────────────── */
+
+/* Feature cards — lift on hover */
+.home-feature-card--light {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+}
+.home-feature-card--light:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgba(18, 34, 49, 0.1);
+}
+
+/* Review cards — subtle lift */
+.home-review-card--large {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+}
+.home-review-card--large:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px rgba(18, 34, 49, 0.09);
+}
+
+/* Contact pill — lift + glow */
+.home-contact-pill {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  box-shadow: 0 4px 12px rgba(18, 34, 49, 0.07);
+}
+.home-contact-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(18, 34, 49, 0.12);
+}
+
+/* Quote chips — subtle brightness */
+.home-quote-chip {
+  transition: background-color 180ms ease, border-color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.home-quote-chip:hover {
+  background: #e8ecda;
+  border-color: rgba(1, 54, 98, 0.18);
+  transform: translateY(-1px);
+}
+
+/* Input — smooth focus transition */
+.input {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+/* Stat values — subtle pop on load via reveal parent */
+.home-why-stat strong {
+  display: block;
+}
+
+/* Back-to-top button */
+.back-to-top-btn {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, opacity 300ms ease;
+}
+.back-to-top-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(1, 54, 98, 0.2);
+}
+.back-to-top-btn:active {
+  transform: translateY(0);
+  transition-duration: 80ms;
+}
+
+/* Guarantee card — subtle float */
+.home-guarantee-card {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+}
+.home-guarantee-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgba(18, 34, 49, 0.14);
+}
+
+/* Service dots — smooth active transition */
+.home-services-dot {
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease;
+}
+
+/* Social links */
+.site-footer__social-link {
+  transition: background-color 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.site-footer__social-link:hover {
+  transform: translateY(-3px) scale(1.06);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2421,6 +2542,35 @@ body {
   }
 
   .icon-hover:hover .micro-icon {
+    transform: none;
+  }
+
+  .home-feature-card--light,
+  .home-review-card--large,
+  .home-contact-pill,
+  .home-faq-item,
+  .home-service-tile,
+  .home-service-link-arrow,
+  .home-guarantee-card:hover,
+  .site-header__nav-link,
+  .site-header__dropdown-item,
+  .site-footer__link,
+  .site-footer__social-link,
+  .back-to-top-btn {
+    transition: none;
+  }
+
+  .home-feature-card--light:hover,
+  .home-review-card--large:hover,
+  .home-contact-pill:hover,
+  .home-faq-item:hover,
+  .home-service-tile:hover,
+  .home-guarantee-card:hover,
+  .site-header__nav-link:hover,
+  .site-header__dropdown-item:hover,
+  .site-footer__link:hover,
+  .site-footer__social-link:hover,
+  .back-to-top-btn:hover {
     transform: none;
   }
 
@@ -2664,4 +2814,51 @@ svg[aria-hidden='true'] {
 
 .scroll-section {
   scroll-margin-top: 96px;
+}
+
+/* ── Skip navigation ─────────────────────────────────────── */
+.skip-to-content {
+  position: absolute;
+  left: -9999px;
+  top: 1rem;
+  z-index: 9999;
+  padding: 0.5rem 1.25rem;
+  background: #013662;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.skip-to-content:focus {
+  left: 1rem;
+  outline: 2px solid #86aa60;
+  outline-offset: 2px;
+}
+
+/* ── Global focus-visible fallback ───────────────────────── */
+/* Provides a visible focus ring for any interactive element that
+   doesn't already declare its own focus style. */
+:focus-visible {
+  outline: 2px solid #013662;
+  outline-offset: 2px;
+}
+/* Elements with custom Tailwind ring styles opt out of the global outline. */
+.button:focus-visible,
+.button-outline:focus-visible,
+.button-danger:focus-visible,
+.button-danger-outline:focus-visible,
+.input:focus-visible {
+  outline: none;
+}
+
+/* ── Desktop nav dropdown — keyboard via focus-within ─────── */
+.site-header__nav-dropdown:focus-within .site-header__dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+.site-header__nav-dropdown:focus-within .site-header__nav-link--dropdown svg {
+  transform: rotate(180deg);
 }

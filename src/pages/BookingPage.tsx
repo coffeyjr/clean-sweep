@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { PageSEO } from '../components/PageSEO';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { supabase } from '../lib/supabaseClient';
@@ -632,8 +633,14 @@ export const BookingPage = () => {
 
     return (
       <div className="min-h-screen bg-white flex flex-col">
+        <PageSEO
+          title="Request a Cleaning"
+          description="Request house cleaning in Greene County, TN. Fill out a short form and we'll follow up within one business day to confirm your service, date, and scope."
+          path="/book"
+          noindex={true}
+        />
         <PublicHeader />
-        <main className="mx-auto max-w-4xl flex-1 px-5 py-12 sm:px-6 sm:py-16">
+        <main id="main-content" className="mx-auto max-w-4xl flex-1 px-5 py-12 sm:px-6 sm:py-16">
           <Reveal>
             <div className="card p-8">
             <div className="mb-5 flex justify-center">
@@ -907,8 +914,9 @@ export const BookingPage = () => {
               </div>
 
               <div className="mt-5">
-                <label className="label">Manage token</label>
+                <label htmlFor="manage-token" className="label">Manage token</label>
                 <input
+                  id="manage-token"
                   className="input font-mono"
                   value={manageTokenInput}
                   onChange={(e) => setManageTokenInput(e.target.value)}
@@ -936,8 +944,14 @@ export const BookingPage = () => {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
+      <PageSEO
+        title="Request a Cleaning"
+        description="Request house cleaning in Greene County, TN. Fill out a short form and we'll follow up within one business day to confirm your service, date, and scope."
+        path="/book"
+        noindex={true}
+      />
       <PublicHeader />
-      <main className="home-page w-full max-w-full flex-1 pb-40 lg:pb-12">
+      <main id="main-content" className="home-page w-full max-w-full flex-1 pb-40 lg:pb-12">
 
         {/* ── Hero ───────────────────────────────────────────────── */}
         <section className="home-section">
@@ -996,49 +1010,68 @@ export const BookingPage = () => {
 
             <form id="booking-form" className="mt-8 space-y-6" onSubmit={handleSubmit}>
               <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+                <h2 className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
                   Contact
-                </span>
-                <span className="h-px w-full bg-slate-200 sm:flex-1" />
+                </h2>
+                <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label">Full name *</label>
+                  <label htmlFor="full_name" className="label">Full name <span aria-hidden="true">*</span></label>
                   <input
+                    id="full_name"
                     className="input"
                     value={form.full_name}
                     onChange={(event) => updateField('full_name', event.target.value)}
                     placeholder="Jamie Rivera"
+                    autoComplete="name"
+                    required
+                    aria-required="true"
+                    aria-invalid={!!errors.full_name}
+                    aria-describedby={errors.full_name ? 'full_name-error' : undefined}
                   />
-                  {errors.full_name && <p className="mt-1 text-xs text-rose-500">{errors.full_name}</p>}
+                  {errors.full_name && <p id="full_name-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.full_name}</p>}
                 </div>
                 <div>
-                  <label className="label">Email *</label>
+                  <label htmlFor="email" className="label">Email <span aria-hidden="true">*</span></label>
                   <input
+                    id="email"
                     className="input"
                     type="email"
                     value={form.email}
                     onChange={(event) => updateField('email', event.target.value)}
                     placeholder="hello@riseandshinetn.com"
+                    autoComplete="email"
+                    required
+                    aria-required="true"
+                    aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
                   />
-                  {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email}</p>}
+                  {errors.email && <p id="email-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.email}</p>}
                 </div>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label">Phone *</label>
+                  <label htmlFor="phone" className="label">Phone <span aria-hidden="true">*</span></label>
                   <input
+                    id="phone"
                     className="input"
                     value={form.phone}
                     onChange={(event) => updateField('phone', formatPhoneInput(event.target.value))}
                     placeholder="(555) 555-0123"
                     inputMode="tel"
+                    autoComplete="tel"
+                    required
+                    aria-required="true"
+                    aria-invalid={!!errors.phone}
+                    aria-describedby={errors.phone ? 'phone-error' : undefined}
                   />
-                  {errors.phone && <p className="mt-1 text-xs text-rose-500">{errors.phone}</p>}
+                  {errors.phone && <p id="phone-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.phone}</p>}
                 </div>
                 <div>
-                  <label className="label">Preferred contact method</label>
+                  <label htmlFor="preferred_contact_method" className="label">Preferred contact method</label>
                   <select
+                    id="preferred_contact_method"
                     className="input select-input"
                     value={form.preferred_contact_method}
                     onChange={(event) => updateField('preferred_contact_method', event.target.value)}
@@ -1054,81 +1087,103 @@ export const BookingPage = () => {
                   </p>
                 </div>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label className="label">How should we access your home?</label>
-                  <select
-                    className="input select-input"
-                    value={form.home_access_method}
-                    onChange={(event) => updateField('home_access_method', event.target.value)}
-                  >
-                    {homeAccessOptions.map((option) => (
-                      <option key={option.label} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <div>
+                <label htmlFor="home_access_method" className="label">How should we access your home?</label>
+                <select
+                  id="home_access_method"
+                  className="input select-input"
+                  value={form.home_access_method}
+                  onChange={(event) => updateField('home_access_method', event.target.value)}
+                >
+                  {homeAccessOptions.map((option) => (
+                    <option key={option.label} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label">Street address *</label>
+                  <label htmlFor="address" className="label">Street address <span aria-hidden="true">*</span></label>
                   <input
+                    id="address"
                     className="input"
                     value={form.address}
                     onChange={(event) => updateField('address', event.target.value)}
                     placeholder="123 Main St"
+                    autoComplete="street-address"
+                    required
+                    aria-required="true"
+                    aria-invalid={!!errors.address}
+                    aria-describedby={errors.address ? 'address-error' : undefined}
                   />
-                  {errors.address && <p className="mt-1 text-xs text-rose-500">{errors.address}</p>}
+                  {errors.address && <p id="address-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.address}</p>}
                 </div>
                 <div>
-                  <label className="label">City *</label>
+                  <label htmlFor="city" className="label">City <span aria-hidden="true">*</span></label>
                   <input
+                    id="city"
                     className="input"
                     value={form.city}
                     onChange={(event) => updateField('city', event.target.value)}
-                    placeholder="Knoxville"
+                    placeholder="Greeneville"
+                    autoComplete="address-level2"
+                    required
+                    aria-required="true"
+                    aria-invalid={!!errors.city}
+                    aria-describedby={errors.city ? 'city-error' : undefined}
                   />
-                  {errors.city && <p className="mt-1 text-xs text-rose-500">{errors.city}</p>}
+                  {errors.city && <p id="city-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.city}</p>}
                 </div>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label">State *</label>
+                  <label htmlFor="state" className="label">State <span aria-hidden="true">*</span></label>
                   <input
+                    id="state"
                     className="input cursor-not-allowed bg-slate-50"
                     value="TN"
-                    aria-readonly="true"
                     readOnly
+                    aria-readonly="true"
                   />
-                  {errors.state && <p className="mt-1 text-xs text-rose-500">{errors.state}</p>}
                 </div>
                 <div>
-                  <label className="label">ZIP *</label>
+                  <label htmlFor="zip" className="label">ZIP <span aria-hidden="true">*</span></label>
                   <input
+                    id="zip"
                     className="input"
                     value={form.zip}
                     onChange={(event) => updateField('zip', event.target.value.replace(/\D/g, '').slice(0, 5))}
-                    placeholder="37919"
+                    placeholder="37743"
                     inputMode="numeric"
+                    autoComplete="postal-code"
                     maxLength={5}
+                    required
+                    aria-required="true"
+                    aria-invalid={!!errors.zip}
+                    aria-describedby={errors.zip ? 'zip-error' : undefined}
                   />
-                  {errors.zip && <p className="mt-1 text-xs text-rose-500">{errors.zip}</p>}
+                  {errors.zip && <p id="zip-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.zip}</p>}
                 </div>
               </div>
               <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+                <h2 className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
                   Schedule
-                </span>
-                <span className="h-px w-full bg-slate-200 sm:flex-1" />
+                </h2>
+                <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label">Service type *</label>
+                  <label htmlFor="service_type" className="label">Service type <span aria-hidden="true">*</span></label>
                   <select
+                    id="service_type"
                     className="input select-input"
                     value={form.service_type}
                     onChange={(event) => updateField('service_type', event.target.value)}
+                    required
+                    aria-required="true"
+                    aria-invalid={!!errors.service_type}
+                    aria-describedby={errors.service_type ? 'service_type-error' : undefined}
                   >
                     <option value="" disabled>
                       Select a service
@@ -1147,11 +1202,12 @@ export const BookingPage = () => {
                       {serviceHelperText[form.service_type] ?? ''}
                     </p>
                   ) : null}
-                  {errors.service_type && <p className="mt-1 text-xs text-rose-500">{errors.service_type}</p>}
+                  {errors.service_type && <p id="service_type-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.service_type}</p>}
                 </div>
                 <div>
-                  <label className="label">Preferred date *</label>
+                  <label htmlFor="date" className="label">Preferred date <span aria-hidden="true">*</span></label>
                   <DatePicker
+                    id="date"
                     value={form.date}
                     minDate={minDate}
                     disableWeekends
@@ -1164,16 +1220,21 @@ export const BookingPage = () => {
                   <p className="mt-2 text-xs text-slate-500">
                     Weekdays only. Select a date at least 3 days (72 hours) out.
                   </p>
-                  {errors.date && <p className="mt-1 text-xs text-rose-500">{errors.date}</p>}
+                  {errors.date && <p id="date-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.date}</p>}
                 </div>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label">Time window *</label>
+                  <label htmlFor="time_window" className="label">Time window <span aria-hidden="true">*</span></label>
                   <select
+                    id="time_window"
                     className="input select-input"
                     value={form.time_window}
                     onChange={(event) => updateField('time_window', event.target.value)}
+                    required
+                    aria-required="true"
+                    aria-invalid={!!errors.time_window}
+                    aria-describedby={errors.time_window ? 'time_window-error' : undefined}
                   >
                     <option value="" disabled>
                       Select a time window
@@ -1190,11 +1251,12 @@ export const BookingPage = () => {
                   <p className="mt-1 text-xs text-slate-500">
                     Morning windows usually fill the fastest.
                   </p>
-                  {errors.time_window && <p className="mt-1 text-xs text-rose-500">{errors.time_window}</p>}
+                  {errors.time_window && <p id="time_window-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.time_window}</p>}
                 </div>
                 <div>
-                  <label className="label">Recurring schedule</label>
+                  <label htmlFor="recurrence_pattern" className="label">Recurring schedule</label>
                   <select
+                    id="recurrence_pattern"
                     className="input select-input"
                     value={form.recurrence_pattern}
                     onChange={(event) => updateField('recurrence_pattern', event.target.value)}
@@ -1208,15 +1270,16 @@ export const BookingPage = () => {
                 </div>
               </div>
               <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+                <h2 className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
                   Home
-                </span>
-                <span className="h-px w-full bg-slate-200 sm:flex-1" />
+                </h2>
+                <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
               </div>
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
-                  <label className="label">Bedrooms</label>
+                  <label htmlFor="bedrooms" className="label">Bedrooms</label>
                   <input
+                    id="bedrooms"
                     className="input"
                     type="number"
                     min="0"
@@ -1226,8 +1289,9 @@ export const BookingPage = () => {
                   />
                 </div>
                 <div>
-                  <label className="label">Square footage</label>
+                  <label htmlFor="square_feet" className="label">Square footage</label>
                   <input
+                    id="square_feet"
                     className="input"
                     type="number"
                     min="0"
@@ -1240,8 +1304,9 @@ export const BookingPage = () => {
                   </p>
                 </div>
                 <div>
-                  <label className="label">Bathrooms</label>
+                  <label htmlFor="bathrooms" className="label">Bathrooms</label>
                   <input
+                    id="bathrooms"
                     className="input"
                     type="number"
                     min="0"
@@ -1254,8 +1319,9 @@ export const BookingPage = () => {
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label">Do you have pets? *</label>
+                  <label htmlFor="has_pets" className="label">Do you have pets? <span aria-hidden="true">*</span></label>
                   <select
+                    id="has_pets"
                     className="input select-input"
                     value={form.has_pets}
                     onChange={(event) => {
@@ -1268,6 +1334,10 @@ export const BookingPage = () => {
                         updateField('pet_other_details', '');
                       }
                     }}
+                    required
+                    aria-required="true"
+                    aria-invalid={!!errors.has_pets}
+                    aria-describedby={errors.has_pets ? 'has_pets-error' : undefined}
                   >
                     <option value="" disabled>
                       Select an option
@@ -1278,69 +1348,82 @@ export const BookingPage = () => {
                   <p className="mt-1 text-xs text-slate-500">
                     We use pet-safe products whenever possible.
                   </p>
-                  {errors.has_pets && <p className="mt-1 text-xs text-rose-500">{errors.has_pets}</p>}
+                  {errors.has_pets && <p id="has_pets-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.has_pets}</p>}
                 </div>
                 {form.has_pets === 'yes' ? (
                   <div>
-                    <label className="label">Pets in the home *</label>
+                    <p className="label">Pets in the home <span aria-hidden="true">*</span></p>
                     <div className="grid gap-3 md:grid-cols-3">
                       <div>
-                        <label className="text-xs font-semibold text-slate-600">Dogs</label>
+                        <label htmlFor="pet_dogs" className="text-xs font-semibold text-slate-600">Dogs</label>
                         <input
+                          id="pet_dogs"
                           className="input mt-2"
                           type="number"
                           min="0"
                           value={form.pet_dogs}
                           onChange={(event) => updateField('pet_dogs', event.target.value)}
                           placeholder="0"
+                          aria-invalid={!!errors.pet_dogs}
+                          aria-describedby={errors.pet_dogs ? 'pet_dogs-error' : undefined}
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold text-slate-600">Cats</label>
+                        <label htmlFor="pet_cats" className="text-xs font-semibold text-slate-600">Cats</label>
                         <input
+                          id="pet_cats"
                           className="input mt-2"
                           type="number"
                           min="0"
                           value={form.pet_cats}
                           onChange={(event) => updateField('pet_cats', event.target.value)}
                           placeholder="0"
+                          aria-invalid={!!errors.pet_cats}
+                          aria-describedby={errors.pet_cats ? 'pet_cats-error' : undefined}
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold text-slate-600">Other</label>
+                        <label htmlFor="pet_other" className="text-xs font-semibold text-slate-600">Other</label>
                         <input
+                          id="pet_other"
                           className="input mt-2"
                           type="number"
                           min="0"
                           value={form.pet_other}
                           onChange={(event) => updateField('pet_other', event.target.value)}
                           placeholder="0"
+                          aria-invalid={!!errors.pet_other}
+                          aria-describedby={errors.pet_other ? 'pet_other-error' : undefined}
                         />
                       </div>
                     </div>
                     <div className="mt-3">
-                      <label className="text-xs font-semibold text-slate-600">Other details</label>
+                      <label htmlFor="pet_other_details" className="text-xs font-semibold text-slate-600">Other details</label>
                       <input
+                        id="pet_other_details"
                         className="input mt-2"
                         value={form.pet_other_details}
                         onChange={(event) => updateField('pet_other_details', event.target.value)}
                         placeholder="Ex: birds, reptiles, etc."
                         disabled={!form.pet_other.trim() || Number(form.pet_other) < 1}
+                        aria-invalid={!!errors.pet_other_details}
+                        aria-describedby={errors.pet_other_details ? 'pet_other_details-error' : undefined}
                       />
                     </div>
-                    {errors.pet_dogs && <p className="mt-1 text-xs text-rose-500">{errors.pet_dogs}</p>}
-                    {errors.pet_cats && <p className="mt-1 text-xs text-rose-500">{errors.pet_cats}</p>}
-                    {errors.pet_other && <p className="mt-1 text-xs text-rose-500">{errors.pet_other}</p>}
+                    {errors.pet_dogs && <p id="pet_dogs-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.pet_dogs}</p>}
+                    {errors.pet_cats && <p id="pet_cats-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.pet_cats}</p>}
+                    {errors.pet_other && <p id="pet_other-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.pet_other}</p>}
                     {errors.pet_other_details && (
-                      <p className="mt-1 text-xs text-rose-500">{errors.pet_other_details}</p>
+                      <p id="pet_other_details-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.pet_other_details}</p>
                     )}
                   </div>
                 ) : null}
               </div>
               <div className="grid gap-4">
                 <div>
-                  <label className="label">Sensitive to cleaning products? *</label>
+                  <label htmlFor="product_sensitivity" className="label">Sensitive to cleaning products? <span aria-hidden="true">*</span></label>
                   <select
+                    id="product_sensitivity"
                     className="input select-input"
                     value={form.product_sensitivity}
                     onChange={(event) => {
@@ -1350,6 +1433,10 @@ export const BookingPage = () => {
                         updateField('product_sensitivity_details', '');
                       }
                     }}
+                    required
+                    aria-required="true"
+                    aria-invalid={!!errors.product_sensitivity}
+                    aria-describedby={errors.product_sensitivity ? 'product_sensitivity-error' : undefined}
                   >
                     <option value="" disabled>
                       Select an option
@@ -1358,29 +1445,32 @@ export const BookingPage = () => {
                     <option value="yes">Yes</option>
                   </select>
                   {errors.product_sensitivity && (
-                    <p className="mt-1 text-xs text-rose-500">{errors.product_sensitivity}</p>
+                    <p id="product_sensitivity-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.product_sensitivity}</p>
                   )}
               </div>
               {form.product_sensitivity === 'yes' ? (
                 <div>
-                  <label className="label">Sensitivity details *</label>
+                  <label htmlFor="product_sensitivity_details" className="label">Sensitivity details <span aria-hidden="true">*</span></label>
                   <input
+                    id="product_sensitivity_details"
                     className="input"
                     value={form.product_sensitivity_details}
                     onChange={(event) => updateField('product_sensitivity_details', event.target.value)}
                     placeholder="Example: avoid bleach or strong fragrances"
+                    aria-invalid={!!errors.product_sensitivity_details}
+                    aria-describedby={errors.product_sensitivity_details ? 'product_sensitivity_details-error' : undefined}
                   />
                   {errors.product_sensitivity_details && (
-                    <p className="mt-1 text-xs text-rose-500">{errors.product_sensitivity_details}</p>
+                    <p id="product_sensitivity_details-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.product_sensitivity_details}</p>
                   )}
                 </div>
               ) : null}
             </div>
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+              <h2 className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
                 Add-ons
-              </span>
-              <span className="h-px w-full bg-slate-200 sm:flex-1" />
+              </h2>
+              <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
@@ -1443,15 +1533,16 @@ export const BookingPage = () => {
               </div>
             </div>
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <span className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+              <h2 className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
                 Submit
-              </span>
-              <span className="h-px w-full bg-slate-200 sm:flex-1" />
+              </h2>
+              <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
-                <label className="label">Notes</label>
+                <label htmlFor="notes" className="label">Notes</label>
                 <textarea
+                    id="notes"
                     ref={notesRef}
                     className="input min-h-[120px] resize-y"
                     value={form.notes}
@@ -1532,7 +1623,15 @@ export const BookingPage = () => {
                     Step {activeStep + 1} of {progressSteps.length}
                   </p>
                 </div>
-                <div className="mt-3 h-2 rounded-full bg-brand-100">
+                <div
+                  className="mt-3 h-2 rounded-full bg-brand-100"
+                  role="progressbar"
+                  aria-label="Form completion"
+                  aria-valuenow={activeStep + 1}
+                  aria-valuemin={1}
+                  aria-valuemax={progressSteps.length}
+                  aria-valuetext={`Step ${activeStep + 1} of ${progressSteps.length}: ${progressSteps[activeStep]}`}
+                >
                   <div
                     className="h-2 rounded-full bg-brand-700 transition-all duration-300"
                     style={{ width: `${(activeStep / (progressSteps.length - 1)) * 100}%` }}

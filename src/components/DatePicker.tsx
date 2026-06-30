@@ -12,6 +12,7 @@ const formatDate = (date: Date) => {
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
 type DatePickerProps = {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   minDate?: Date;
@@ -22,6 +23,7 @@ type DatePickerProps = {
 };
 
 export const DatePicker = ({
+  id,
   value,
   onChange,
   minDate,
@@ -118,6 +120,7 @@ export const DatePicker = ({
     <div className="date-picker-wrapper w-full max-w-full" ref={containerRef}>
       <div className="flex w-full items-center gap-2">
         <button
+          id={id}
           type="button"
           className={`input date-input flex-1 text-left ${disabled ? 'cursor-not-allowed bg-slate-100 text-slate-500' : ''}`}
           onClick={() => {

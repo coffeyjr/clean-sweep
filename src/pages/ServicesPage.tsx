@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
+import { PageSEO } from '../components/PageSEO';
 
 const serviceCards = [
   {
@@ -70,8 +71,13 @@ export const ServicesPage = () => {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
+      <PageSEO
+        title="Cleaning Services"
+        description="Standard, deep, move-in/out, and office cleaning in Greene County, TN. Every visit includes eco-friendly supplies, confirmed arrival windows, and care tailored to your home."
+        path="/services"
+      />
       <PublicHeader />
-      <main className="home-page flex-1 pb-20 md:pb-0">
+      <main id="main-content" className="home-page flex-1 pb-20 md:pb-0">
 
         {/* ── Hero ───────────────────────────────────────────────── */}
         <section className="home-section">
@@ -122,12 +128,12 @@ export const ServicesPage = () => {
                 <Reveal key={item.title} delay={index * 80}>
                   <Link to={item.link} className="home-service-tile">
                     <div className="home-service-media">
-                      <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
+                      <img src={item.image} alt={item.title} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                       <span className="home-service-media__badge" aria-hidden="true">
                         <img src={item.icon} alt="" className="home-service-media__badge-icon" />
                       </span>
                       {item.badge ? (
-                        <span className="absolute left-3 top-3 rounded-full border border-amber-200 bg-amber-100/95 px-2.5 py-1 text-[11px] font-semibold text-amber-800 shadow-sm">
+                        <span className="absolute bottom-3 left-3 rounded-full border border-amber-200 bg-amber-100/95 px-2.5 py-1 text-[11px] font-semibold text-amber-800 shadow-sm">
                           {item.badge}
                         </span>
                       ) : null}
@@ -275,7 +281,7 @@ export const ServicesPage = () => {
                     </span>
                     <span>100% satisfaction guarantee</span>
                   </h3>
-                  <p>Your satisfaction is our top priority. We stand behind every visit with dependable, detail-driven service.</p>
+                  <p>Not satisfied? Let us know within 24 hours and we'll come back to make it right — at no charge.</p>
                 </div>
               </Reveal>
             </div>

@@ -3,6 +3,7 @@ import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
 import { MapPinIcon } from '../components/ListIcons';
+import { PageSEO } from '../components/PageSEO';
 
 const GREENE_CITIES = ['Greeneville', 'Tusculum', 'Mosheim', 'Baileyton', 'Chuckey', 'Afton', 'Midway'];
 const WASHINGTON_CITIES = ['Johnson City', 'Jonesborough', 'Oak Grove', 'Gray', "Boone’s Creek", 'Telford', 'Limestone'];
@@ -10,8 +11,13 @@ const WASHINGTON_CITIES = ['Johnson City', 'Jonesborough', 'Oak Grove', 'Gray', 
 export const ServiceAreaPage = () => {
   return (
     <div className="min-h-screen bg-white flex flex-col">
+      <PageSEO
+        title="Service Area"
+        description="Rise & Shine Housekeeping serves Greeneville, Tusculum, Mosheim, and surrounding Greene County, TN communities. Washington County service available by request."
+        path="/service-area"
+      />
       <PublicHeader />
-      <main className="home-page flex-1 pb-20 md:pb-0">
+      <main id="main-content" className="home-page flex-1 pb-20 md:pb-0">
 
         {/* ── Hero ───────────────────────────────────────────────── */}
         <section className="home-section">
@@ -180,7 +186,7 @@ export const ServiceAreaPage = () => {
                     </span>
                     <span>100% satisfaction guarantee</span>
                   </h3>
-                  <p>Your satisfaction is our top priority. We stand behind every visit with dependable, detail-driven service.</p>
+                  <p>Not satisfied? Let us know within 24 hours and we'll come back to make it right — at no charge.</p>
                 </div>
               </Reveal>
             </div>
