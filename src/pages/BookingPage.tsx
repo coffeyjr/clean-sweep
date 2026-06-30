@@ -647,13 +647,13 @@ export const BookingPage = () => {
               <div className="relative inline-flex h-16 w-16 items-center justify-center">
                 <span
                   aria-hidden="true"
-                  className="absolute inline-flex h-full w-full rounded-full bg-emerald-200/60 animate-ping"
+                  className="absolute inline-flex h-full w-full rounded-full bg-[#86aa60]/30 animate-ping"
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute inline-flex h-[72px] w-[72px] rounded-full border border-emerald-200/70"
+                  className="absolute inline-flex h-[72px] w-[72px] rounded-full border border-[#86aa60]/40"
                 />
-                <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 shadow-sm">
+                <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#86aa60]/15 text-[#3d6020] shadow-sm">
                   <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
@@ -689,7 +689,7 @@ export const BookingPage = () => {
                 )}
               </button>
             </div>
-            {bookingIdCopied ? <p className="mt-2 text-xs font-medium text-emerald-700">Copied!</p> : null}
+            {bookingIdCopied ? <p className="mt-2 text-xs font-medium text-[#3d6020]">Copied!</p> : null}
 
             <div className="mt-6 rounded-xl border border-slate-100 bg-white p-5">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Next Steps</p>
@@ -1645,7 +1645,7 @@ export const BookingPage = () => {
                         index === activeStep
                           ? 'border-brand-300 bg-brand-50 text-brand-700'
                           : completedSteps[index]
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                            ? 'border-[#86aa60]/40 bg-[#86aa60]/10 text-[#3d6020]'
                             : 'border-slate-200 bg-white text-slate-500'
                       }`}
                     >

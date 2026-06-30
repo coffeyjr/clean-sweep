@@ -323,11 +323,11 @@ export const HomePage = () => {
                 </div>
               </Reveal>
               <Reveal delay={120}>
-                <div className="home-about-image">
+                <div className="home-about-image aspect-[3/4] max-w-xs mx-auto md:mx-0">
                   <img
-                    src="/cleaning-pictures/josue-michel-FhsFUo-Wfc0-unsplash.jpg"
-                    alt="Rise and Shine team member cleaning a home"
-                    className="h-full w-full object-cover"
+                    src="/cleaning-pictures/stacie-who-we-are.jpeg"
+                    alt="Stacie, owner of Rise & Shine Housekeeping"
+                    className="h-full w-full object-cover object-top"
                     loading="lazy"
                     decoding="async"
                   />

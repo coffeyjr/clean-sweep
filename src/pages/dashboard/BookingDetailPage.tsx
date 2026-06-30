@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabaseClient';
 import type { Booking, BookingStatus } from '../../types';
 import { Reveal } from '../../components/Reveal';
 import { DatePicker } from '../../components/DatePicker';
-import { formatLongDateTime, formatShortDate } from '../../lib/dateFormat';
+import { formatLongDateTime } from '../../lib/dateFormat';
 import { formatPhone } from '../../lib/formatPhone';
 
 export const BookingDetailPage = () => {
@@ -18,8 +18,6 @@ export const BookingDetailPage = () => {
   const [saving, setSaving] = useState(false);
   const [showCancel, setShowCancel] = useState(false);
   const [showManageLink, setShowManageLink] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
-  const [detailsTab, setDetailsTab] = useState<'overview' | 'serviceTotal' | 'agreement' | 'signature'>('overview');
   const [finalPrice, setFinalPrice] = useState('');
   const [onsiteEvalDate, setOnsiteEvalDate] = useState('');
   const [onsiteEvalTimeWindow, setOnsiteEvalTimeWindow] = useState('');
@@ -135,13 +133,9 @@ export const BookingDetailPage = () => {
 
     if (focus === 'onsite') {
       setPendingFocus('onsite');
-      setShowDetails(true);
-      setDetailsTab('overview');
       setEditingOnsiteEval(true);
     } else if (focus === 'serviceTotal') {
       setPendingFocus('serviceTotal');
-      setShowDetails(true);
-      setDetailsTab('serviceTotal');
     }
 
     try {
@@ -177,7 +171,7 @@ export const BookingDetailPage = () => {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
     });
-  }, [pendingFocus, booking, showDetails, detailsTab, searchParams, setSearchParams]);
+  }, [pendingFocus, booking, searchParams, setSearchParams]);
 
   const handleStatusUpdate = async (status: BookingStatus) => {
     if (!booking) return;
@@ -417,10 +411,6 @@ export const BookingDetailPage = () => {
     stageIndex <= 0
       ? 0
       : Math.min(1, stageIndex / (stageOrder.length - 1));
-  const priceSummary =
-    booking?.final_price != null
-      ? `Total $${booking.final_price}${booking.final_price_approved ? '' : ' (pending)'}`
-      : 'Pending';
   const fullAddressSummary =
     booking?.address && booking?.city && booking?.state && booking?.zip
       ? `${booking.address}, ${booking.city}, ${booking.state} ${booking.zip}`
@@ -428,12 +418,6 @@ export const BookingDetailPage = () => {
       ? `${booking.address}, ${booking.city}, ${booking.state}`
       : booking?.address
       ? booking.address
-      : '—';
-  const citySummary =
-    booking?.city && booking?.state
-      ? `${booking.city}, ${booking.state}`
-      : booking?.city
-      ? booking.city
       : '—';
   const mapsHref =
     booking?.address
@@ -451,150 +435,18 @@ export const BookingDetailPage = () => {
   const canInProgress = booking?.status === 'confirmed';
   const canComplete = booking?.status === 'in_progress';
 
-  const serviceTotalPanel = booking ? (
-    <div
-      id="service-total-panel"
-      ref={serviceTotalPanelRef}
-      className={`rounded-2xl border bg-white p-6 shadow-sm transition sm:p-8 md:col-span-2 ${
-        focusFlash === 'serviceTotal'
-          ? 'border-brand-500 bg-brand-50/40 ring-2 ring-brand-300/80'
-          : 'border-slate-200/70'
-      }`}
-    >
-      <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Service total</p>
-
-      <div className="mt-4 rounded-2xl bg-slate-50 p-5 sm:p-6">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">
-            Service summary
-          </p>
-          <p className="mt-1 text-sm leading-relaxed text-slate-500">
-            Customer must approve the final service total before confirmation.
-          </p>
-        </div>
-
-        <div className="mt-5 border-t border-slate-100 pt-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="order-1 min-w-0 rounded-xl bg-brand-50 p-5 shadow-sm lg:order-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-700">
-                Final service total
-              </p>
-              <p className="mt-2 text-2xl font-bold tabular-nums leading-none text-slate-900">
-                {booking.final_price != null ? `$${booking.final_price}` : 'Not set'}
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                The customer must approve this total to confirm.
-              </p>
-            </div>
-
-            <div className="order-2 min-w-0 rounded-xl bg-white/80 p-4 shadow-sm">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                Approval
-              </p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span
-                  className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold leading-none ${
-                    booking.status === 'cancelled' && !booking.final_price_approved
-                      ? 'border-rose-200 bg-rose-100 text-rose-800'
-                      : booking.final_price_approved
-                        ? 'border-emerald-200 bg-emerald-100 text-emerald-800'
-                        : booking.approval_requested_at
-                          ? 'border-brand-200 bg-brand-100 text-brand-800'
-                          : 'border-amber-200 bg-amber-100 text-amber-800'
-                  }`}
-                  title={
-                    booking.status === 'cancelled' && !booking.final_price_approved
-                      ? 'This request is cancelled.'
-                      : undefined
-                  }
-                >
-                  {booking.status === 'cancelled' && !booking.final_price_approved
-                    ? 'Declined'
-                    : booking.final_price_approved
-                      ? 'Approved'
-                      : booking.approval_requested_at
-                        ? 'Awaiting signature'
-                        : 'Pending'}
-                </span>
-                {booking.final_price_approved_at ? (
-                  <span className="text-xs text-slate-500">
-                    {new Date(booking.final_price_approved_at).toLocaleDateString()}
-                  </span>
-                ) : null}
-              </div>
-              <p className="mt-2 text-xs text-slate-500">
-                {booking.approval_requested_at
-                  ? `Requested ${new Date(booking.approval_requested_at).toLocaleDateString()}.`
-                  : 'Send an approval email when ready.'}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {booking.status === 'completed' || booking.status === 'in_progress' || booking.status === 'confirmed' ? (
-          <div className="mt-5 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
-            Final service total is locked once the request is confirmed.
-          </div>
-        ) : (
-          <div className="mt-6">
-            <div className="grid gap-4 md:grid-cols-[220px_1fr] md:items-end">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                  Service total input
-                </p>
-                <input
-                  className="input mt-2 h-11 w-full max-w-full py-2"
-                  type="number"
-                  min="0"
-                  step="1"
-                  placeholder="Enter service total"
-                  value={finalPrice}
-                  onChange={(event) => setFinalPrice(event.target.value)}
-                  disabled={!canSetFinalPrice}
-                />
-              </div>
-              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
-                <button
-                  className="button h-11 w-full px-6 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-                  onClick={handleFinalPriceSave}
-                  disabled={!canSetFinalPrice}
-                  title={canSetFinalPrice ? 'Save service total' : 'Schedule the onsite evaluation first.'}
-                >
-                  Save service total
-                </button>
-                <button
-                  className="button-outline h-11 w-full px-6 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-                  onClick={handleFinalPriceReset}
-                  disabled={!booking.final_price}
-                  title={booking.final_price ? 'Clear the service total and approval state' : 'No service total to clear.'}
-                >
-                  Clear
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  ) : null;
-
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-gradient-to-b from-slate-100/70 to-white">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50">
       <DashboardHeader />
-      <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
-        <nav aria-label="Breadcrumb" className="mb-6 flex min-w-0 items-center gap-2 text-sm">
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+        <nav aria-label="Breadcrumb" className="mb-5 flex min-w-0 items-center gap-2 text-sm">
           <Link
             to="/dashboard"
             className="font-semibold text-brand-700 underline-offset-2 hover:text-brand-800 hover:underline"
           >
             Requests
           </Link>
-          <svg
-            viewBox="0 0 24 24"
-            className="h-4 w-4 shrink-0 text-slate-400"
-            fill="none"
-            aria-hidden="true"
-          >
+          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-slate-400" fill="none" aria-hidden="true">
             <path d="M9 6L15 12L9 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span className="min-w-0 truncate font-semibold text-ink">
@@ -618,427 +470,87 @@ export const BookingDetailPage = () => {
           </div>
         ) : (
           <Reveal>
-            <div className="card overflow-hidden p-0">
-              <div className="h-2 rounded-t-2xl bg-gradient-to-r from-[#013662] to-[#1a4a7a]" />
-              <div className="space-y-10 px-5 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <h1 className="font-display text-2xl text-ink sm:text-3xl">{booking.full_name}</h1>
-                    <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-600">
-                      <span className="shrink-0">Request ID:</span>
-                      <span className="min-w-0 break-all font-mono text-[11px] font-semibold text-ink sm:text-xs" title={booking.id}>
-                        {booking.id}
-                      </span>
-                      <button
-                        type="button"
-                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700"
-                        title="Copy request ID"
-                        aria-label="Copy request ID"
-                        onClick={async () => {
-                          const value = booking.id;
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+
+              {/* ── LEFT SIDEBAR ── */}
+              <aside className="w-full shrink-0 space-y-4 lg:sticky lg:top-20 lg:w-72">
+
+                {/* Identity */}
+                <div className="card p-5">
+                  <h1 className="font-display text-xl font-semibold text-ink">{booking.full_name}</h1>
+                  <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
+                    <span className="min-w-0 truncate font-mono text-[10px] text-slate-400" title={booking.id}>
+                      {booking.id}
+                    </span>
+                    <button
+                      type="button"
+                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-slate-200 bg-white text-slate-500 transition hover:border-brand-200 hover:text-brand-700"
+                      title="Copy request ID"
+                      aria-label="Copy request ID"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(booking.id);
+                          toast.success('Request ID copied.');
+                        } catch {
                           try {
-                            await navigator.clipboard.writeText(value);
+                            const el = document.createElement('textarea');
+                            el.value = booking.id;
+                            el.setAttribute('readonly', 'true');
+                            el.style.position = 'absolute';
+                            el.style.left = '-9999px';
+                            document.body.appendChild(el);
+                            el.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(el);
                             toast.success('Request ID copied.');
                           } catch {
-                            try {
-                              const el = document.createElement('textarea');
-                              el.value = value;
-                              el.setAttribute('readonly', 'true');
-                              el.style.position = 'absolute';
-                              el.style.left = '-9999px';
-                              document.body.appendChild(el);
-                              el.select();
-                              document.execCommand('copy');
-                              document.body.removeChild(el);
-                              toast.success('Request ID copied.');
-                            } catch {
-                              toast.error('Unable to copy request ID.');
-                            }
+                            toast.error('Unable to copy request ID.');
                           }
-                        }}
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          className="h-4 w-4"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          aria-hidden="true"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M8 8h10v10H8V8Z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 16H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                  <div className="shrink-0 text-xs text-slate-500" />
-                </div>
-
-              <div className="w-full rounded-xl border border-brand-100 bg-brand-50 px-4 py-3">
-                <div className="grid gap-3 sm:grid-cols-3 sm:gap-x-6">
-                  <div className="flex min-w-0 flex-col">
-                    <p className="inline-flex h-4 items-center gap-2 text-[10px] font-semibold uppercase leading-none tracking-[0.22em] text-brand-700">
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-4 w-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        aria-hidden="true"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3" />
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 8h16" />
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
-                      </svg>
-                      Appointment
-                    </p>
-                    <p className="mt-1 min-w-0 break-words text-sm font-semibold leading-snug text-ink">
-                      {formatShortDate(booking.date)} • {booking.time_window}
-                    </p>
-                  </div>
-
-                  <div className="flex min-w-0 flex-col">
-                    <p className="inline-flex h-4 items-center gap-2 text-[10px] font-semibold uppercase leading-none tracking-[0.22em] text-brand-700">
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-4 w-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        aria-hidden="true"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 1v22" />
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M17 6.5a4.5 4.5 0 0 0-9 0c0 2.5 2.2 3.7 4.5 4.4S17 12.4 17 15.1a4.5 4.5 0 0 1-9 0" />
-                      </svg>
-                      Service total
-                    </p>
-                    <p className="mt-1 min-w-0 break-words text-sm font-semibold leading-tight text-ink sm:truncate">{priceSummary}</p>
-                  </div>
-
-                  <div className="flex min-w-0 flex-col">
-                    <p className="inline-flex h-4 items-center gap-2 text-[10px] font-semibold uppercase leading-none tracking-[0.22em] text-brand-700">
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-4 w-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        aria-hidden="true"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 22s7-4.4 7-11a7 7 0 1 0-14 0c0 6.6 7 11 7 11Z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 11.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" />
-                      </svg>
-                      Location
-                    </p>
-                    <p className="mt-1 min-w-0 break-words text-sm font-semibold leading-tight text-ink sm:truncate" title={fullAddressSummary}>
-                      {citySummary}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-            <div className="grid gap-5 text-sm text-slate-700 sm:gap-6 md:grid-cols-2">
-              <div className="min-w-0 rounded-2xl border border-slate-200/70 bg-white p-5 text-sm text-slate-600 shadow-sm sm:p-6 lg:p-8 md:col-span-2">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-xs font-semibold tracking-widest uppercase text-slate-400">Status</span>
-                </div>
-                {/* Mobile stepper (no horizontal scroll) */}
-                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:hidden">
-                  {(
-                    [
-                      { key: 'request', label: 'Request received' },
-                      { key: 'onsite', label: 'Onsite evaluation' },
-                      { key: 'awaiting', label: 'Awaiting approval' },
-                      { key: 'confirmed', label: 'Confirmed' },
-                      { key: 'in_progress', label: 'In progress' },
-                      { key: 'completed', label: 'Completed' }
-                    ] as const
-                  ).map((stage, index) => {
-                    const isCurrent = currentStage === stage.key;
-                    const completed = isStageComplete(stage.key);
-                    const isSkipped = stage.key === 'onsite' && !onsiteRequiredEffective && !hasOnsiteScheduled;
-                    const isFuture = stageIndex < index;
-
-                    const circleClass = isSkipped
-                      ? 'border-slate-200 bg-slate-100 text-slate-400'
-                      : completed
-                      ? 'border-transparent bg-[#022645] text-white'
-                      : isCurrent
-                      ? 'border-[#022645] bg-white text-[#022645] ring-2 ring-[#022645]/15'
-                      : 'border-slate-200 bg-white text-slate-400';
-
-                    const labelClass = isSkipped
-                      ? 'text-slate-400 line-through'
-                      : isCurrent
-                      ? 'text-slate-900'
-                      : completed
-                      ? 'text-slate-700'
-                      : 'text-slate-400';
-
-                    return (
-                      <div
-                        key={stage.key}
-                        className={`min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 ${isFuture ? 'opacity-70' : ''}`}
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <div
-                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass} ${
-                              isCurrent ? 'status-stage-current-node' : ''
-                            }`}
-                            aria-label={stage.label}
-                          >
-                            {isSkipped ? '—' : completed ? '✓' : index + 1}
-                          </div>
-                          <span className={`min-w-0 break-words text-[11px] font-semibold leading-tight ${labelClass}`}>
-                            {stage.label}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Desktop/tablet stepper */}
-                <div className="mt-4 hidden md:block">
-                  <div className="relative px-2">
-                    <div className="absolute left-5 right-5 top-[14px] h-px bg-slate-200" aria-hidden="true" />
-                    <div
-                      className={`absolute left-5 top-[14px] h-px rounded-full ${
-                        currentStage === 'completed' ? 'bg-green-600' : 'bg-[#013662]'
-                      }`}
-                      style={{
-                        width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
-                        boxShadow:
-                          currentStage === 'completed'
-                            ? '0 0 12px rgba(134,170,96,0.5)'
-                            : undefined
+                        }
                       }}
-                      aria-hidden="true"
-                    />
-                    <div className="relative flex items-start justify-between gap-3">
-                      {(
-                        [
-                          { key: 'request', label: 'Request received' },
-                          { key: 'onsite', label: 'Onsite evaluation' },
-                          { key: 'awaiting', label: 'Awaiting approval' },
-                          { key: 'confirmed', label: 'Confirmed' },
-                          { key: 'in_progress', label: 'In progress' },
-                          { key: 'completed', label: 'Completed' }
-                        ] as const
-                      ).map((stage, index) => {
-                        const isCurrent = currentStage === stage.key;
-                        const completed = isStageComplete(stage.key);
-                        const isSkipped = stage.key === 'onsite' && !onsiteRequiredEffective && !hasOnsiteScheduled;
-                        const isFuture = stageIndex < index;
-
-                        const circleClass = isSkipped
-                          ? 'border-slate-200 bg-slate-100 text-slate-400'
-                          : completed
-                          ? 'border-transparent bg-[#022645] text-white'
-                          : isCurrent
-                          ? 'border-[#022645] bg-white text-[#022645] ring-2 ring-[#022645]/15'
-                          : 'border-slate-200 bg-white text-slate-400';
-
-                        const labelClass = isSkipped
-                          ? 'text-slate-400 line-through'
-                          : isCurrent
-                          ? 'text-slate-900'
-                          : completed
-                          ? 'text-slate-700'
-                          : 'text-slate-400';
-
-                        return (
-                          <div
-                            key={stage.key}
-                            className={`flex min-w-0 flex-1 flex-col items-center ${isFuture ? 'opacity-70' : ''}`}
-                          >
-                            <div
-                              className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass} ${
-                                isCurrent ? 'status-stage-current-node' : ''
-                              }`}
-                              aria-label={stage.label}
-                            >
-                              {isSkipped ? '—' : completed ? '✓' : index + 1}
-                            </div>
-                            <span className={`mt-2 text-center text-[11px] font-semibold leading-tight ${labelClass}`}>
-                              {stage.label}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                    >
+                      <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M8 8h10v10H8V8Z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 16H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+                      </svg>
+                    </button>
                   </div>
-                </div>
-                <div
-                  className={`mt-3 h-2 w-full rounded-full ${
-                    currentStage === 'completed' ? 'bg-green-100' : 'bg-blue-100'
-                  }`}
-                >
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      currentStage === 'completed' ? 'bg-green-600' : 'bg-[#013662]'
-                    }`}
-                    style={{
-                      width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
-                      boxShadow:
-                        currentStage === 'completed'
-                          ? '0 0 12px rgba(134,170,96,0.6)'
-                          : undefined
-                    }}
-                  />
-                </div>
-                <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-500">
-                  {booking.status === 'cancelled'
-                    ? 'Cancelled. No further action needed.'
-                    : approvalPending
-                    ? 'Final service total ready, waiting on customer signature.'
-                    : booking.status === 'confirmed'
-                    ? 'Confirmed. Service is scheduled.'
-                    : booking.status === 'in_progress'
-                    ? 'In progress. Cleaning is underway.'
-                    : booking.status === 'completed'
-                    ? 'Completed. Service has been delivered.'
-                    : onsiteRequiredEffective && booking.onsite_eval_date
-                    ? `Onsite evaluation scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
-                        booking.onsite_eval_time_window ? ` (${booking.onsite_eval_time_window})` : ''
-                      }.`
-                    : onsiteRequiredEffective
-                    ? 'Request received. Schedule the onsite evaluation.'
-                    : 'Request received. Onsite evaluation not required.'}
-                </p>
-                {booking.status === 'completed' ? (
-                  <div className="mt-4 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-700 shadow-sm">
-                    This request is completed. No further actions are required.
-                  </div>
-                ) : (
-                  <div className="mt-4 space-y-4">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                        Primary actions
-                      </p>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <button
-                          className="button h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
-                          onClick={handleSendApproval}
-                          disabled={sendingApproval || !canSendApproval}
-                          title={
-                            canSendApproval
-                              ? 'Send approval email'
-                              : onsiteRequired
-                              ? 'Schedule the onsite evaluation first.'
-                              : booking?.final_price
-                              ? 'Approval already sent or completed.'
-                              : 'Set a final service total first.'
-                          }
-                        >
-                          {sendingApproval ? 'Sending…' : 'Send approval email'}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                        Progress actions
-                      </p>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <button
-                          className="button-outline h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
-                          onClick={() => handleStatusUpdate('in_progress')}
-                          disabled={saving || !canInProgress}
-                          title={canInProgress ? 'Mark as in progress' : 'Confirm first.'}
-                        >
-                          Mark in progress
-                        </button>
-                        <button
-                          className="button-outline h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
-                          onClick={() => handleStatusUpdate('completed')}
-                          disabled={saving || !canComplete}
-                          title={canComplete ? 'Mark as completed' : 'Mark in progress first.'}
-                        >
-                          Mark completed
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-700">
-                            Danger zone
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-rose-700/80">
-                            These actions affect the customer and may be difficult to undo.
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            className="button-danger-outline h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
-                            onClick={() => setShowCancel(true)}
-                            disabled={saving || booking.status === 'cancelled'}
-                            title="Cancel request"
-                          >
-                            Cancel request
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="min-w-0 md:col-span-2">
-                <button
-                  type="button"
-                  className="group inline-flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-slate-50"
-                  onClick={() =>
-                    setShowDetails((prev) => {
-                      const next = !prev;
-                      if (next) setDetailsTab('overview');
-                      return next;
-                    })
-                  }
-                  aria-expanded={showDetails}
-                >
-                  <span>{showDetails ? 'Hide full request details' : 'Show full request details'}</span>
-                  <svg
-                    viewBox="0 0 24 24"
-                    className={`h-4 w-4 transition-transform duration-200 ease-out ${showDetails ? 'rotate-180' : ''}`}
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-                <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                  Contact, Home, Pets, Notes, Agreement, and Signature are hidden by default.
-                </p>
-              </div>
-
-              <div className="min-w-0 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm sm:p-8 md:col-span-2">
-                <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Location</p>
-                <div className="mt-2">
-                  <p className="max-w-full break-words [overflow-wrap:anywhere] text-xl font-semibold leading-snug text-slate-900">
-                    {booking.address}
+                  <p className="mt-2 text-[11px] text-slate-400">
+                    Created {new Date(booking.created_at).toLocaleDateString()}
                   </p>
-                  <p className="mt-1 max-w-full break-words [overflow-wrap:anywhere] text-sm text-slate-500">
+                  {hasPriorBooking === true ? (
+                    <p className="mt-1.5 text-[11px] font-semibold text-[#3d6020]">Returning customer</p>
+                  ) : hasPriorBooking === false ? (
+                    <p className="mt-1.5 text-[11px] text-slate-400">New customer</p>
+                  ) : null}
+                </div>
+
+                {/* Appointment */}
+                <div className="card p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Appointment</p>
+                  <p className="mt-2 text-sm font-semibold leading-snug text-ink">
+                    {formatLongDateTime(booking.date, booking.time_window)}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {booking.is_recurring ? `Recurring · ${booking.recurrence_pattern}` : 'One-time service'}
+                  </p>
+                </div>
+
+                {/* Location */}
+                <div className="card p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Location</p>
+                  <p className="mt-2 text-sm font-semibold leading-snug text-ink">{booking.address}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {booking.city}, {booking.state} {booking.zip}
                   </p>
                   {mapsHref ? (
                     <a
-                      className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-slate-50 hover:text-brand-700 sm:w-auto sm:justify-start"
                       href={mapsHref}
                       target="_blank"
                       rel="noreferrer"
-                      title="Open in Google Maps"
+                      className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 underline-offset-2 hover:underline"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-4 w-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        aria-hidden="true"
-                      >
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 22s7-4.4 7-11a7 7 0 1 0-14 0c0 6.6 7 11 7 11Z" />
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 11.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" />
                       </svg>
@@ -1046,401 +558,632 @@ export const BookingDetailPage = () => {
                     </a>
                   ) : null}
                 </div>
-              </div>
-              {!showDetails ? serviceTotalPanel : null}
 
-              {showDetails ? (
-                <div className="dash-slide-down min-w-0 max-w-full md:col-span-2">
-                  <div className="min-w-0 space-y-10 sm:space-y-12">
-                    <div className="rounded-2xl border border-slate-200 bg-white/80 shadow-sm backdrop-blur overflow-hidden">
-                      <div className="w-full max-w-full overflow-x-auto">
-                        <div className="inline-flex min-w-max whitespace-nowrap gap-2 p-2">
+                {/* Contact */}
+                <div className="card p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Contact</p>
+                  <div className="mt-3 space-y-2.5">
+                    <a
+                      href={`mailto:${booking.email}`}
+                      className="flex min-w-0 items-start gap-2 text-sm text-slate-700 underline-offset-2 hover:text-brand-700 hover:underline"
+                    >
+                      <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16v11H4v-11Z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
+                      </svg>
+                      <span className="min-w-0 break-all">{booking.email}</span>
+                    </a>
+                    <a
+                      href={telHref}
+                      className="flex min-w-0 items-center gap-2 text-sm text-slate-700 underline-offset-2 hover:text-brand-700 hover:underline"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M2.7 5.3c-.4 1.3-.1 3 .8 4.8 1.2 2.4 3.3 4.9 5.8 7.4 2.5 2.5 5 4.6 7.4 5.8 1.8.9 3.5 1.2 4.8.8.7-.2 1.1-1 1.3-1.7l.4-1.6a2 2 0 0 0-1.1-2.3l-2.5-1.1a2 2 0 0 0-2.5.8l-.6 1c-.3.5-.9.7-1.4.5-1.5-.6-3.3-2-5.4-4.1-2.1-2.1-3.5-3.9-4.1-5.4-.2-.5 0-1.1.5-1.4l1-.6a2 2 0 0 0 .8-2.5L6.8 3.9A2 2 0 0 0 4.5 2.8L2.9 3.2c-.7.2-1.5.6-1.8 2.1Z" />
+                      </svg>
+                      <span className="whitespace-nowrap">{formatPhone(booking.phone)}</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Service & Home */}
+                <div className="card p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Service & Home</p>
+                  <p className="mt-2 text-sm font-semibold text-ink">{booking.service_type}</p>
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="rounded-xl bg-slate-50 px-2 py-2 text-center">
+                      <p className="text-sm font-bold text-ink">{booking.bedrooms ?? '—'}</p>
+                      <p className="text-[10px] text-slate-500">Beds</p>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 px-2 py-2 text-center">
+                      <p className="text-sm font-bold text-ink">{booking.bathrooms ?? '—'}</p>
+                      <p className="text-[10px] text-slate-500">Baths</p>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 px-2 py-2 text-center">
+                      <p className="text-sm font-bold text-ink">{booking.square_feet ?? '—'}</p>
+                      <p className="text-[10px] text-slate-500">Sq ft</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 space-y-1 text-xs text-slate-500">
+                    <p>
+                      Pets:{' '}
+                      {booking.has_pets === null || booking.has_pets === undefined
+                        ? '—'
+                        : booking.has_pets
+                        ? [
+                            booking.pet_dogs ? `Dogs: ${booking.pet_dogs}` : null,
+                            booking.pet_cats ? `Cats: ${booking.pet_cats}` : null,
+                            booking.pet_other
+                              ? `Other: ${booking.pet_other}${booking.pet_other_details ? ` (${booking.pet_other_details})` : ''}`
+                              : null
+                          ]
+                            .filter(Boolean)
+                            .join(', ')
+                        : 'No'}
+                    </p>
+                    {booking.product_sensitivity ? (
+                      <p>Sensitivity: {booking.product_sensitivity_details || 'Yes'}</p>
+                    ) : null}
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="card p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Actions</p>
+                  {booking.status === 'completed' ? (
+                    <div className="mt-3 rounded-xl border border-[#86aa60]/30 bg-[#86aa60]/10 p-3 text-xs leading-relaxed text-[#3d6020]">
+                      This request is completed. No further actions required.
+                    </div>
+                  ) : (
+                    <div className="mt-3 space-y-2">
+                      <button
+                        className="button h-9 w-full disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={handleSendApproval}
+                        disabled={sendingApproval || !canSendApproval}
+                        title={
+                          canSendApproval
+                            ? 'Send approval email'
+                            : onsiteRequired
+                            ? 'Schedule the onsite evaluation first.'
+                            : booking.final_price
+                            ? 'Approval already sent or completed.'
+                            : 'Set a final service total first.'
+                        }
+                      >
+                        {sendingApproval ? 'Sending…' : 'Send approval email'}
+                      </button>
+                      <button
+                        className="button-outline h-9 w-full disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={() => handleStatusUpdate('in_progress')}
+                        disabled={saving || !canInProgress}
+                        title={canInProgress ? 'Mark as in progress' : 'Confirm first.'}
+                      >
+                        Mark in progress
+                      </button>
+                      <button
+                        className="button-outline h-9 w-full disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={() => handleStatusUpdate('completed')}
+                        disabled={saving || !canComplete}
+                        title={canComplete ? 'Mark as completed' : 'Mark in progress first.'}
+                      >
+                        Mark completed
+                      </button>
+                      <div className="mt-1 rounded-xl border border-rose-200 bg-rose-50 p-3">
+                        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-rose-700">
+                          Danger zone
+                        </p>
+                        <button
+                          className="button-danger-outline h-9 w-full disabled:cursor-not-allowed disabled:opacity-50"
+                          onClick={() => setShowCancel(true)}
+                          disabled={saving || booking.status === 'cancelled'}
+                        >
+                          Cancel request
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  <div className="mt-4 border-t border-slate-100 pt-3">
+                    <button
+                      type="button"
+                      className="text-xs font-semibold text-brand-700 underline-offset-2 hover:underline"
+                      onClick={() => setShowManageLink(true)}
+                    >
+                      View manage link →
+                    </button>
+                  </div>
+                </div>
+
+              </aside>
+
+              {/* ── RIGHT MAIN COLUMN ── */}
+              <div className="min-w-0 flex-1 space-y-4">
+
+                {/* Status stepper */}
+                <div className="card p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Status</p>
+
+                  {/* Mobile grid stepper */}
+                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:hidden">
+                    {(
+                      [
+                        { key: 'request', label: 'Request received' },
+                        { key: 'onsite', label: 'Onsite evaluation' },
+                        { key: 'awaiting', label: 'Awaiting approval' },
+                        { key: 'confirmed', label: 'Confirmed' },
+                        { key: 'in_progress', label: 'In progress' },
+                        { key: 'completed', label: 'Completed' }
+                      ] as const
+                    ).map((stage, index) => {
+                      const isCurrent = currentStage === stage.key;
+                      const completed = isStageComplete(stage.key);
+                      const isSkipped = stage.key === 'onsite' && !onsiteRequiredEffective && !hasOnsiteScheduled;
+                      const isFuture = stageIndex < index;
+                      const circleClass = isSkipped
+                        ? 'border-slate-200 bg-slate-100 text-slate-400'
+                        : completed
+                        ? 'border-transparent bg-[#022645] text-white'
+                        : isCurrent
+                        ? 'border-[#022645] bg-white text-[#022645] ring-2 ring-[#022645]/15'
+                        : 'border-slate-200 bg-white text-slate-400';
+                      const labelClass = isSkipped
+                        ? 'text-slate-400 line-through'
+                        : isCurrent
+                        ? 'text-slate-900'
+                        : completed
+                        ? 'text-slate-700'
+                        : 'text-slate-400';
+                      return (
+                        <div
+                          key={stage.key}
+                          className={`min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 ${isFuture ? 'opacity-70' : ''}`}
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass} ${isCurrent ? 'status-stage-current-node' : ''}`}
+                              aria-label={stage.label}
+                            >
+                              {isSkipped ? '—' : completed ? '✓' : index + 1}
+                            </div>
+                            <span className={`min-w-0 break-words text-[11px] font-semibold leading-tight ${labelClass}`}>
+                              {stage.label}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop horizontal stepper */}
+                  <div className="mt-4 hidden md:block">
+                    <div className="relative px-2">
+                      <div className="absolute left-5 right-5 top-[14px] h-px bg-slate-200" aria-hidden="true" />
+                      <div
+                        className={`absolute left-5 top-[14px] h-px rounded-full ${currentStage === 'completed' ? 'bg-[#86aa60]' : 'bg-[#013662]'}`}
+                        style={{
+                          width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
+                          boxShadow: currentStage === 'completed' ? '0 0 12px rgba(134,170,96,0.5)' : undefined
+                        }}
+                        aria-hidden="true"
+                      />
+                      <div className="relative flex items-start justify-between gap-3">
                         {(
                           [
-                            { key: 'overview', label: 'Overview' },
-                            { key: 'serviceTotal', label: 'Service total' },
-                            { key: 'agreement', label: 'Agreement' },
-                            { key: 'signature', label: 'Signature' }
+                            { key: 'request', label: 'Request received' },
+                            { key: 'onsite', label: 'Onsite evaluation' },
+                            { key: 'awaiting', label: 'Awaiting approval' },
+                            { key: 'confirmed', label: 'Confirmed' },
+                            { key: 'in_progress', label: 'In progress' },
+                            { key: 'completed', label: 'Completed' }
                           ] as const
-                        ).map((tab) => (
-                          <button
-                            key={tab.key}
-                            type="button"
-                            onClick={() => setDetailsTab(tab.key)}
-                            className={`inline-flex shrink-0 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                              detailsTab === tab.key
-                                ? 'bg-brand-700 text-white shadow-sm'
-                                : 'text-slate-700 hover:bg-slate-50'
-                            }`}
-                            aria-current={detailsTab === tab.key ? 'page' : undefined}
-                          >
-                            {tab.label}
-                          </button>
-                        ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {detailsTab === 'overview' ? (
-                    <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
-                      <div className="min-w-0 space-y-5 sm:space-y-6">
-                    <div
-                      id="onsite-eval-panel"
-                      ref={onsitePanelRef}
-                      className={`rounded-2xl border bg-white p-5 transition sm:p-6 lg:p-8 ${
-                        focusFlash === 'onsite'
-                          ? 'border-brand-500 bg-brand-50/40 ring-2 ring-brand-300/80'
-                          : 'border-slate-200'
-                      }`}
-                    >
-                      <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Contact</p>
-                      <p className="mt-2 text-xl font-semibold text-slate-900">{booking.full_name}</p>
-                      <div className="mt-2 flex flex-col gap-2 text-sm text-slate-600">
-                        <a
-                          className="flex min-w-0 items-start gap-2 text-slate-700 underline-offset-2 hover:text-brand-700 hover:underline"
-                          href={`mailto:${booking.email}`}
-                          title="Email customer"
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            aria-hidden="true"
-                          >
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16v11H4v-11Z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
-                          </svg>
-                          <span className="min-w-0 break-all">{booking.email}</span>
-                        </a>
-                        <a
-                          className="inline-flex min-w-0 items-center gap-2 text-slate-700 underline-offset-2 hover:text-brand-700 hover:underline"
-                          href={telHref}
-                          title="Call customer"
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            className="h-4 w-4 shrink-0 text-slate-500"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            aria-hidden="true"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M2.7 5.3c-.4 1.3-.1 3 .8 4.8 1.2 2.4 3.3 4.9 5.8 7.4 2.5 2.5 5 4.6 7.4 5.8 1.8.9 3.5 1.2 4.8.8.7-.2 1.1-1 1.3-1.7l.4-1.6a2 2 0 0 0-1.1-2.3l-2.5-1.1a2 2 0 0 0-2.5.8l-.6 1c-.3.5-.9.7-1.4.5-1.5-.6-3.3-2-5.4-4.1-2.1-2.1-3.5-3.9-4.1-5.4-.2-.5 0-1.1.5-1.4l1-.6a2 2 0 0 0 .8-2.5L6.8 3.9A2 2 0 0 0 4.5 2.8L2.9 3.2c-.7.2-1.5.6-1.8 2.1Z"
-                            />
-                          </svg>
-                          <span className="whitespace-nowrap">{formatPhone(booking.phone)}</span>
-                        </a>
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:p-8">
-                      <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Appointment</p>
-                      <p className="mt-2 text-xl font-semibold text-slate-900">
-                        {formatLongDateTime(booking.date, booking.time_window)}
-                      </p>
-                      <p className="mt-1 text-sm text-slate-500">
-                        {booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time request'}
-                      </p>
-                    </div>
-                      </div>
-
-                      <div className="min-w-0 space-y-5 sm:space-y-6">
-
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:p-8">
-                      <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Service</p>
-                      <p className="mt-2 text-xl font-semibold text-slate-900">{booking.service_type}</p>
-                      <p className="mt-1 text-sm text-slate-500">
-                        Beds: {booking.bedrooms ?? '—'} | Baths: {booking.bathrooms ?? '—'} | Sq ft:{' '}
-                        {booking.square_feet ?? '—'}
-                      </p>
-                      <p className="mt-1 text-sm text-slate-500">
-                        Pets:{' '}
-                        {booking.has_pets === null || booking.has_pets === undefined
-                          ? '—'
-                          : booking.has_pets
-                          ? [
-                              booking.pet_dogs ? `Dogs: ${booking.pet_dogs}` : null,
-                              booking.pet_cats ? `Cats: ${booking.pet_cats}` : null,
-                              booking.pet_other
-                                ? `Other: ${booking.pet_other}${booking.pet_other_details ? ` (${booking.pet_other_details})` : ''}`
-                                : null
-                            ]
-                              .filter(Boolean)
-                              .join(', ')
-                          : 'No'}
-                      </p>
-                      <p className="mt-1 text-sm text-slate-500">
-                        Product sensitivity:{' '}
-                        {booking.product_sensitivity ? booking.product_sensitivity_details || 'Yes' : 'No'}
-                      </p>
-                    </div>
-
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:p-8">
-                      <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Onsite evaluation</p>
-                      {!onsiteRequiredEffective ? (
-                        <div className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
-                          Not required for this request.
-                        </div>
-                      ) : booking.status === 'completed' ? (
-                        <div className="mt-2 space-y-1 text-sm text-ink">
-                          <p>
-                            <span className="text-slate-500">Date:</span>{' '}
-                            {booking.onsite_eval_date
-                              ? new Date(booking.onsite_eval_date).toLocaleDateString()
-                              : 'Not scheduled'}
-                          </p>
-                          <p>
-                            <span className="text-slate-500">Time:</span>{' '}
-                            {booking.onsite_eval_time_window ?? 'Not scheduled'}
-                          </p>
-                        </div>
-                      ) : !editingOnsiteEval ? (
-                        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="space-y-1 text-sm text-ink">
-                            <p>
-                              <span className="text-slate-500">Date:</span>{' '}
-                              {booking.onsite_eval_date
-                                ? new Date(booking.onsite_eval_date).toLocaleDateString()
-                                : 'Not scheduled'}
-                            </p>
-                            <p>
-                              <span className="text-slate-500">Time:</span>{' '}
-                              {booking.onsite_eval_time_window ?? 'Not scheduled'}
-                            </p>
-                          </div>
-                          <button
-                            className="button-outline h-11 w-full px-4 sm:h-9 sm:w-auto"
-                            onClick={() => setEditingOnsiteEval(true)}
-                          >
-                            {booking.onsite_eval_date && booking.onsite_eval_time_window ? 'Change' : 'Set'}
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="mt-3 space-y-3">
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <div className="w-full min-w-0 max-w-full">
-                              <DatePicker
-                                value={onsiteEvalDate}
-                                maxDate={
-                                  booking.date
-                                    ? new Date(new Date(`${booking.date}T00:00:00`).getTime() - 24 * 60 * 60 * 1000)
-                                    : undefined
-                                }
-                                onChange={(value) => {
-                                  setOnsiteEvalDate(value);
-                                  if (!value) setOnsiteEvalTimeWindow('');
-                                }}
-                              />
-                            </div>
-                            <select
-                              className="input select-input h-11 w-full max-w-full"
-                              value={onsiteEvalTimeWindow}
-                              onChange={(event) => setOnsiteEvalTimeWindow(event.target.value)}
+                        ).map((stage, index) => {
+                          const isCurrent = currentStage === stage.key;
+                          const completed = isStageComplete(stage.key);
+                          const isSkipped = stage.key === 'onsite' && !onsiteRequiredEffective && !hasOnsiteScheduled;
+                          const isFuture = stageIndex < index;
+                          const circleClass = isSkipped
+                            ? 'border-slate-200 bg-slate-100 text-slate-400'
+                            : completed
+                            ? 'border-transparent bg-[#022645] text-white'
+                            : isCurrent
+                            ? 'border-[#022645] bg-white text-[#022645] ring-2 ring-[#022645]/15'
+                            : 'border-slate-200 bg-white text-slate-400';
+                          const labelClass = isSkipped
+                            ? 'text-slate-400 line-through'
+                            : isCurrent
+                            ? 'text-slate-900'
+                            : completed
+                            ? 'text-slate-700'
+                            : 'text-slate-400';
+                          return (
+                            <div
+                              key={stage.key}
+                              className={`flex min-w-0 flex-1 flex-col items-center ${isFuture ? 'opacity-70' : ''}`}
                             >
-                              <option value="">Select time</option>
-                              {timeWindows.map((option) => (
-                                <option key={option} value={option}>
-                                  {option}
-                                </option>
-                              ))}
-                            </select>
+                              <div
+                                className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition ${circleClass} ${isCurrent ? 'status-stage-current-node' : ''}`}
+                                aria-label={stage.label}
+                              >
+                                {isSkipped ? '—' : completed ? '✓' : index + 1}
+                              </div>
+                              <span className={`mt-2 text-center text-[11px] font-semibold leading-tight ${labelClass}`}>
+                                {stage.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 h-2 w-full rounded-full bg-slate-200">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${currentStage === 'completed' ? 'bg-[#86aa60]' : 'bg-[#013662]'}`}
+                      style={{
+                        width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
+                        boxShadow: currentStage === 'completed' ? '0 0 12px rgba(134,170,96,0.6)' : undefined
+                      }}
+                    />
+                  </div>
+
+                  <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-500">
+                    {booking.status === 'cancelled'
+                      ? 'Cancelled. No further action needed.'
+                      : approvalPending
+                      ? 'Final service total ready, waiting on customer signature.'
+                      : booking.status === 'confirmed'
+                      ? 'Confirmed. Service is scheduled.'
+                      : booking.status === 'in_progress'
+                      ? 'In progress. Cleaning is underway.'
+                      : booking.status === 'completed'
+                      ? 'Completed. Service has been delivered.'
+                      : onsiteRequiredEffective && booking.onsite_eval_date
+                      ? `Onsite evaluation scheduled for ${new Date(booking.onsite_eval_date).toLocaleDateString()}${
+                          booking.onsite_eval_time_window ? ` (${booking.onsite_eval_time_window})` : ''
+                        }.`
+                      : onsiteRequiredEffective
+                      ? 'Request received. Schedule the onsite evaluation.'
+                      : 'Request received. Onsite evaluation not required.'}
+                  </p>
+                </div>
+
+                {/* Service total */}
+                <div
+                  id="service-total-panel"
+                  ref={serviceTotalPanelRef}
+                  className={`card p-5 transition ${
+                    focusFlash === 'serviceTotal'
+                      ? 'ring-2 ring-brand-300/80 bg-brand-50/40'
+                      : ''
+                  }`}
+                >
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Service total</p>
+
+                  <div className="mt-4 rounded-2xl bg-slate-50 p-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Service summary</p>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                      Customer must approve the final service total before confirmation.
+                    </p>
+
+                    <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
+                      <div className="rounded-xl bg-brand-50 p-4 shadow-sm">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-700">
+                          Final service total
+                        </p>
+                        <p className="mt-2 text-2xl font-bold tabular-nums leading-none text-slate-900">
+                          {booking.final_price != null ? `$${booking.final_price}` : 'Not set'}
+                        </p>
+                        <p className="mt-1.5 text-xs text-slate-500">The customer must approve this total.</p>
+                      </div>
+
+                      <div className="rounded-xl bg-white/80 p-4 shadow-sm">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Approval</p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold leading-none ${
+                              booking.status === 'cancelled' && !booking.final_price_approved
+                                ? 'border-rose-200 bg-rose-100 text-rose-800'
+                                : booking.final_price_approved
+                                ? 'border-[#86aa60]/40 bg-[#86aa60]/10 text-[#3d6020]'
+                                : booking.approval_requested_at
+                                ? 'border-brand-200 bg-brand-100 text-brand-800'
+                                : 'border-amber-200 bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {booking.status === 'cancelled' && !booking.final_price_approved
+                              ? 'Declined'
+                              : booking.final_price_approved
+                              ? 'Approved'
+                              : booking.approval_requested_at
+                              ? 'Awaiting signature'
+                              : 'Pending'}
+                          </span>
+                          {booking.final_price_approved_at ? (
+                            <span className="text-xs text-slate-500">
+                              {new Date(booking.final_price_approved_at).toLocaleDateString()}
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-2 text-xs text-slate-500">
+                          {booking.approval_requested_at
+                            ? `Requested ${new Date(booking.approval_requested_at).toLocaleDateString()}.`
+                            : 'Send an approval email when ready.'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {booking.status === 'completed' || booking.status === 'in_progress' || booking.status === 'confirmed' ? (
+                      <div className="mt-4 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+                        Final service total is locked once the request is confirmed.
+                      </div>
+                    ) : (
+                      <div className="mt-4">
+                        <div className="grid gap-3 md:grid-cols-[180px_1fr] md:items-end">
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                              Set service total
+                            </p>
+                            <input
+                              className="input mt-2 h-10 w-full"
+                              type="number"
+                              min="0"
+                              step="1"
+                              placeholder="Enter amount"
+                              value={finalPrice}
+                              onChange={(event) => setFinalPrice(event.target.value)}
+                              disabled={!canSetFinalPrice}
+                            />
                           </div>
-                          <div className="grid gap-3 sm:grid-cols-2">
+                          <div className="flex gap-2">
                             <button
-                              className="button-outline h-11 w-full px-4 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
-                              onClick={handleOnsiteEvalSave}
-                              disabled={!onsiteEvalDate || !onsiteEvalTimeWindow}
-                              title={
-                                onsiteEvalDate && onsiteEvalTimeWindow
-                                  ? 'Save onsite evaluation'
-                                  : 'Select a date and time first.'
-                              }
+                              className="button h-10 flex-1 disabled:cursor-not-allowed disabled:opacity-50"
+                              onClick={handleFinalPriceSave}
+                              disabled={!canSetFinalPrice}
+                              title={canSetFinalPrice ? 'Save service total' : 'Schedule the onsite evaluation first.'}
                             >
                               Save
                             </button>
                             <button
-                              className="button-outline h-11 w-full px-4 sm:h-9"
-                              onClick={handleOnsiteEvalClear}
-                              disabled={!booking.onsite_eval_date && !booking.onsite_eval_time_window}
+                              className="button-outline h-10 flex-1 disabled:cursor-not-allowed disabled:opacity-50"
+                              onClick={handleFinalPriceReset}
+                              disabled={!booking.final_price}
+                              title={booking.final_price ? 'Clear the service total and approval state' : 'No service total to clear.'}
                             >
                               Clear
                             </button>
                           </div>
                         </div>
-                      )}
-                      {booking.status !== 'completed' ? (
-                        <div className="mt-3 flex flex-col gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-                          <label className="flex min-w-0 items-center gap-2">
-                            <input
-                              type="checkbox"
-                              className="h-4 w-4 rounded border-slate-300 text-brand-700"
-                              checked={onsiteRequiredEffective}
-                              onChange={(event) => handleOnsiteRequiredChange(event.target.checked)}
-                            />
-                            <span className="min-w-0 break-words">Onsite evaluation required</span>
-                          </label>
-                          <span className="text-[11px] text-slate-500">
-                            Default: {defaultOnsiteRequired ? 'Required' : 'Optional'}
-                          </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Onsite evaluation */}
+                <div
+                  id="onsite-eval-panel"
+                  ref={onsitePanelRef}
+                  className={`card p-5 transition ${
+                    focusFlash === 'onsite'
+                      ? 'ring-2 ring-brand-300/80 bg-brand-50/40'
+                      : ''
+                  }`}
+                >
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Onsite evaluation</p>
+
+                  {!onsiteRequiredEffective ? (
+                    <div className="mt-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
+                      Not required for this request.
+                    </div>
+                  ) : booking.status === 'completed' ? (
+                    <div className="mt-3 space-y-1 text-sm text-ink">
+                      <p>
+                        <span className="text-slate-500">Date:</span>{' '}
+                        {booking.onsite_eval_date
+                          ? new Date(booking.onsite_eval_date).toLocaleDateString()
+                          : 'Not scheduled'}
+                      </p>
+                      <p>
+                        <span className="text-slate-500">Time:</span>{' '}
+                        {booking.onsite_eval_time_window ?? 'Not scheduled'}
+                      </p>
+                    </div>
+                  ) : !editingOnsiteEval ? (
+                    <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="space-y-1 text-sm text-ink">
+                        <p>
+                          <span className="text-slate-500">Date:</span>{' '}
+                          {booking.onsite_eval_date
+                            ? new Date(booking.onsite_eval_date).toLocaleDateString()
+                            : 'Not scheduled'}
+                        </p>
+                        <p>
+                          <span className="text-slate-500">Time:</span>{' '}
+                          {booking.onsite_eval_time_window ?? 'Not scheduled'}
+                        </p>
+                      </div>
+                      <button
+                        className="button-outline h-9 w-full px-4 sm:w-auto"
+                        onClick={() => setEditingOnsiteEval(true)}
+                      >
+                        {booking.onsite_eval_date && booking.onsite_eval_time_window ? 'Change' : 'Set'}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-3 space-y-3">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="w-full min-w-0 max-w-full">
+                          <DatePicker
+                            value={onsiteEvalDate}
+                            maxDate={
+                              booking.date
+                                ? new Date(new Date(`${booking.date}T00:00:00`).getTime() - 24 * 60 * 60 * 1000)
+                                : undefined
+                            }
+                            onChange={(value) => {
+                              setOnsiteEvalDate(value);
+                              if (!value) setOnsiteEvalTimeWindow('');
+                            }}
+                          />
                         </div>
+                        <select
+                          className="input select-input h-11 w-full max-w-full"
+                          value={onsiteEvalTimeWindow}
+                          onChange={(event) => setOnsiteEvalTimeWindow(event.target.value)}
+                        >
+                          <option value="">Select time</option>
+                          {timeWindows.map((option) => (
+                            <option key={option} value={option}>{option}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <button
+                          className="button-outline h-9 w-full px-4 disabled:cursor-not-allowed disabled:opacity-50"
+                          onClick={handleOnsiteEvalSave}
+                          disabled={!onsiteEvalDate || !onsiteEvalTimeWindow}
+                          title={onsiteEvalDate && onsiteEvalTimeWindow ? 'Save onsite evaluation' : 'Select a date and time first.'}
+                        >
+                          Save
+                        </button>
+                        <button
+                          className="button-outline h-9 w-full px-4"
+                          onClick={handleOnsiteEvalClear}
+                          disabled={!booking.onsite_eval_date && !booking.onsite_eval_time_window}
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {booking.status !== 'completed' ? (
+                    <div className="mt-3 flex flex-col gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+                      <label className="flex min-w-0 items-center gap-2">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 rounded border-slate-300 text-brand-700"
+                          checked={onsiteRequiredEffective}
+                          onChange={(event) => handleOnsiteRequiredChange(event.target.checked)}
+                        />
+                        <span className="min-w-0 break-words">Onsite evaluation required</span>
+                      </label>
+                      <span className="text-[11px] text-slate-500">
+                        Default: {defaultOnsiteRequired ? 'Required' : 'Optional'}
+                      </span>
+                    </div>
+                  ) : null}
+                  {onsiteRequired ? (
+                    <p className="mt-2 text-xs text-slate-500">Required before sending approval.</p>
+                  ) : null}
+                </div>
+
+                {/* Notes */}
+                <div className="card p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Notes</p>
+                  <div className="mt-3 flex min-w-0 flex-wrap gap-2">
+                    {notesParsed.preferredContact ? (
+                      <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700">
+                        Contact:{' '}
+                        <span className="min-w-0 break-words font-medium text-slate-600">
+                          {notesParsed.preferredContact}
+                        </span>
+                      </span>
+                    ) : null}
+                    {notesParsed.homeAccess ? (
+                      <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700">
+                        Access:{' '}
+                        <span className="min-w-0 break-words font-medium text-slate-600">{notesParsed.homeAccess}</span>
+                      </span>
+                    ) : null}
+                    {notesParsed.addOns ? (
+                      <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700">
+                        Add-ons:{' '}
+                        <span className="min-w-0 break-words font-medium text-slate-600">{notesParsed.addOns}</span>
+                      </span>
+                    ) : null}
+                  </div>
+                  {notesParsed.remainingText ? (
+                    <div className="mt-3 max-w-full whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+                      {notesParsed.remainingText}
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-sm text-slate-500">No additional notes.</p>
+                  )}
+                </div>
+
+                {/* Agreement & Signature */}
+                <div className="card p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                    Agreement & Signature
+                  </p>
+
+                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-xl bg-slate-50 px-4 py-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Agreement</p>
+                      <p className="mt-1 text-sm font-semibold text-slate-900">
+                        {booking.agreement_accepted ? 'Accepted' : 'Not accepted'}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 px-4 py-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Signed</p>
+                      <p className="mt-1 text-sm font-semibold text-slate-900">
+                        {booking.final_price_approved ? 'Yes' : 'No'}
+                      </p>
+                      {booking.final_price_approved_at ? (
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          {new Date(booking.final_price_approved_at).toLocaleString()}
+                        </p>
                       ) : null}
-                      {onsiteRequired ? <p className="mt-2 text-xs text-slate-500">Required before sending approval.</p> : null}
                     </div>
-                      </div>
+                    <div className="rounded-xl bg-slate-50 px-4 py-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                        Manage link
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                        {booking.status === 'completed'
+                          ? booking.manage_token_expires_at
+                            ? `Expires ${new Date(booking.manage_token_expires_at).toLocaleString()}`
+                            : 'Expires 24h after completion'
+                          : 'Expires 24h after completion'}
+                      </p>
                     </div>
-                    ) : null}
+                  </div>
 
-                    {detailsTab === 'serviceTotal' ? serviceTotalPanel : null}
-
-                    {detailsTab === 'agreement' ? (
-                    <div className="grid gap-6 md:grid-cols-2">
-                      <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6">
-                        <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Agreement</p>
-                        <p className="mt-2 text-sm text-ink">
-                          {booking.agreement_accepted ? 'Accepted' : 'Not accepted'}
-                        </p>
-                      </div>
-                      <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6">
-                        <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Manage link</p>
-                        <p className="mt-2 text-sm text-ink">
-                          {booking.status === 'completed'
-                            ? booking.manage_token_expires_at
-                              ? `Expires ${new Date(booking.manage_token_expires_at).toLocaleString()}`
-                              : 'Expires 24 hours after completion'
-                            : 'Expires 24 hours after completion'}
-                        </p>
-                      </div>
-                    </div>
-                    ) : null}
-
-                    {detailsTab === 'overview' ? <hr className="border-slate-100" /> : null}
-
-                    <div className="space-y-8">
-                    {detailsTab === 'overview' ? (
-                    <div className="rounded-2xl border border-slate-200/70 bg-slate-50 p-5 sm:p-6 lg:p-8">
-                      <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Notes</p>
-                      <div className="mt-3 flex min-w-0 flex-wrap gap-2">
-                        {notesParsed.preferredContact ? (
-                          <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
-                            Contact:{' '}
-                            <span className="min-w-0 break-words font-medium text-slate-600">{notesParsed.preferredContact}</span>
-                          </span>
-                        ) : null}
-                        {notesParsed.homeAccess ? (
-                          <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
-                            Access: <span className="min-w-0 break-words font-medium text-slate-600">{notesParsed.homeAccess}</span>
-                          </span>
-                        ) : null}
-                        {notesParsed.addOns ? (
-                          <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
-                            Add-ons: <span className="min-w-0 break-words font-medium text-slate-600">{notesParsed.addOns}</span>
-                          </span>
-                        ) : null}
-                      </div>
-
-                      {notesParsed.remainingText ? (
-                        <div className="mt-3 max-w-full whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
-                          {notesParsed.remainingText}
-                        </div>
+                  <div className="mt-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                      Signature preview
+                    </p>
+                    <div className="mt-2 rounded-xl border border-slate-200 bg-white p-4">
+                      {booking.signature_image ? (
+                        <img
+                          src={booking.signature_image}
+                          alt="Customer signature"
+                          className="h-28 w-full max-w-full object-contain"
+                        />
                       ) : (
-                        <p className="mt-3 text-sm text-slate-600">No additional notes provided.</p>
+                        <div className="flex items-start justify-between gap-4">
+                          <p className="break-words text-sm text-slate-500">
+                            {booking.signature ? (
+                              <span className="font-medium text-slate-900">{booking.signature}</span>
+                            ) : (
+                              'No signature on file yet.'
+                            )}
+                          </p>
+                          <div
+                            className="hidden h-10 w-24 shrink-0 rounded-lg border border-dashed border-slate-300 bg-slate-50 sm:block"
+                            aria-hidden="true"
+                          />
+                        </div>
                       )}
-                    </div>
-                    ) : null}
-
-                    {detailsTab === 'signature' ? (
-                    <div className="rounded-2xl border border-slate-200/70 bg-slate-50 p-5 sm:p-6 lg:p-8">
-                      <p className="text-xs font-semibold tracking-widest uppercase text-slate-400">Signature</p>
-                      <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                        <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                            Signed
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-slate-900">
-                            {booking.final_price_approved ? 'Yes' : 'No'}
-                          </p>
-                        </div>
-                        <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                            Signed on
-                          </p>
-                          <p className="mt-1 break-words text-sm font-semibold text-slate-900">
-                            {booking.final_price_approved_at
-                              ? new Date(booking.final_price_approved_at).toLocaleString()
-                              : '—'}
-                          </p>
-                        </div>
-                        <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                            Captured
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-slate-900">
-                            {booking.signature_image || booking.signature ? 'Yes' : 'No'}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-6">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                          Signature preview
-                        </p>
-                        <div className="mt-2 rounded-xl border border-slate-200 bg-white p-4">
-                          {booking.signature_image ? (
-                            <img
-                              src={booking.signature_image}
-                              alt="Customer signature"
-                              className="h-28 w-full max-w-full object-contain"
-                            />
-                          ) : (
-                            <div className="flex items-start justify-between gap-4">
-                              <div className="min-w-0">
-                                <p className="break-words text-sm text-slate-500">
-                                  {booking.signature ? (
-                                    <span className="font-medium text-slate-900">{booking.signature}</span>
-                                  ) : (
-                                    'No signature on file yet.'
-                                  )}
-                                </p>
-                              </div>
-                              <div
-                                className="hidden h-10 w-24 shrink-0 rounded-lg border border-dashed border-slate-300 bg-slate-50 sm:block"
-                                aria-hidden="true"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    ) : null}
-
-                    <div className="rounded-2xl border border-slate-200/70 bg-white/70 p-5 sm:p-6">
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-xs text-slate-500">
-                          Created {new Date(booking.created_at).toLocaleString()}
-                        </p>
-                        <div className="flex flex-wrap gap-3">
-                          <button className="button-outline" onClick={() => setShowManageLink(true)}>
-                            View manage link
-                          </button>
-                        </div>
-                      </div>
-                    </div>
                     </div>
                   </div>
                 </div>
-              ) : null}
-            </div>
+
               </div>
-          </div>
-        </Reveal>
-      )}
+            </div>
+          </Reveal>
+        )}
       </main>
 
+      {/* Cancel modal */}
       {showCancel && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
           <Reveal>
@@ -1468,6 +1211,7 @@ export const BookingDetailPage = () => {
         </div>
       )}
 
+      {/* Manage link modal */}
       {showManageLink && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
           <Reveal>
