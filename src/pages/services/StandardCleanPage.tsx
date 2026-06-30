@@ -3,19 +3,21 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from '../../components/PublicHeader';
 import { PublicFooter } from '../../components/PublicFooter';
 import { Reveal } from '../../components/Reveal';
-import {
-  CalendarIcon,
-  BedIcon,
-  KitchenIcon,
-  CheckIcon,
-  RestroomIcon,
-  VacuumIcon,
-  HomeIcon,
-  SparkleIcon,
-  UsersIcon,
-  InfoIcon,
-  QuestionIcon
-} from '../../components/ListIcons';
+
+const faqs = [
+  {
+    q: 'How often should I schedule a standard clean?',
+    a: 'Most recurring clients schedule weekly or bi-weekly visits to keep the home consistently maintained between visits.'
+  },
+  {
+    q: 'Do I need to be home during the cleaning?',
+    a: 'Not required. You can provide entry instructions ahead of time and we\'ll follow your access notes exactly.'
+  },
+  {
+    q: 'Can I add inside oven or fridge cleaning?',
+    a: 'Yes — those are available as add-ons and can be included when we review your service request.'
+  }
+];
 
 export const StandardCleanPage = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -23,283 +25,292 @@ export const StandardCleanPage = () => {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <PublicHeader />
-      <main className="flex-1">
-        <section className="relative overflow-hidden bg-white">
-          <div className="relative mx-auto max-w-6xl px-6 py-16">
+      <main className="home-page flex-1 pb-20 md:pb-0">
+
+        {/* ── Hero ───────────────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-6xl px-6 pt-12 pb-52">
             <Reveal>
-              <div className="grid gap-8 md:grid-cols-[1fr_360px] md:items-center">
-                <div>
+              <div className="home-about-card">
+                <div className="home-about-copy">
                   <p className="home-kicker">Standard Clean</p>
-                  <div className="mb-4 inline-flex">
+                  <div className="mb-5 inline-flex">
                     <span className="rounded-full border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-amber-800">
                       Most Popular
                     </span>
                   </div>
-                  <h1 className="font-display text-4xl text-ink md:text-5xl">Reliable upkeep for busy schedules</h1>
-                  <p className="mt-4 max-w-2xl text-lg text-slate-600">
+                  <h1 className="home-section-title text-4xl font-semibold text-ink md:text-5xl">
+                    Reliable upkeep for busy schedules
+                  </h1>
+                  <p className="home-section-text mt-4 text-lg text-slate-600">
                     Designed for routine upkeep. We keep kitchens, baths, and living areas consistently refreshed between
-                    visits.
+                    visits — so your home always feels cared for.
                   </p>
-                  <div className="mt-6 flex flex-wrap gap-4">
+                  <div className="mt-8 flex flex-wrap gap-4">
                     <Link to="/book?service=Standard%20Clean" className="button">
-                      Request now
+                      Request a cleaning
                     </Link>
                     <Link to="/services" className="button-outline">
-                      Back to services
+                      Compare services
                     </Link>
                   </div>
                 </div>
-                <div className="hidden md:block">
-                  <div className="overflow-hidden rounded-3xl border border-brand-200 bg-white p-2 shadow-soft">
-                    <div className="relative overflow-hidden rounded-2xl">
-                      <img
-                        src="/cleaning-pictures/622586180_122109863535206845_4916570674263455330_n.jpg"
-                        alt="Kitchen surfaces cleaned during standard service"
-                        className="h-64 w-full object-cover"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/55 px-3 py-2 text-xs font-semibold tracking-[0.14em] text-white">
-                        STANDARD KITCHEN FINISH
-                      </div>
-                    </div>
-                  </div>
+                <div className="home-about-image max-h-72">
+                  <img
+                    src="/cleaning-pictures/622586180_122109863535206845_4916570674263455330_n.jpg"
+                    alt="Kitchen surfaces cleaned during standard service"
+                    className="h-72 w-full object-cover"
+                    loading="lazy"
+                  />
                 </div>
               </div>
             </Reveal>
           </div>
         </section>
 
-        <section className="bg-[#f3f4ec]">
-          <div className="mx-auto max-w-6xl px-6 py-12">
-            <div className="grid gap-4 md:grid-cols-3">
-              {[
-                {
-                  label: 'Typical visit',
-                  value: '2–3 hrs',
-                  icon: CalendarIcon,
-                  tone: 'from-[#022645]/[0.08] to-white'
-                },
-                {
-                  label: 'Best for',
-                  value: 'Weekly / Bi-weekly',
-                  icon: UsersIcon,
-                  tone: 'from-[#86AA60]/[0.14] to-white'
-                },
-                {
-                  label: 'Focus',
-                  value: 'Consistency',
-                  icon: SparkleIcon,
-                  tone: 'from-brand-700/[0.08] to-white'
-                }
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className={`rounded-3xl border-2 border-brand-200 bg-gradient-to-br p-5 shadow-soft ${item.tone}`}
-                >
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-brand-700 shadow-sm">
-                    <item.icon className="h-4 w-4" />
-                  </span>
-                  <p className="text-xs uppercase tracking-[0.3em] text-brand-600">{item.label}</p>
-                  <p className="mt-3 text-3xl font-bold leading-tight text-ink">{item.value}</p>
+        {/* ── What's included (why-band) ─────────────────────────── */}
+        <section className="home-section home-section--why">
+          <div className="home-shell home-shell--wide mx-auto py-12">
+            <div className="home-why-band">
+              <Reveal>
+                <div className="home-why-head">
+                  <p className="home-kicker home-kicker--light">What&apos;s included</p>
+                  <h2 className="home-why-title">Every room, every time</h2>
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-[#f3f4ec]">
-          <div className="mx-auto max-w-6xl px-6 py-16">
-          <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
-            <Reveal>
-              <div className="card p-6">
-                <h2 className="text-lg font-semibold text-ink">What&apos;s included</h2>
-                <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                  {[
-                    { text: 'Dusting all surfaces in bedrooms and living areas', icon: SparkleIcon },
-                    { text: 'Vacuuming throughout bedrooms and living areas', icon: VacuumIcon },
-                    { text: 'Mopping hard floors where applicable', icon: BedIcon },
-                    { text: 'Bathrooms: sanitize surfaces, shower/tub, toilet, mirrors, sinks, and floors', icon: RestroomIcon },
-                    { text: 'Kitchen: clean counters, wipe oven/refrigerator exteriors, vacuum and mop floors', icon: KitchenIcon }
-                  ].map((item) => (
-                    <li key={item.text} className="flex items-center gap-3">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                        <item.icon className="h-3.5 w-3.5" />
-                      </span>
-                      <span>{item.text}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-4 text-sm text-slate-600">
-                  Before service, we confirm cleaning-product sensitivities and pet details so your visit is tailored to your home.
-                </p>
-              </div>
-            </Reveal>
-            <Reveal delay={120}>
-              <div className="card p-6">
-                <h2 className="text-lg font-semibold text-ink">Ideal for</h2>
-                <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                  {[
-                    { text: 'Weekly or bi-weekly maintenance', icon: CalendarIcon },
-                    { text: 'Busy households and families', icon: UsersIcon },
-                    { text: 'Homes that stay tidy between visits', icon: HomeIcon }
-                  ].map((item) => (
-                    <li key={item.text} className="flex items-center gap-3">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                        <item.icon className="h-3.5 w-3.5" />
-                      </span>
-                      <span>{item.text}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          </div>
-          <Reveal delay={180}>
-            <div className="mt-6 card p-6">
-              <h3 className="text-base font-semibold text-ink">Not included unless requested</h3>
-              <ul className="mt-4 grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
-                {['Inside oven', 'Inside fridge', 'Laundry fold', 'Interior windows'].map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-                      <InfoIcon className="h-3 w-3" />
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
-          <Reveal delay={220}>
-            <div className="mt-4 rounded-2xl border border-brand-200 bg-gradient-to-r from-brand-700/[0.04] to-[#86AA60]/[0.08] p-5 shadow-soft">
-              <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-700">Recommended add-ons</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {['Inside oven', 'Inside fridge', 'Interior windows', 'Pet hair treatment'].map((item) => (
-                  <span key={item} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-          <Reveal delay={260}>
-            <div className="mt-4 card p-6">
-              <h3 className="text-base font-semibold text-ink">Before you book</h3>
-              <ul className="mt-3 space-y-2 text-sm text-slate-600">
-                {['Share pet counts and home access notes', 'List any product sensitivities', 'Choose your preferred day/time window'].map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                      <CheckIcon className="h-3 w-3" />
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
-          </div>
-        </section>
-
-        <section className="bg-white">
-          <div className="mx-auto max-w-6xl px-6 py-16">
-            <div className="accent-card p-8 md:-mt-8">
-              <h3 className="text-xl font-semibold text-ink">Visit planning</h3>
-              <p className="mt-3 text-sm text-slate-600">
-                Standard cleans are tailored to your home size, layout, and routine. We confirm the full scope before your visit.
-              </p>
-              <div className="mt-4 inline-flex items-center rounded-full border border-brand-200 bg-white px-4 py-2 text-sm font-semibold text-brand-700">
-                Custom service details confirmed before scheduling
-              </div>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/book?service=Standard%20Clean" className="button">
-                  Request a cleaning
-                </Link>
-                <Link to="/services" className="button-outline">
-                  Compare services
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-[#f3f4ec]">
-          <div className="mx-auto max-w-6xl px-6 py-10">
-            <div className="rounded-2xl border border-brand-200 bg-white p-6 shadow-soft">
-              <p className="text-sm tracking-[0.2em] text-[#86AA60]">★★★★★</p>
-              <p className="mt-2 text-sm font-medium text-slate-700">
-                “Our home stays fresh week to week, and the kitchen and bathrooms always look spotless.”
-              </p>
-              <p className="mt-2 text-xs uppercase tracking-[0.14em] text-slate-500">Standard Clean client</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-white">
-          <div className="mx-auto max-w-6xl px-6 pt-10 pb-16">
-            <div className="card p-6">
-              <h3 className="text-xl font-semibold text-ink">Standard Clean FAQ</h3>
-              <div className="mt-4 space-y-3">
+              </Reveal>
+              <div className="home-feature-grid home-feature-grid--band">
                 {[
                   {
-                    q: 'How often should I book a standard clean?',
-                    a: 'Most recurring clients schedule weekly or bi-weekly visits to keep the home consistently maintained.'
+                    title: 'Bedrooms & living areas',
+                    copy: 'All surfaces dusted, furniture wiped, floors vacuumed throughout.',
+                    icon: '/Website Icons/icons8-sofa-96.png'
                   },
                   {
-                    q: 'Do I need to be home during the visit?',
-                    a: 'Not required. You can provide entry instructions ahead of time and we will follow your access notes.'
+                    title: 'Bathrooms',
+                    copy: 'Toilet, shower/tub, sinks, mirrors, and floors — sanitized and detailed.',
+                    icon: '/Website Icons/icons8-inspection-96.png'
                   },
                   {
-                    q: 'Can I add inside oven or fridge cleaning?',
-                    a: 'Yes. Those are available as add-ons and can be included when we review your service request.'
+                    title: 'Kitchen',
+                    copy: 'Counters wiped, appliance exteriors cleaned, floors vacuumed and mopped.',
+                    icon: '/Website Icons/icons8-home-96.png'
+                  },
+                  {
+                    title: 'Tailored to you',
+                    copy: 'Pet counts, product sensitivities, and access notes captured before every visit.',
+                    icon: '/Website Icons/icons8-person-96.png'
                   }
                 ].map((item, index) => (
-                  <div
-                    key={item.q}
-                    className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 transition-all duration-300 ease-out hover:border-brand-300 hover:shadow-[0_8px_18px_rgba(2,38,69,0.12)]"
-                  >
-                    <button
-                      type="button"
-                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-                      onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                    >
-                      <span className="flex items-center gap-2">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <QuestionIcon className="h-3 w-3" />
-                        </span>
-                        <span className="text-sm font-semibold text-ink">{item.q}</span>
-                      </span>
-                      <span
-                        className={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-300 ${
-                          openFaq === index
-                            ? 'border-brand-700 bg-brand-700 text-white'
-                            : 'border-brand-200 bg-white text-brand-700'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 14 14"
-                          className={`transition-transform duration-300 ${openFaq === index ? 'rotate-45' : ''}`}
-                          fill="none"
-                        >
-                          <path d="M7 2V12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                          <path d="M2 7H12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                        </svg>
-                      </span>
-                    </button>
-                    <div
-                      className={`overflow-hidden px-4 text-sm text-slate-600 transition-all duration-300 ${
-                        openFaq === index ? 'max-h-40 pb-4 opacity-100' : 'max-h-0 opacity-0'
-                      }`}
-                    >
-                      {item.a}
+                  <Reveal key={item.title} delay={index * 80}>
+                    <div className="home-feature-card home-feature-card--light">
+                      <div className="home-feature-badge">
+                        <img src={item.icon} alt="" className="home-feature-badge__image" />
+                      </div>
+                      <p className="text-lg font-semibold text-ink">{item.title}</p>
+                      <p className="mt-3 text-sm leading-7 text-slate-600">{item.copy}</p>
                     </div>
+                  </Reveal>
+                ))}
+              </div>
+              <div className="home-why-stats">
+                {[
+                  ['2–3 hrs', 'Typical visit length'],
+                  ['Weekly / Bi-weekly', 'Most common schedule'],
+                  ['72 hrs', 'Typical scheduling notice'],
+                  ['5.0 ★', 'Customer rating']
+                ].map(([value, label]) => (
+                  <div key={label} className="home-why-stat">
+                    <strong>{value}</strong>
+                    <span>{label}</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
         </section>
+
+        {/* ── Add-ons ────────────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-6xl px-6 py-14">
+            <div className="grid gap-8 md:grid-cols-2">
+              <Reveal>
+                <div>
+                  <p className="home-kicker">Optional add-ons</p>
+                  <h2 className="home-section-title text-2xl font-semibold text-ink">
+                    Customize your visit
+                  </h2>
+                  <p className="mt-3 text-sm leading-7 text-slate-600">
+                    Add any of these extras when you submit your request and we&apos;ll include them in your confirmed scope.
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {['Inside Oven', 'Inside Fridge', 'Interior Windows', 'Laundry Fold', 'Pet Hair Treatment'].map((addon) => (
+                      <span
+                        key={addon}
+                        className="rounded-full border border-brand-200 bg-white px-4 py-1.5 text-sm font-medium text-brand-700 shadow-sm"
+                      >
+                        {addon}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+              <Reveal delay={100}>
+                <div>
+                  <p className="home-kicker">Before you book</p>
+                  <h2 className="home-section-title text-2xl font-semibold text-ink">
+                    A few things to have ready
+                  </h2>
+                  <ul className="mt-5 space-y-4">
+                    {[
+                      { text: 'Share pet counts and home access notes', icon: '/Website Icons/icons8-person-96.png' },
+                      { text: 'Note any product sensitivities', icon: '/Website Icons/icons8-eco-96.png' },
+                      { text: 'Choose your preferred day and time window', icon: '/Website Icons/icons8-calendar-96.png' }
+                    ].map((item, index, arr) => (
+                      <li key={item.text} className="relative flex items-start gap-3">
+                        {index !== arr.length - 1 ? (
+                          <span className="absolute left-4 top-10 h-7 w-px bg-brand-200" aria-hidden="true" />
+                        ) : null}
+                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-700/10">
+                          <img src={item.icon} alt="" className="h-4 w-4" />
+                        </span>
+                        <span className="pt-1 text-sm text-slate-700">{item.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Testimonial ────────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-6xl px-6 pb-14">
+            <Reveal>
+              <div className="home-review-card home-review-card--large p-8 shadow-soft">
+                <p className="text-3xl font-semibold leading-none text-ink">&ldquo;</p>
+                <p className="home-review-text mt-4 text-base text-slate-700">
+                  Our home stays fresh week to week, and the kitchen and bathrooms always look spotless. Having the same
+                  team who knows our preferences makes a huge difference.
+                </p>
+                <div className="home-review-meta mt-6">
+                  <p className="text-sm tracking-[0.2em] text-[#86AA60]">★★★★★</p>
+                  <p className="home-review-name mt-1 text-sm font-semibold uppercase tracking-[0.06em] text-ink">
+                    Standard Clean Client
+                  </p>
+                  <p className="home-review-town text-xs text-slate-500">Greeneville, TN</p>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ── FAQ ────────────────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-6xl px-6 py-10">
+            <div className="home-faq-layout">
+              <Reveal>
+                <div className="home-faq-intro">
+                  <p className="home-kicker">FAQs</p>
+                  <h2 className="home-section-title text-3xl font-semibold text-ink">Common questions</h2>
+                  <div className="home-contact-card">
+                    <p>Ready to get started with recurring service?</p>
+                    <a href="tel:+14234701429" className="home-contact-pill">
+                      <span className="home-contact-pill__icon" aria-hidden="true">
+                        <img src="/Website Icons/icons8-call-96.png" alt="" />
+                      </span>
+                      (423) 470-1429
+                    </a>
+                  </div>
+                </div>
+              </Reveal>
+              <div className="home-faq-list">
+                {faqs.map((item, index) => {
+                  const isOpen = openFaq === index;
+                  return (
+                    <Reveal key={item.q} delay={index * 70}>
+                      <div className={`home-faq-item ${isOpen ? 'home-faq-item--open' : ''}`}>
+                        <button
+                          type="button"
+                          className="home-faq-trigger"
+                          onClick={() => setOpenFaq(isOpen ? null : index)}
+                          aria-expanded={isOpen}
+                        >
+                          <span>{item.q}</span>
+                          <span className="home-faq-plus" aria-hidden="true">
+                            <img
+                              src="/Website Icons/icons8-plus-96.png"
+                              alt=""
+                              className="home-faq-plus__img home-faq-plus__img--default"
+                            />
+                            <img
+                              src="/Website Icons/icons8-plus-active-96.png"
+                              alt=""
+                              className="home-faq-plus__img home-faq-plus__img--active"
+                            />
+                          </span>
+                        </button>
+                        <div className={`home-faq-answer ${isOpen ? 'home-faq-answer--open' : ''}`}>
+                          <p>{item.a}</p>
+                        </div>
+                      </div>
+                    </Reveal>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── CTA ────────────────────────────────────────────────── */}
+        <section className="home-section">
+          <div className="home-shell mx-auto max-w-6xl px-6 py-14">
+            <div className="home-quote-layout">
+              <Reveal>
+                <div className="home-quote-card">
+                  <p className="home-kicker">Request service</p>
+                  <h2 className="home-section-title text-3xl font-semibold text-ink">
+                    Ready for a consistently clean home?
+                  </h2>
+                  <p className="mt-4 text-base leading-7 text-slate-700">
+                    Submit your request in minutes. We&apos;ll follow up within one business day to confirm your schedule,
+                    scope, and preferences.
+                  </p>
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    {[
+                      'Weekly or bi-weekly visits',
+                      'Eco-friendly supplies included',
+                      'Preferences saved visit to visit',
+                      'Same dependable team'
+                    ].map((item) => (
+                      <div key={item} className="home-quote-chip">{item}</div>
+                    ))}
+                  </div>
+                  <Link to="/book?service=Standard%20Clean" className="button mt-7">
+                    Request a Cleaning
+                  </Link>
+                </div>
+              </Reveal>
+              <Reveal delay={80} className="home-quote-image">
+                <img
+                  src="/cleaning-pictures/619536859_122109863397206845_4754482213750700177_n.jpg"
+                  alt="Kitchen after standard cleaning service"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="home-guarantee-card">
+                  <h3>
+                    <span className="home-guarantee-card__icon" aria-hidden="true">
+                      <img src="/Website Icons/icons8-check-96.png" alt="" />
+                    </span>
+                    <span>100% satisfaction guarantee</span>
+                  </h3>
+                  <p>Your satisfaction is our top priority. We stand behind every visit with dependable, detail-driven service.</p>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
       </main>
       <PublicFooter />
     </div>

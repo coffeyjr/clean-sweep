@@ -1342,58 +1342,56 @@ body {
 
 .home-quote-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  align-items: stretch;
 }
 
 .home-quote-card {
   display: flex;
   flex-direction: column;
-  height: auto;
-  gap: 0.9rem;
-  padding: 2.2rem;
-  border: 0;
+  gap: 0;
+  padding: 2.6rem 2.4rem;
+  border: 1.5px solid rgba(1, 54, 98, 0.1);
   border-radius: 2rem;
-  background: linear-gradient(
-    142deg,
-    rgba(1, 54, 98, 0.7) 0%,
-    rgba(1, 54, 98, 0.62) 24%,
-    rgba(38, 86, 99, 0.56) 44%,
-    rgba(82, 127, 99, 0.5) 66%,
-    rgba(134, 170, 96, 0.4) 100%
-  );
+  background: #ffffff;
+  box-shadow: 0 4px 28px rgba(1, 54, 98, 0.07);
 }
 
 .home-quote-card .home-section-title {
   margin-top: 0.2rem;
 }
 
-.home-quote-card .home-kicker {
-  color: #163046;
-}
-
-.home-quote-side {
-  display: grid;
-  grid-template-rows: auto auto;
-  gap: 1rem;
-  align-content: start;
-}
-
 .home-quote-image {
+  position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
-  min-height: 0;
+  min-height: 420px;
   border-radius: 2rem;
+}
+
+.home-quote-image > img,
+.home-quote-image > .absolute {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .home-guarantee-card {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  right: 1.25rem;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 2rem 2.1rem;
-  border-radius: 2rem;
-  background: #f3f4ec;
+  padding: 1.5rem 1.75rem;
+  border-radius: 1.6rem;
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .home-guarantee-card h3 {
@@ -1403,17 +1401,17 @@ body {
   margin: 0;
   color: #163046;
   font-family: 'Fraunces', 'Times New Roman', serif;
-  font-size: 1.55rem;
+  font-size: 1.3rem;
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 }
 
 .home-guarantee-card__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 1.7rem;
+  height: 1.7rem;
   flex: 0 0 auto;
 }
 
@@ -1424,19 +1422,19 @@ body {
 }
 
 .home-guarantee-card p {
-  margin: 0.9rem 0 0;
-  color: rgba(22, 48, 70, 0.74);
-  font-size: 1rem;
-  line-height: 1.7;
+  margin: 0.6rem 0 0;
+  color: rgba(22, 48, 70, 0.7);
+  font-size: 0.88rem;
+  line-height: 1.65;
 }
 
 .home-quote-chip {
-  padding: 0.95rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  padding: 0.85rem 1rem;
+  border: 1.5px solid rgba(1, 54, 98, 0.1);
   border-radius: 1rem;
-  background: rgba(255, 255, 255, 0.68);
+  background: #f3f4ec;
   color: #163046;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
 }
 
@@ -2144,11 +2142,14 @@ body {
   .home-testimonial-panel,
   .home-quote-card,
   .home-quote-image,
-  .home-guarantee-card,
   .home-contact-card,
   .home-about-card,
   .home-about-image {
     border-radius: 1.6rem;
+  }
+
+  .home-guarantee-card {
+    border-radius: 1.2rem;
   }
 
   .home-section--why .home-why-band {
@@ -2276,8 +2277,6 @@ body {
   .home-why-band,
   .home-testimonial-panel,
   .home-quote-card,
-  .home-quote-image,
-  .home-guarantee-card,
   .home-contact-card,
   .home-about-card {
     padding: 2.2rem 1.5rem;
@@ -2339,7 +2338,7 @@ body {
   }
 
   .home-quote-image {
-    min-height: 18rem;
+    min-height: 22rem;
   }
 
   .home-cta-card {

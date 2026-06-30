@@ -639,7 +639,7 @@ export const HomePage = () => {
         <section className="home-section">
           <div className="home-shell mx-auto max-w-6xl px-6 py-14">
             <div className="home-quote-layout">
-              <Reveal className="home-quote-reveal home-quote-reveal--left">
+              <Reveal>
                 <div className="home-quote-card">
                   <p className="home-kicker">Request service</p>
                   <h2 className="home-section-title text-3xl font-semibold text-ink">Request a cleaning</h2>
@@ -666,28 +666,22 @@ export const HomePage = () => {
                   </Link>
                 </div>
               </Reveal>
-              <div className="home-quote-side">
-                <Reveal delay={80} className="home-quote-reveal home-quote-reveal--fill">
-                  <div className="home-quote-image">
-                    <img
-                      src="/cleaning-pictures/622355956_122109863631206845_32578564772782742_n.jpg"
-                      alt="Rise and Shine team cleaning a bright home"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                </Reveal>
-                <Reveal delay={140} className="home-quote-reveal home-quote-reveal--fill">
-                  <div className="home-guarantee-card">
-                    <h3>
-                      <span className="home-guarantee-card__icon" aria-hidden="true">
-                        <img src="/Website Icons/icons8-check-96.png" alt="" />
-                      </span>
-                      <span>100% satisfaction guarantee</span>
-                    </h3>
-                    <p>Your satisfaction is our top priority. We stand behind every visit with dependable, detail-driven service.</p>
-                  </div>
-                </Reveal>
-              </div>
+              <Reveal delay={80} className="home-quote-image">
+                <img
+                  src="/cleaning-pictures/622355956_122109863631206845_32578564772782742_n.jpg"
+                  alt="Rise and Shine team cleaning a bright home"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="home-guarantee-card">
+                  <h3>
+                    <span className="home-guarantee-card__icon" aria-hidden="true">
+                      <img src="/Website Icons/icons8-check-96.png" alt="" />
+                    </span>
+                    <span>100% satisfaction guarantee</span>
+                  </h3>
+                  <p>Your satisfaction is our top priority. We stand behind every visit with dependable, detail-driven service.</p>
+                </div>
+              </Reveal>
             </div>
           </div>
         </section>
