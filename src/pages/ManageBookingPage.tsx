@@ -542,14 +542,14 @@ export const ManageBookingPage = () => {
       <PublicHeader />
       <main id="main-content" className="mx-auto max-w-4xl flex-1 px-6 py-12">
         <Reveal>
-          <div className="card p-8">
+          <div className="card p-6 sm:p-8">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
               <div>
                 <h1 className="font-display text-3xl text-ink">Manage your booking</h1>
                 {!loading && booking ? (
-                  <div className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-700">
+                  <div className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-600">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
                         Booking ID
                       </p>
                       <p className="mt-1 break-all font-mono text-[13px] font-semibold text-ink">{booking.id}</p>
@@ -557,7 +557,7 @@ export const ManageBookingPage = () => {
                     <button
                       type="button"
                       onClick={handleCopyBookingId}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-brand-200 bg-white text-brand-700 transition hover:border-brand-300 hover:bg-brand-100"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-brand-300 hover:text-brand-700"
                       aria-label="Copy booking ID"
                       title={bookingIdCopied ? 'Copied!' : 'Copy booking ID'}
                     >
@@ -582,12 +582,14 @@ export const ManageBookingPage = () => {
               <p className="mt-4 text-rose-500">
                 {linkErrorMessage || 'This link is invalid or has expired. Links remain active for 24 hours after completion.'}
               </p>
-            ) : (
-              <div className="mt-6 space-y-6">
-                <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-xs uppercase tracking-[0.3em] text-slate-500">Status</span>
-                  </div>
+            ) : null}
+          </div>
+        </Reveal>
+        {!loading && booking ? (
+          <Reveal>
+            <div className="mt-6 space-y-6">
+                <div className="card p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Status</p>
                   <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:hidden">
                     {(
                       [
@@ -750,8 +752,8 @@ export const ManageBookingPage = () => {
                     : 'Request received. No onsite evaluation is required for this request.'}
                   </p>
                 </div>
-                <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-700">
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-600">Next step</p>
+                <div className="card border-brand-100 bg-brand-50 p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">Next step</p>
                   <p className="mt-2 text-sm text-slate-700">
                     {isCancelled
                       ? 'No further action is needed.'
@@ -770,94 +772,32 @@ export const ManageBookingPage = () => {
                       : 'We will confirm your appointment details within 1 business day.'}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-                      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                        <svg
-                          viewBox="0 0 24 24"
-                          className="h-4 w-4 text-slate-400"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M8 3v2M16 3v2" />
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16" />
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M6 5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
-                          />
-                        </svg>
+                <div className="card p-5">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                         Appointment
                       </p>
                       <p className="mt-1 font-medium text-ink">
                         {formatLongDateTime(booking.date, booking.time_window)}
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-                      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                        <svg
-                          viewBox="0 0 24 24"
-                          className="h-4 w-4 text-slate-400"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M4 6h16v12H4V6Z"
-                          />
-                          <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
-                        </svg>
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                         Contact
                       </p>
                       <p className="mt-1 break-words font-medium text-ink">
                         {booking.email} • {formatPhone(booking.phone)}
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-                      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                        <svg
-                          viewBox="0 0 24 24"
-                          className="h-4 w-4 text-slate-400"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M4 19h16"
-                          />
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M7 19V7.5A2.5 2.5 0 0 1 9.5 5h5A2.5 2.5 0 0 1 17 7.5V19"
-                          />
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M10 9h4" />
-                        </svg>
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                         Service
                       </p>
                       <p className="mt-1 font-medium text-ink">{booking.service_type}</p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-                      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                        <svg
-                          viewBox="0 0 24 24"
-                          className="h-4 w-4 text-slate-400"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M12 22a10 10 0 1 0-10-10A10 10 0 0 0 12 22Z"
-                          />
-                        </svg>
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                         Status
                       </p>
                       <p className="mt-1 font-medium text-ink">{statusLabel}</p>
@@ -866,34 +806,22 @@ export const ManageBookingPage = () => {
                 </div>
 
                 {isCancelled ? (
-                  <div className="rounded-xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-700">
+                  <div className="card border-rose-100 bg-rose-50 p-5 text-sm text-rose-700">
                     This booking has already been cancelled. If you need a new appointment, please submit a new request.
                   </div>
                 ) : isCompleted ? (
-                  <div className="rounded-xl border border-[#86aa60]/30 bg-[#86aa60]/10 p-4 text-sm text-[#3d6020]">
+                  <div className="card border-[#86aa60]/30 bg-[#86aa60]/10 p-5 text-sm text-[#3d6020]">
                     This request is completed. Need another visit? Submit a new request anytime.
                   </div>
                 ) : (
                   <>
-                    <div className="rounded-xl border border-slate-200 bg-white p-5">
-                      <div className="flex items-center gap-3">
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-700/10 text-brand-700">
-                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3M4 11h16" />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M6 5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
-                            />
-                          </svg>
-                        </span>
-                        <div>
-                          <h2 className="text-base font-semibold text-ink">Reschedule Request</h2>
-                          <p className="mt-1 text-sm text-slate-600">
-                            Choose a new date and time window. We will confirm any changes.
-                          </p>
-                        </div>
-                      </div>
+                    <div className="card p-5">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                        Reschedule request
+                      </p>
+                      <p className="mt-1 text-sm text-slate-600">
+                        Choose a new date and time window. We will confirm any changes.
+                      </p>
                       <div className="mt-5 space-y-5">
                         {isRescheduleLocked ? (
                           <>
@@ -1023,29 +951,10 @@ export const ManageBookingPage = () => {
                       </div>
                     </div>
                     {booking.final_price ? (
-                      <div className="rounded-xl border border-brand-100 bg-brand-50 p-5 text-sm text-brand-700">
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                              booking.final_price_approved
-                                ? 'bg-[#86aa60]/15 text-[#3d6020]'
-                                : 'bg-brand-700/10 text-brand-700'
-                            }`}
-                          >
-                            <svg
-                              viewBox="0 0 24 24"
-                              className="h-5 w-5"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.5"
-                            >
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                          </span>
-                          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-600">
-                            {booking.final_price_approved ? 'Service total approved' : 'Service total ready for approval'}
-                          </p>
-                        </div>
+                      <div className="card border-brand-100 bg-brand-50 p-5 text-sm text-brand-700">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
+                          {booking.final_price_approved ? 'Service total approved' : 'Service total ready for approval'}
+                        </p>
 
                         <div className="mt-4 grid gap-4 md:grid-cols-2">
                           <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -1337,8 +1246,8 @@ export const ManageBookingPage = () => {
                         )}
                       </div>
                     ) : (
-                      <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm">
-                        <p className="text-xs uppercase tracking-[0.25em] text-slate-500">Service review</p>
+                      <div className="card p-5 text-sm">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Service review</p>
                         <div className="mt-4 grid gap-3">
                           <div className="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                             <div>
@@ -1368,8 +1277,8 @@ export const ManageBookingPage = () => {
                   </>
                 )}
 
-                <div className="rounded-xl border border-slate-200 bg-white p-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Need help?</p>
+                <div className="card p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Need help?</p>
                   <p className="mt-2 text-sm text-slate-600">
                     Need to update something else or have a question? Contact us and we&apos;ll help.
                   </p>
@@ -1399,10 +1308,9 @@ export const ManageBookingPage = () => {
                     </a>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </Reveal>
+            </div>
+          </Reveal>
+        ) : null}
       </main>
       <PublicFooter />
 

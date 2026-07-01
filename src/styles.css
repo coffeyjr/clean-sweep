@@ -2672,7 +2672,10 @@ svg[aria-hidden='true'] {
 }
 
 .card {
-  @apply max-w-full rounded-2xl border border-slate-200/70 bg-white shadow-soft;
+  /* No max-width here on purpose: cards already fit their container, and baking in
+     max-w-full previously beat any narrower max-w-* utility applied alongside it
+     (e.g. modal dialogs sized with `card max-w-lg`), forcing them full-width. */
+  @apply rounded-2xl border border-slate-200/70 bg-white shadow-soft;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 28px rgba(2, 38, 69, 0.08);
 }
 

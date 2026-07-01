@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './lib/auth';
@@ -58,6 +58,21 @@ const ScrollToTop = () => {
   return null;
 };
 
+// The page-enter animation ends at `transform: none`, but while the animation's fill-mode
+// keeps that value applied, browsers resolve it to an identity matrix rather than the literal
+// `none` keyword — which establishes a containing block for `position: fixed` descendants
+// (e.g. modals) and breaks their viewport-relative centering. Dropping the class once the
+// animation finishes lets transform revert to the real `none` and restores correct fixed
+// positioning for the rest of the page's lifetime.
+const PageTransition = ({ children }: { children: React.ReactNode }) => {
+  const [animating, setAnimating] = useState(true);
+  return (
+    <div className={animating ? 'page-enter' : ''} onAnimationEnd={() => setAnimating(false)}>
+      {children}
+    </div>
+  );
+};
+
 // Minimal fallback — matches bg-white to prevent flash on public pages
 const PageShell = () => <div className="min-h-screen bg-white" />;
 
@@ -69,7 +84,7 @@ const App = () => {
       <Toaster position="top-right" />
       <ScrollToTop />
       <BackToTopButton />
-      <div key={location.pathname} className="page-enter">
+      <PageTransition key={location.pathname}>
         <Suspense fallback={<PageShell />}>
           <Routes location={location}>
             <Route path="/" element={<HomePage />} />
@@ -113,7 +128,7 @@ const App = () => {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
-      </div>
+      </PageTransition>
     </AuthProvider>
   );
 };

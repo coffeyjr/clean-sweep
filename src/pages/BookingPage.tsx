@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PageSEO } from '../components/PageSEO';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
@@ -83,7 +83,6 @@ type FormState = typeof initialState;
 export const BookingPage = () => {
   const [form, setForm] = useState<FormState>(initialState);
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<Booking | null>(null);
@@ -92,7 +91,8 @@ export const BookingPage = () => {
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
   const [bookingIdCopied, setBookingIdCopied] = useState(false);
   const [showManageModal, setShowManageModal] = useState(false);
-  const [manageTokenInput, setManageTokenInput] = useState('');
+  const [resendingLink, setResendingLink] = useState(false);
+  const [resendLinkSent, setResendLinkSent] = useState(false);
   const notesRef = useRef<HTMLTextAreaElement | null>(null);
   const progressSteps = useMemo(
     () => ['Contact', 'Schedule', 'Home', 'Submit'],
@@ -624,11 +624,20 @@ export const BookingPage = () => {
         toast.error('Unable to copy. Please select and copy manually.');
       }
     };
-    const handleOpenManage = () => {
-      const token = manageTokenInput.trim();
-      if (!token) return;
-      setShowManageModal(false);
-      navigate(`/manage?token=${encodeURIComponent(token)}`);
+    const handleResendManageLink = async () => {
+      if (!confirmation) return;
+      setResendingLink(true);
+      const { data, error } = await supabase.functions.invoke('send-booking-email', {
+        body: { action: 'resend-manage-link', booking_id: confirmation.id, email: confirmation.email }
+      });
+      if (error || !(data as { ok?: boolean } | null)?.ok) {
+        const message = (data as { error?: string } | null)?.error ?? 'Unable to send your manage link right now. Please contact us directly.';
+        toast.error(message);
+        setResendingLink(false);
+        return;
+      }
+      setResendLinkSent(true);
+      setResendingLink(false);
     };
 
     return (
@@ -691,8 +700,8 @@ export const BookingPage = () => {
             </div>
             {bookingIdCopied ? <p className="mt-2 text-xs font-medium text-[#3d6020]">Copied!</p> : null}
 
-            <div className="mt-6 rounded-xl border border-slate-100 bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Next Steps</p>
+            <div className="mt-6 card p-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Next Steps</p>
               <ol className="mt-4 space-y-3">
                 {[
                   'We review your request (within 1 business day).',
@@ -709,8 +718,8 @@ export const BookingPage = () => {
               </ol>
             </div>
             <div className="mt-6 grid gap-4 text-sm text-slate-700 md:grid-cols-2">
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Appointment</p>
+              <div className="card p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Appointment</p>
                 <p className="mt-2 text-base font-semibold text-ink">
                   {formatLongDateTime(confirmation.date, confirmation.time_window)}
                 </p>
@@ -735,8 +744,8 @@ export const BookingPage = () => {
                   </button>
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Service</p>
+              <div className="card p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Service</p>
                 <p className="mt-2 text-base font-semibold text-ink">{confirmation.service_type}</p>
                 <p className="mt-1 text-sm text-slate-600">
                   Beds: {confirmation.bedrooms ?? '—'} | Baths: {confirmation.bathrooms ?? '—'} | Sq ft:{' '}
@@ -763,8 +772,8 @@ export const BookingPage = () => {
                     : 'No'}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Service Address</p>
+              <div className="card p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Service Address</p>
                 <p className="mt-2 text-sm text-ink">
                   {confirmation.address}
                   <br />
@@ -782,8 +791,8 @@ export const BookingPage = () => {
                   Open in Google Maps
                 </a>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Your Details</p>
+              <div className="card p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Your Details</p>
                 <div className="mt-2 space-y-2 text-sm text-slate-700">
                   <p>
                     <span className="text-slate-500">Name:</span>{' '}
@@ -799,8 +808,8 @@ export const BookingPage = () => {
                   </p>
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Company Contact</p>
+              <div className="card p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Company Contact</p>
                 <div className="mt-2 space-y-2 text-sm">
                   <a
                     className="flex items-center gap-2 font-medium text-ink underline-offset-4 hover:underline"
@@ -834,8 +843,8 @@ export const BookingPage = () => {
                   </div>
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 md:col-span-2">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Notes</p>
+              <div className="card p-5 md:col-span-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Notes</p>
                 {noteLines.length === 0 ? (
                   <p className="mt-2 text-sm text-slate-600">None</p>
                 ) : (
@@ -872,7 +881,10 @@ export const BookingPage = () => {
                 <button
                   type="button"
                   className="button-outline"
-                  onClick={() => setShowManageModal(true)}
+                  onClick={() => {
+                    setResendLinkSent(false);
+                    setShowManageModal(true);
+                  }}
                 >
                   Manage your request
                 </button>
@@ -899,8 +911,8 @@ export const BookingPage = () => {
                 <div>
                   <h2 className="text-xl font-semibold text-ink">Manage your request</h2>
                   <p className="mt-2 text-sm text-slate-600">
-                    For security, updates are made through a secure manage link. If you have a token from a manage
-                    email/link, paste it below.
+                    For security, updates are made through a secure manage link sent to your email — not this
+                    Booking ID.
                   </p>
                 </div>
                 <button
@@ -913,28 +925,40 @@ export const BookingPage = () => {
                 </button>
               </div>
 
-              <div className="mt-5">
-                <label htmlFor="manage-token" className="label">Manage token</label>
-                <input
-                  id="manage-token"
-                  className="input font-mono"
-                  value={manageTokenInput}
-                  onChange={(e) => setManageTokenInput(e.target.value)}
-                  placeholder="Paste token (example: 6c9c... )"
-                />
-                <p className="mt-2 text-xs text-slate-500">
-                  Don&apos;t have it yet? No problem — you can reference your Booking ID when you contact us.
-                </p>
-              </div>
+              {resendLinkSent ? (
+                <>
+                  <div className="mt-5 rounded-xl border border-[#86aa60]/30 bg-[#86aa60]/10 p-4 text-sm text-[#3d6020]">
+                    Check your inbox at <strong>{confirmation.email}</strong> — we just emailed your secure manage
+                    link.
+                  </div>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <button type="button" className="button" onClick={() => setShowManageModal(false)}>
+                      Done
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="mt-5">
+                    <p className="label mb-0">We&apos;ll email a secure manage link to</p>
+                    <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-ink">
+                      {confirmation.email}
+                    </p>
+                    <p className="mt-2 text-xs text-slate-500">
+                      Not your email, or need to change it? <a href="tel:+14234701429" className="font-medium text-brand-700 underline-offset-2 hover:underline">Call or text us</a> and we&apos;ll help directly.
+                    </p>
+                  </div>
 
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" className="button" onClick={handleOpenManage} disabled={!manageTokenInput.trim()}>
-                  Open Manage Page
-                </button>
-                <button type="button" className="button-outline" onClick={() => setShowManageModal(false)}>
-                  Cancel
-                </button>
-              </div>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <button type="button" className="button" onClick={handleResendManageLink} disabled={resendingLink}>
+                      {resendingLink ? 'Sending...' : 'Send me the link'}
+                    </button>
+                    <button type="button" className="button-outline" onClick={() => setShowManageModal(false)}>
+                      Cancel
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         ) : null}
@@ -1010,7 +1034,7 @@ export const BookingPage = () => {
 
             <form id="booking-form" className="mt-8 space-y-6" onSubmit={handleSubmit}>
               <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <h2 className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
                   Contact
                 </h2>
                 <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
@@ -1167,7 +1191,7 @@ export const BookingPage = () => {
                 </div>
               </div>
               <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <h2 className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
                   Schedule
                 </h2>
                 <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
@@ -1270,7 +1294,7 @@ export const BookingPage = () => {
                 </div>
               </div>
               <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <h2 className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
                   Home
                 </h2>
                 <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
@@ -1467,7 +1491,7 @@ export const BookingPage = () => {
               ) : null}
             </div>
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <h2 className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
                 Add-ons
               </h2>
               <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
@@ -1533,7 +1557,7 @@ export const BookingPage = () => {
               </div>
             </div>
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <h2 className="rounded-full bg-brand-700/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
                 Submit
               </h2>
               <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />

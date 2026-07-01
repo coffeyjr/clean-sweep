@@ -103,11 +103,11 @@ export const ServicePage = ({
                     </Link>
                   </div>
                 </div>
-                <div className="home-about-image max-h-72">
+                <div className="home-about-image aspect-[4/3]">
                   <img
                     src={heroImage.src}
                     alt={heroImage.alt}
-                    className="h-72 w-full object-cover"
+                    className="h-full w-full object-cover"
                     loading="eager"
                   />
                 </div>

@@ -23,6 +23,7 @@ export const BookingDetailPage = () => {
   const [onsiteEvalTimeWindow, setOnsiteEvalTimeWindow] = useState('');
   const [editingOnsiteEval, setEditingOnsiteEval] = useState(true);
   const [sendingApproval, setSendingApproval] = useState(false);
+  const [resendingLink, setResendingLink] = useState(false);
   const [hasPriorBooking, setHasPriorBooking] = useState<boolean | null>(null);
   const [focusFlash, setFocusFlash] = useState<'onsite' | 'serviceTotal' | null>(null);
   const [pendingFocus, setPendingFocus] = useState<'onsite' | 'serviceTotal' | null>(null);
@@ -375,6 +376,22 @@ export const BookingDetailPage = () => {
     setSendingApproval(false);
   };
 
+  const handleResendManageLink = async () => {
+    if (!booking) return;
+    setResendingLink(true);
+    const { data, error } = await supabase.functions.invoke('send-booking-email', {
+      body: { action: 'resend-manage-link', booking_id: booking.id, email: booking.email }
+    });
+    if (error || !(data as { ok?: boolean } | null)?.ok) {
+      const message = (data as { error?: string } | null)?.error ?? 'Unable to resend the manage link.';
+      toast.error(message);
+      setResendingLink(false);
+      return;
+    }
+    toast.success('Manage link emailed to the customer.');
+    setResendingLink(false);
+  };
+
   const manageLink = booking?.manage_token
     ? `${window.location.origin}/manage?token=${booking.manage_token}`
     : '';
@@ -681,13 +698,21 @@ export const BookingDetailPage = () => {
                       </div>
                     </div>
                   )}
-                  <div className="mt-4 border-t border-slate-100 pt-3">
+                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3">
                     <button
                       type="button"
                       className="text-xs font-semibold text-brand-700 underline-offset-2 hover:underline"
                       onClick={() => setShowManageLink(true)}
                     >
                       View manage link →
+                    </button>
+                    <button
+                      type="button"
+                      className="text-xs font-semibold text-slate-600 underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={handleResendManageLink}
+                      disabled={resendingLink || !booking.manage_token}
+                    >
+                      {resendingLink ? 'Sending...' : 'Resend link by email'}
                     </button>
                   </div>
                 </div>
@@ -860,7 +885,9 @@ export const BookingDetailPage = () => {
                   <div className="mt-4 rounded-2xl bg-slate-50 p-4">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Service summary</p>
                     <p className="mt-1 text-sm leading-relaxed text-slate-500">
-                      Customer must approve the final service total before confirmation.
+                      {booking.final_price_approved
+                        ? 'Customer has approved the final service total.'
+                        : 'Customer must approve the final service total before confirmation.'}
                     </p>
 
                     <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
@@ -871,7 +898,9 @@ export const BookingDetailPage = () => {
                         <p className="mt-2 text-2xl font-bold tabular-nums leading-none text-slate-900">
                           {booking.final_price != null ? `$${booking.final_price}` : 'Not set'}
                         </p>
-                        <p className="mt-1.5 text-xs text-slate-500">The customer must approve this total.</p>
+                        <p className="mt-1.5 text-xs text-slate-500">
+                          {booking.final_price_approved ? 'Approved by the customer.' : 'The customer must approve this total.'}
+                        </p>
                       </div>
 
                       <div className="rounded-xl bg-white/80 p-4 shadow-sm">

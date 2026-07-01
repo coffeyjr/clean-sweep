@@ -223,8 +223,9 @@ type WebhookPayload = {
   event?: 'INSERT' | 'UPDATE';
   id?: string;
   old_status?: string;
-  action?: 'request-approval';
+  action?: 'request-approval' | 'resend-manage-link';
   booking_id?: string;
+  email?: string;
 };
 
 const corsHeaders = {
@@ -339,55 +340,77 @@ serve(async (req) => {
       `
       : '<p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">None</p>';
 
+    // A single "dashboard card" cell: bordered, rounded, light background — mirrors the
+    // admin dashboard and manage-booking page's card language instead of plain text rows.
+    const gridCard = (label: string, valueHtml: string) => `
+      <div style="height:100%;box-sizing:border-box;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;">
+        ${sectionLabel(label)}
+        ${valueHtml}
+      </div>
+    `;
+    const gridRow = (leftHtml: string, rightHtml: string) => `
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;">
+        <tr>
+          <td width="50%" valign="top" style="padding:0 6px 0 0;">${leftHtml}</td>
+          <td width="50%" valign="top" style="padding:0 0 0 6px;">${rightHtml}</td>
+        </tr>
+      </table>
+    `;
+
+    // Large callout for the single most important number/fact in a given email
+    // (e.g. the final price on an approval request, or the date on a confirmation).
+    const heroStat = (label: string, value: string, sub?: string) => `
+      <div style="margin:0 0 16px;padding:18px 20px;background:${brandPrimarySoft};border:1px solid #cbd5e1;border-radius:16px;">
+        <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${brandPrimary};">${label}</p>
+        <p style="margin:0;font-size:28px;line-height:1.2;font-weight:800;color:${brandPrimary};">${value}</p>
+        ${sub ? `<p style="margin:6px 0 0;font-size:13px;color:#1f2937;">${sub}</p>` : ''}
+      </div>
+    `;
+
     const baseDetails = `
-      <div style="margin:18px 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-        ${sectionLabel('Appointment')}
-        <p style="margin:0;font-size:22px;line-height:1.25;color:#0b1f17;font-weight:700;">${displayDate}</p>
-        <p style="margin:6px 0 0;font-size:16px;line-height:1.35;color:#1f2937;font-weight:600;">${displayTimeWindow}</p>
-        <p style="margin:8px 0 0;font-size:12px;color:${mutedText};">${booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time cleaning'}</p>
-      </div>
-
-      <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-        ${sectionLabel('Service Details')}
-        <p style="margin:0;font-size:15px;color:#0b1f17;font-weight:700;">${booking.service_type}</p>
-        <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:10px;width:100%;border-collapse:separate;border-spacing:0 8px;">
-          <tr>
-            <td style="width:50%;vertical-align:top;padding-right:8px;">
-              <div style="padding:10px 12px;background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;">
-                <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:${mutedText};">Home Details</p>
-                ${homeDetails.map((item) => `<p style="margin:0 0 4px;font-size:13px;color:#1f2937;">• ${item}</p>`).join('')}
-              </div>
-            </td>
-            <td style="width:50%;vertical-align:top;padding-left:8px;">
-              <div style="padding:10px 12px;background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;">
-                <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:${mutedText};">Pets</p>
-                ${petDetails.map((item) => `<p style="margin:0 0 4px;font-size:13px;color:#1f2937;">• ${item}</p>`).join('')}
-              </div>
-            </td>
-          </tr>
-        </table>
-        <p style="margin:6px 0 0;font-size:12px;color:${mutedText};">Product sensitivity: ${productSensitivityLabel}</p>
-      </div>
-
-      <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-        ${sectionLabel('Location')}
-        <p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">${fullAddress || booking.address || 'Not provided'}</p>
-      </div>
-
-      <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-        ${sectionLabel('Contact')}
-        <p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">${booking.email}</p>
-        <p style="margin:5px 0 0;font-size:13px;color:#334155;">${booking.phone}</p>
-      </div>
-
-      <div style="margin:0 0 14px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-        ${sectionLabel('Notes')}
-        ${notesContent}
+      <div style="margin:18px 0 16px;">
+        ${gridRow(
+          gridCard(
+            'Appointment',
+            `
+              <p style="margin:0;font-size:16px;line-height:1.3;color:#0b1f17;font-weight:700;">${displayDate}</p>
+              <p style="margin:4px 0 0;font-size:13px;line-height:1.3;color:#1f2937;font-weight:600;">${displayTimeWindow}</p>
+              <p style="margin:4px 0 0;font-size:12px;color:${mutedText};">${booking.is_recurring ? `Recurring: ${booking.recurrence_pattern}` : 'One-time cleaning'}</p>
+            `
+          ),
+          gridCard(
+            'Service',
+            `
+              <p style="margin:0;font-size:14px;color:#0b1f17;font-weight:600;">${booking.service_type}</p>
+              <p style="margin:4px 0 0;font-size:13px;color:#334155;">${homeDetails.join(' • ')}</p>
+              <p style="margin:4px 0 0;font-size:13px;color:#334155;">Pets: ${petDetails.join(', ')}</p>
+              <p style="margin:4px 0 0;font-size:12px;color:${mutedText};">Product sensitivity: ${productSensitivityLabel}</p>
+            `
+          )
+        )}
+        ${gridRow(
+          gridCard(
+            'Location',
+            `<p style="margin:0;font-size:13px;line-height:1.5;color:#0b1f17;">${fullAddress || booking.address || 'Not provided'}</p>`
+          ),
+          gridCard(
+            'Contact',
+            `
+              <p style="margin:0;font-size:13px;color:#0b1f17;">${booking.email}</p>
+              <p style="margin:4px 0 0;font-size:13px;color:#334155;">${booking.phone}</p>
+            `
+          )
+        )}
+        ${gridCard('Notes', notesContent)}
       </div>
     `;
 
     const manageLink = booking.manage_token && siteUrl ? `${siteUrl}/manage?token=${booking.manage_token}` : '';
     const canManage = Boolean(manageLink) && booking.status !== 'completed';
+    // The "you can still make changes" hint only makes sense before the booking is locked in.
+    const isPreConfirmation = !['confirmed', 'in_progress', 'completed', 'cancelled'].includes(
+      (booking.status as string) ?? ''
+    );
     const emailShell = (
       title: string,
       body: string,
@@ -425,9 +448,9 @@ serve(async (req) => {
                 : '';
             })()}
             ${
-              options?.showManageHint === false
-                ? ''
-                : `<p style="margin:12px 0 0;font-size:12px;color:${mutedText};">Need to make changes? You can update your booking anytime before confirmation.</p>`
+              (options?.showManageHint ?? isPreConfirmation)
+                ? `<p style="margin:12px 0 0;font-size:12px;color:${mutedText};">Need to make changes? You can update your booking anytime before confirmation.</p>`
+                : ''
             }
           </div>
           <div style="padding:14px 26px;background:#f8fafc;font-size:12px;color:#6b7280;">
@@ -453,9 +476,7 @@ serve(async (req) => {
             <p style="margin:0 0 12px;color:#374151;font-size:14px;">
               Your onsite evaluation is complete. Please review and approve your final service total to confirm the booking.
             </p>
-            <div style="margin:0 0 16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:14px;">
-              <strong>Final service total:</strong> $${booking.final_price}
-            </div>
+            ${heroStat('Final service total', `$${booking.final_price}`, 'Review the details below, then sign to confirm.')}
             ${baseDetails}
           `,
           'Review & sign to confirm',
@@ -469,15 +490,66 @@ serve(async (req) => {
       });
     }
 
+    if (payload.action === 'resend-manage-link') {
+      const providedEmail = (payload.email ?? '').trim().toLowerCase();
+      const bookingEmail = (booking.email ?? '').trim().toLowerCase();
+      // Generic error either way — don't reveal whether a booking exists for a given email.
+      const noMatchResponse = () =>
+        new Response(JSON.stringify({ ok: false, error: 'We could not find a request matching those details.' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
+        });
+
+      if (!providedEmail || providedEmail !== bookingEmail) {
+        return noMatchResponse();
+      }
+      if (!manageLink) {
+        return new Response(JSON.stringify({ ok: false, error: 'A manage link is not available for this request yet.' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
+        });
+      }
+      const tokenExpired =
+        booking.status === 'completed' &&
+        (!booking.manage_token_expires_at || new Date(booking.manage_token_expires_at).getTime() < Date.now());
+      if (tokenExpired) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'This request is completed and its manage link has expired.' }),
+          { status: 410, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+        );
+      }
+
+      await sendEmail({
+        to: booking.email,
+        subject: 'Your booking manage link',
+        html: emailShell(
+          'Here is your manage link',
+          `
+            <p style="margin:0 0 16px;color:#374151;font-size:14px;">
+              Use the button below to view or update your request.
+            </p>
+            ${baseDetails}
+          `,
+          'Manage your booking',
+          manageLink,
+          { showManageHint: false }
+        )
+      });
+
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+      });
+    }
+
     if (eventType === 'INSERT') {
       const subject = 'We received your cleaning request';
       const html = emailShell(
         'Thanks for your request',
         `
-          <p style="margin:0 0 10px;color:#374151;font-size:14px;">We’ve received your request and will schedule an onsite evaluation to confirm the final service details and timing.</p>
-          <div style="margin:0 0 16px;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(2,38,69,0.08);">
-            <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#0f172a;">What Happens Next?</p>
-            <ol style="margin:0;padding-left:18px;color:#334155;font-size:13px;line-height:1.6;">
+          <p style="margin:0 0 12px;color:#374151;font-size:14px;">We’ve received your request and will schedule an onsite evaluation to confirm the final service details and timing.</p>
+          <div style="margin:0 0 16px;padding:14px 16px;background:${brandPrimarySoft};border-radius:12px;color:${brandPrimary};">
+            <p style="margin:0 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">What happens next</p>
+            <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;">
               <li>We’ll call you within 1 business day</li>
               <li>We’ll schedule a quick onsite walkthrough</li>
               <li>You’ll receive final service confirmation</li>
@@ -486,9 +558,7 @@ serve(async (req) => {
           </div>
           <p style="margin:0 0 16px;color:#6b7280;font-size:13px;">Your initial request details are preliminary. Final service details are confirmed after the onsite evaluation.</p>
           ${baseDetails}
-          <div style="margin-top:16px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;color:#475569;font-size:12px;">
-            <strong>Booking ID:</strong> ${booking.id}
-          </div>
+          <p style="margin:12px 0 0;font-size:12px;color:${mutedText};"><strong>Booking ID:</strong> ${booking.id}</p>
         `
         ,
         'Manage Booking'
@@ -527,10 +597,10 @@ serve(async (req) => {
         if (current === 'completed') {
           const reviewButtons = [
             googleReviewUrl
-              ? `<a href="${googleReviewUrl}" style="display:inline-block;background:${brandPrimary};color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;margin-right:8px;">Leave a Google review</a>`
+              ? `<a href="${googleReviewUrl}" style="display:inline-block;background:${brandPrimary};color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;margin:0 8px 8px 0;">Leave a Google review</a>`
               : '',
             facebookReviewUrl
-              ? `<a href="${facebookReviewUrl}" style="display:inline-block;background:#1877f2;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;">Leave a Facebook review</a>`
+              ? `<a href="${facebookReviewUrl}" style="display:inline-block;background:#1877f2;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;margin:0 8px 8px 0;">Leave a Facebook review</a>`
               : ''
           ]
             .filter(Boolean)
@@ -548,7 +618,7 @@ serve(async (req) => {
                 <p style="margin:0 0 16px;color:#374151;font-size:14px;">
                   If you have a moment, a review on Google or Facebook helps us tremendously.
                 </p>
-                ${reviewButtons ? `<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">${reviewButtons}</div>` : ''}
+                ${reviewButtons ? `<div style="margin-top:12px;">${reviewButtons}</div>` : ''}
               `
             )
           });
@@ -558,6 +628,14 @@ serve(async (req) => {
             current === 'confirmed'
               ? 'Your final service total has been approved and your appointment is confirmed. We’ll see you soon!'
               : `Your booking status changed from <strong>${previousPrettyStatus}</strong> to <strong>${prettyStatus}</strong>.`;
+          const confirmedHero =
+            current === 'confirmed'
+              ? heroStat(
+                  'Confirmed for',
+                  displayDate,
+                  `${displayTimeWindow}${booking.final_price ? ` • Final total: $${booking.final_price}` : ''}`
+                )
+              : '';
           await sendEmail({
             to: booking.email,
             subject,
@@ -565,11 +643,9 @@ serve(async (req) => {
               current === 'confirmed' ? 'You’re confirmed' : 'Booking status updated',
               `
                 <p style="margin:0 0 16px;color:#374151;font-size:14px;">${statusMessage}</p>
-                ${current === 'confirmed' && booking.final_price ? `<div style="margin:0 0 16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:14px;"><strong>Final service total:</strong> $${booking.final_price}</div>` : ''}
+                ${confirmedHero}
                 ${baseDetails}
-                <div style="margin-top:16px;padding:12px 16px;background:${successSoft};border-radius:12px;color:#1f2937;font-size:13px;">
-                  <strong>Booking ID:</strong> ${booking.id}
-                </div>
+                <p style="margin:12px 0 0;font-size:12px;color:${mutedText};"><strong>Booking ID:</strong> ${booking.id}</p>
               `
             )
           });
