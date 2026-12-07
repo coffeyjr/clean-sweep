@@ -355,7 +355,7 @@ export const HomePage = () => {
                 </div>
               </Reveal>
               <Reveal delay={120}>
-                <figure className="mx-auto w-full max-w-xs md:mx-0">
+                <figure className="mx-auto w-full max-w-xs">
                   <div className="home-about-image aspect-[3/4]">
                     <img
                       src="/cleaning-pictures/stacie-who-we-are.jpeg"

@@ -849,10 +849,10 @@ body {
   position: relative;
   z-index: 3;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  gap: clamp(2rem, 5vw, 5rem);
   align-items: center;
-  padding: 3.8rem 2.6rem;
+  padding: 3.8rem clamp(2.6rem, 5vw, 4.5rem);
   border-radius: 2.2rem;
   background:
     radial-gradient(circle at top left, rgba(233, 244, 212, 0.72), transparent 34%),
@@ -860,7 +860,7 @@ body {
 }
 
 .home-about-copy {
-  max-width: 33rem;
+  max-width: 36rem;
 }
 
 .home-about-copy .home-kicker {
