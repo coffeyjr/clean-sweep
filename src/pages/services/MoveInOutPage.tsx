@@ -82,10 +82,6 @@ const config: ServicePageProps = {
     'Listing walkthrough prep',
     'Vacant homes welcome',
   ],
-  ctaImage: {
-    src: '/cleaning-pictures/624574362_122109863673206845_2934742125102456133_n.jpg',
-    alt: 'Entryway after move-out cleaning',
-  },
 };
 
 export const MoveInOutPage = () => <ServicePage {...config} />;

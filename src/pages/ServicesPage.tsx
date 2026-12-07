@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
+import { ClosingCta } from '../components/ClosingCta';
 import { PageSEO } from '../components/PageSEO';
 
 const serviceCards = [
@@ -251,57 +252,11 @@ export const ServicesPage = () => {
         </section>
 
         {/* ── CTA ───────────────────────────────────────────────── */}
-        <section className="home-section">
-          <div className="home-shell mx-auto max-w-6xl px-6 py-14">
-            <div className="home-quote-layout">
-              <Reveal>
-                <div className="home-quote-card">
-                  <p className="home-kicker">Ready to get started?</p>
-                  <h2 className="home-section-title text-3xl font-semibold text-ink">
-                    Request a cleaning today
-                  </h2>
-                  <p className="mt-4 text-base leading-7 text-slate-700">
-                    Send your request in minutes and we&apos;ll follow up within one business day to confirm details,
-                    scope, and scheduling.
-                  </p>
-                  <ul className="home-quote-checklist">
-                    {[
-                      'Simple online request',
-                      'Fast follow-up',
-                      'Tailored to your home',
-                      'Recurring or one-time'
-                    ].map((item) => (
-                      <li key={item}>
-                        <img src="/Website Icons/icons8-check-96.png" alt="" aria-hidden="true" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to="/book" className="button mt-7">
-                    Request a cleaning
-                  </Link>
-                  <p className="mt-4 text-sm text-slate-500">Or call/text <a href="tel:+14234701429" className="font-medium text-brand-700 hover:underline">(423) 470-1429</a>.</p>
-                </div>
-              </Reveal>
-              <Reveal delay={80} className="home-quote-image">
-                <img
-                  src="/cleaning-pictures/622355956_122109863631206845_32578564772782742_n.jpg"
-                  alt="Rise and Shine team cleaning a bright home"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <div className="home-guarantee-card">
-                  <h3>
-                    <span className="home-guarantee-card__icon" aria-hidden="true">
-                      <img src="/Website Icons/icons8-check-96.png" alt="" />
-                    </span>
-                    <span>100% satisfaction guarantee</span>
-                  </h3>
-                  <p>Not satisfied? Let us know within 24 hours and we'll come back to make it right — at no charge.</p>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
+        <ClosingCta
+          kicker="Ready to get started?"
+          title="Request a cleaning today"
+          body="Send your request in minutes and we'll follow up within one business day to confirm details, scope, and scheduling."
+        />
 
       </main>
       <PublicFooter />

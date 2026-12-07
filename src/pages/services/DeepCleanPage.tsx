@@ -82,10 +82,6 @@ const config: ServicePageProps = {
     'Appliance interiors included',
     'Inside oven + fridge',
   ],
-  ctaImage: {
-    src: '/cleaning-pictures/623175908_122109863589206845_3046129577679144930_n.jpg',
-    alt: 'Bedroom after deep cleaning service',
-  },
 };
 
 export const DeepCleanPage = () => <ServicePage {...config} />;

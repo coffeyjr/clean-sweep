@@ -538,7 +538,6 @@ body {
 .home-page .home-feature-card--light .text-lg,
 .home-page .home-why-stat strong,
 .home-page .home-service-body h3,
-.home-page .home-guarantee-card h3,
 .home-page .home-faq-intro .home-section-title,
 .home-page .home-review-card--large .text-base {
   font-family: 'Fraunces', 'Times New Roman', serif;
@@ -551,8 +550,7 @@ body {
 .home-page .home-why-title,
 .home-page .home-process-orbit-item h3,
 .home-page .home-feature-card--light .text-lg,
-.home-page .home-service-body h3,
-.home-page .home-guarantee-card h3 {
+.home-page .home-service-body h3 {
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -1416,92 +1414,128 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.home-quote-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 1.5rem;
-  align-items: stretch;
-}
-
-.home-quote-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 2.6rem 2.4rem;
-  border: 1.5px solid rgba(1, 54, 98, 0.1);
-  border-radius: 2rem;
-  background: #ffffff;
-  box-shadow: 0 4px 28px rgba(1, 54, 98, 0.07);
-}
-
-.home-quote-card .home-section-title {
-  margin-top: 0.2rem;
-}
-
-.home-quote-image {
+/* ── Closing call-to-action band (shared by Home and inner pages) ── */
+.closing-cta {
   position: relative;
   overflow: hidden;
-  min-height: 420px;
-  border-radius: 2rem;
+  padding: 4.5rem 5rem 3.5rem;
+  border-radius: 2.2rem;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(134, 170, 96, 0.22), transparent 40%),
+    radial-gradient(circle at 90% 100%, rgba(82, 128, 159, 0.35), transparent 45%),
+    var(--color-ink-blue);
+  color: #fff;
+  text-align: center;
 }
 
-.home-quote-image > img,
-.home-quote-image > .absolute {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.closing-cta .closing-cta__kicker {
+  color: #c7dbab;
 }
 
-.home-guarantee-card {
-  position: absolute;
-  bottom: 1.25rem;
-  left: 1.25rem;
-  right: 1.25rem;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 1.5rem 1.75rem;
-  border-radius: 1.6rem;
-  background: rgba(255, 255, 255, 0.93);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.home-guarantee-card h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin: 0;
-  color: #163046;
+.closing-cta__title {
+  margin: 0.9rem 0 0;
+  color: #fff;
   font-family: 'Fraunces', 'Times New Roman', serif;
-  font-size: 1.3rem;
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  font-optical-sizing: auto;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 
-.home-guarantee-card__icon {
+.closing-cta__body {
+  max-width: 35rem;
+  margin: 1rem auto 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.closing-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.9rem;
+}
+
+.closing-cta__button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.7rem;
-  height: 1.7rem;
+  min-height: 3.1rem;
+  padding: 0 1.75rem;
+  border: 1.5px solid #fff;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: #013662;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: var(--transition-interactive);
+}
+
+.closing-cta__button:hover {
+  background: #eef3f7;
+  border-color: #eef3f7;
+}
+
+.closing-cta__button--ghost {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: transparent;
+  color: #fff;
+}
+
+.closing-cta__button--ghost:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.closing-cta__points {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem 2.25rem;
+  margin: 2.5rem 0 0;
+  padding: 1.75rem 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  list-style: none;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.closing-cta__points li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.closing-cta__check {
+  width: 1.25rem;
+  height: 1.25rem;
   flex: 0 0 auto;
+  color: #a9c98a;
 }
 
-.home-guarantee-card__icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
+@media (max-width: 640px) {
+  .closing-cta {
+    padding: 3rem 1.5rem 2.5rem;
+    border-radius: 1.6rem;
+  }
 
-.home-guarantee-card p {
-  margin: 0.6rem 0 0;
-  color: rgba(22, 48, 70, 0.7);
-  font-size: 0.88rem;
-  line-height: 1.65;
+  .closing-cta__actions {
+    flex-direction: column;
+  }
+
+  .closing-cta__button {
+    width: 100%;
+  }
+
+  .closing-cta__points {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
 }
 
 .home-faq-layout {
@@ -2172,7 +2206,6 @@ body {
   }
 
   .home-why-stats,
-  .home-quote-layout,
   .home-faq-layout {
     grid-template-columns: 1fr;
   }
@@ -2244,16 +2277,10 @@ body {
 
   .home-why-band,
   .home-testimonial-panel,
-  .home-quote-card,
-  .home-quote-image,
   .home-contact-card,
   .home-about-card,
   .home-about-image {
     border-radius: 1.6rem;
-  }
-
-  .home-guarantee-card {
-    border-radius: 1.2rem;
   }
 
   .home-section--why .home-why-band {
@@ -2403,7 +2430,6 @@ body {
 
   .home-why-band,
   .home-testimonial-panel,
-  .home-quote-card,
   .home-contact-card,
   .home-about-card {
     padding: 2.2rem 1.5rem;
@@ -2464,10 +2490,6 @@ body {
     height: 7rem;
   }
 
-  .home-quote-image {
-    min-height: 22rem;
-  }
-
   .home-cta-card {
     width: 100%;
     padding: 1.35rem;
@@ -2513,7 +2535,6 @@ body {
 
 .home-feature-card--light,
 .home-review-card--large,
-.home-guarantee-card,
 .home-contact-pill,
 .back-to-top-btn {
   transition: var(--transition-interactive);

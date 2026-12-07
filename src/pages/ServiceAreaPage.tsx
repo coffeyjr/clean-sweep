@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
+import { ClosingCta } from '../components/ClosingCta';
 import { MapPinIcon } from '../components/ListIcons';
 import { PageSEO } from '../components/PageSEO';
 
@@ -139,62 +140,11 @@ export const ServiceAreaPage = () => {
         </section>
 
         {/* ── CTA ────────────────────────────────────────────────── */}
-        <section className="home-section">
-          <div className="home-shell mx-auto max-w-6xl px-6 py-14">
-            <div className="home-quote-layout">
-              <Reveal>
-                <div className="home-quote-card">
-                  <p className="home-kicker">Request service</p>
-                  <h2 className="home-section-title text-3xl font-semibold text-ink">
-                    Ready to get started?
-                  </h2>
-                  <p className="mt-4 text-base leading-7 text-slate-700">
-                    Submit your request in minutes. We&apos;ll confirm your location, service details,
-                    and scheduling within one business day.
-                  </p>
-                  <ul className="home-quote-checklist">
-                    {[
-                      'Greene County focus',
-                      'Washington County by request',
-                      'Fast local follow-up',
-                      'Recurring or one-time'
-                    ].map((item) => (
-                      <li key={item}>
-                        <img src="/Website Icons/icons8-check-96.png" alt="" aria-hidden="true" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to="/book" className="button mt-7">
-                    Request a cleaning
-                  </Link>
-                  <p className="mt-4 text-sm text-slate-500">
-                    Or call/text{' '}
-                    <a href="tel:+14234701429" className="font-medium text-brand-700 hover:underline">
-                      (423) 470-1429
-                    </a>
-                  </p>
-                </div>
-              </Reveal>
-              <Reveal delay={80} className="home-quote-image">
-                <img
-                  src="/cleaning-pictures/622586180_122109863535206845_4916570674263455330_n.jpg"
-                  alt="Kitchen stovetop and counters after cleaning"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <div className="home-guarantee-card">
-                  <h3>
-                    <span className="home-guarantee-card__icon" aria-hidden="true">
-                      <img src="/Website Icons/icons8-check-96.png" alt="" />
-                    </span>
-                    <span>100% satisfaction guarantee</span>
-                  </h3>
-                  <p>Not satisfied? Let us know within 24 hours and we'll come back to make it right — at no charge.</p>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
+        <ClosingCta
+          title="Ready to get started?"
+          body="Submit your request in minutes. We'll confirm your location, service details, and scheduling within one business day."
+          points={['Greene County focus', 'Washington County by request']}
+        />
 
       </main>
       <PublicFooter />

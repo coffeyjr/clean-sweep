@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
+import { ClosingCta } from '../components/ClosingCta';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { PageSEO, LOCAL_BUSINESS_SCHEMA } from '../components/PageSEO';
 
@@ -668,60 +669,10 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="home-section">
-          <div className="home-shell mx-auto max-w-6xl px-6 py-14">
-            <div className="home-quote-layout">
-              <Reveal>
-                <div className="home-quote-card">
-                  <p className="home-kicker">Request service</p>
-                  <h2 className="home-section-title text-3xl font-semibold text-ink">Request a cleaning</h2>
-                  <p className="mt-4 text-base leading-7 text-slate-700">
-                    Send your request in minutes and we will follow up within one business day to confirm details,
-                    scheduling, and next steps.
-                  </p>
-                  <ul className="home-quote-checklist">
-                    {[
-                      'Simple online request',
-                      'Fast follow-up',
-                      'Tailored to your home',
-                      'Recurring or one-time service'
-                    ].map((item) => (
-                      <li key={item}>
-                        <img src="/Website Icons/icons8-check-96.png" alt="" aria-hidden="true" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-6 text-sm leading-7 text-slate-600">
-                    We bring the supplies, note your preferences, and keep the process straightforward from first
-                    request to confirmed service.
-                  </p>
-                  <Link to="/book" className="button mt-7">
-                    Request a cleaning
-                  </Link>
-                </div>
-              </Reveal>
-              <Reveal delay={80} className="home-quote-image">
-                <img
-                  src="/cleaning-pictures/622355956_122109863631206845_32578564772782742_n.jpg"
-                  alt="Rise and Shine team cleaning a bright home"
-                  className="absolute inset-0 h-full w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="home-guarantee-card">
-                  <h3>
-                    <span className="home-guarantee-card__icon" aria-hidden="true">
-                      <img src="/Website Icons/icons8-check-96.png" alt="" />
-                    </span>
-                    <span>100% satisfaction guarantee</span>
-                  </h3>
-                  <p>Not satisfied? Let us know within 24 hours and we'll come back to make it right — at no charge.</p>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
+        <ClosingCta
+          title="Ready for a cleaner home?"
+          body="Send a request in a few minutes. We'll follow up within one business day to confirm the details and find a time that works."
+        />
 
         <section className="home-section">
           <div className="home-shell mx-auto max-w-6xl px-6 py-10">

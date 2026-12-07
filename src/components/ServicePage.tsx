@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { PublicHeader } from './PublicHeader';
 import { PublicFooter } from './PublicFooter';
 import { Reveal } from './Reveal';
+import { ClosingCta } from './ClosingCta';
 import { FaqAccordion } from './FaqAccordion';
 import { PageSEO, makeServiceSchema, makeFaqSchema } from './PageSEO';
 
@@ -30,7 +31,6 @@ export type ServicePageProps = {
   ctaTitle: string;
   ctaBody: string;
   ctaChips: string[];
-  ctaImage: { src: string; alt: string };
 };
 
 export const ServicePage = ({
@@ -53,7 +53,6 @@ export const ServicePage = ({
   ctaTitle,
   ctaBody,
   ctaChips,
-  ctaImage,
 }: ServicePageProps) => {
   const bookingHref = `/book?service=${bookingParam}`;
   const canonicalUrl = `https://www.riseandshinetn.com${seo.path}`;
@@ -248,52 +247,7 @@ export const ServicePage = ({
         </section>
 
         {/* ── CTA ────────────────────────────────────────────────── */}
-        <section className="home-section">
-          <div className="home-shell mx-auto max-w-6xl px-6 py-14">
-            <div className="home-quote-layout">
-              <Reveal>
-                <div className="home-quote-card">
-                  <p className="home-kicker">Request service</p>
-                  <h2 className="home-section-title text-3xl font-semibold text-ink">
-                    {ctaTitle}
-                  </h2>
-                  <p className="mt-4 text-base leading-7 text-slate-700">
-                    {ctaBody}
-                  </p>
-                  <ul className="home-quote-checklist">
-                    {ctaChips.map((chip) => (
-                      <li key={chip}>
-                        <img src="/Website Icons/icons8-check-96.png" alt="" aria-hidden="true" />
-                        {chip}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to={bookingHref} className="button mt-7">
-                    Request a cleaning
-                  </Link>
-                </div>
-              </Reveal>
-              <Reveal delay={80} className="home-quote-image">
-                <img
-                  src={ctaImage.src}
-                  alt={ctaImage.alt}
-                  className="absolute inset-0 h-full w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="home-guarantee-card">
-                  <h3>
-                    <span className="home-guarantee-card__icon" aria-hidden="true">
-                      <img src="/Website Icons/icons8-check-96.png" alt="" />
-                    </span>
-                    <span>100% satisfaction guarantee</span>
-                  </h3>
-                  <p>Not satisfied? Let us know within 24 hours and we'll come back to make it right — at no charge.</p>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
+        <ClosingCta title={ctaTitle} body={ctaBody} points={ctaChips.slice(0, 2)} to={bookingHref} />
 
       </main>
       <PublicFooter />

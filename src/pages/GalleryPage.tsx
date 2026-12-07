@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { Reveal } from '../components/Reveal';
-import { Link } from 'react-router-dom';
+import { ClosingCta } from '../components/ClosingCta';
 import { PageSEO } from '../components/PageSEO';
 
 type GalleryPhoto = {
@@ -219,62 +219,10 @@ export const GalleryPage = () => {
         </section>
 
         {/* ── CTA ────────────────────────────────────────────────── */}
-        <section className="home-section">
-          <div className="home-shell mx-auto max-w-6xl px-6 py-14">
-            <div className="home-quote-layout">
-              <Reveal>
-                <div className="home-quote-card">
-                  <p className="home-kicker">Request service</p>
-                  <h2 className="home-section-title text-3xl font-semibold text-ink">
-                    Like what you see?
-                  </h2>
-                  <p className="mt-4 text-base leading-7 text-slate-700">
-                    Every home in this gallery started with a simple request. Submit yours in minutes and
-                    we&apos;ll follow up within one business day.
-                  </p>
-                  <ul className="home-quote-checklist">
-                    {[
-                      'Simple online request',
-                      'Fast follow-up',
-                      'Tailored to your home',
-                      'Recurring or one-time'
-                    ].map((item) => (
-                      <li key={item}>
-                        <img src="/Website Icons/icons8-check-96.png" alt="" aria-hidden="true" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to="/book" className="button mt-7">
-                    Request a cleaning
-                  </Link>
-                  <p className="mt-4 text-sm text-slate-500">
-                    Or call/text{' '}
-                    <a href="tel:+14234701429" className="font-medium text-brand-700 hover:underline">
-                      (423) 470-1429
-                    </a>
-                  </p>
-                </div>
-              </Reveal>
-              <Reveal delay={80} className="home-quote-image">
-                <img
-                  src="/cleaning-pictures/622413855_122109863439206845_4595286165246643990_n.jpg"
-                  alt="Bathroom sink detail after cleaning"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <div className="home-guarantee-card">
-                  <h3>
-                    <span className="home-guarantee-card__icon" aria-hidden="true">
-                      <img src="/Website Icons/icons8-check-96.png" alt="" />
-                    </span>
-                    <span>100% satisfaction guarantee</span>
-                  </h3>
-                  <p>Not satisfied? Let us know within 24 hours and we'll come back to make it right — at no charge.</p>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
+        <ClosingCta
+          title="Like what you see?"
+          body="Every home in this gallery started with a simple request. Submit yours in minutes and we'll follow up within one business day."
+        />
 
       </main>
       <PublicFooter />

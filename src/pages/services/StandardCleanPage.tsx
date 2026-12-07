@@ -82,10 +82,6 @@ const config: ServicePageProps = {
     'Preferences saved visit to visit',
     'Same dependable team',
   ],
-  ctaImage: {
-    src: '/cleaning-pictures/619536859_122109863397206845_4754482213750700177_n.jpg',
-    alt: 'Kitchen after standard cleaning service',
-  },
 };
 
 export const StandardCleanPage = () => <ServicePage {...config} />;

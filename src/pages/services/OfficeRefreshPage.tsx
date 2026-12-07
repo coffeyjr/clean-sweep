@@ -81,10 +81,6 @@ const config: ServicePageProps = {
     'Supplies included',
     'After-hours available',
   ],
-  ctaImage: {
-    src: '/cleaning-pictures/622355956_122109863631206845_32578564772782742_n.jpg',
-    alt: 'Polished workspace after office cleaning',
-  },
 };
 
 export const OfficeRefreshPage = () => <ServicePage {...config} />;
