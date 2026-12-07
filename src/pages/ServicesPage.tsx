@@ -264,16 +264,19 @@ export const ServicesPage = () => {
                     Send your request in minutes and we&apos;ll follow up within one business day to confirm details,
                     scope, and scheduling.
                   </p>
-                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <ul className="home-quote-checklist">
                     {[
                       'Simple online request',
                       'Fast follow-up',
                       'Tailored to your home',
                       'Recurring or one-time'
                     ].map((item) => (
-                      <div key={item} className="home-quote-chip">{item}</div>
+                      <li key={item}>
+                        <img src="/Website Icons/icons8-check-96.png" alt="" aria-hidden="true" />
+                        {item}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                   <Link to="/book" className="button mt-7">
                     Request a cleaning
                   </Link>

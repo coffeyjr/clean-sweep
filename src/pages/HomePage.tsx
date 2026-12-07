@@ -6,6 +6,15 @@ import { Reveal } from '../components/Reveal';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { PageSEO, LOCAL_BUSINESS_SCHEMA } from '../components/PageSEO';
 
+// Fill these in to turn on the matching parts of the page.
+// GOOGLE_REVIEWS_URL: link to the Google reviews page. Empty = rating links scroll to the reviews section.
+// YEARS_IN_BUSINESS: shown as a stat in the green band. 0 = stat hidden.
+const GOOGLE_REVIEWS_URL = '';
+const YEARS_IN_BUSINESS = 0;
+const reviewsLinkProps = GOOGLE_REVIEWS_URL
+  ? { href: GOOGLE_REVIEWS_URL, target: '_blank', rel: 'noopener noreferrer' }
+  : { href: '#reviews' };
+
 const testimonials = [
   {
     name: 'Michael Ottinger',
@@ -52,13 +61,6 @@ const serviceCards = [
     icon: '/Website Icons/icons8-home-96.png'
   },
   {
-    title: 'Office Refresh',
-    copy: 'Professional upkeep that keeps workspaces polished and ready.',
-    link: '/services/office-refresh',
-    image: '/cleaning-pictures/622716550_122109863481206845_8420345369354552748_n.jpg',
-    icon: '/Website Icons/icons8-office-96.png'
-  },
-  {
     title: 'Deep Clean',
     copy: 'Top-to-bottom reset for buildup and high-detail areas.',
     link: '/services/deep-clean',
@@ -66,11 +68,18 @@ const serviceCards = [
     icon: '/Website Icons/icons8-sofa-96.png'
   },
   {
-    title: 'Move-In/Out',
+    title: 'Move In/Out',
     copy: 'Handoff-ready cleaning for transitions and turnovers.',
     link: '/services/move-in-out',
     image: '/cleaning-pictures/624574362_122109863673206845_2934742125102456133_n.jpg',
     icon: '/Website Icons/icons8-vacuum-96.png'
+  },
+  {
+    title: 'Office Refresh',
+    copy: 'Professional upkeep that keeps workspaces polished and ready.',
+    link: '/services/office-refresh',
+    image: '/cleaning-pictures/622716550_122109863481206845_8420345369354552748_n.jpg',
+    icon: '/Website Icons/icons8-office-96.png'
   }
 ];
 
@@ -92,6 +101,21 @@ const faqPreview = [
     a: 'Pricing depends on your home size, service type, and frequency. We don\'t publish fixed rates because every home is different — submit a request and we\'ll provide a clear quote before any commitment.'
   }
 ];
+
+const RatingBadgeContent = ({ caption }: { caption: string }) => (
+  <>
+    <span className="home-rating-badge__icon" aria-hidden="true">
+      <img src="/Website Icons/icons8-star-96.png" alt="" />
+    </span>
+    <span className="home-rating-badge__copy">
+      <strong>
+        5.0 <span className="home-rating-badge__stars" aria-hidden="true">★★★★★</span>
+        <span className="sr-only">out of 5 stars</span>
+      </strong>
+      <span>{caption}</span>
+    </span>
+  </>
+);
 
 export const HomePage = () => {
   const reviewsPerSlide = 2;
@@ -195,7 +219,10 @@ export const HomePage = () => {
           <div className="home-hero__layout">
             <Reveal>
               <div className="home-hero__card">
-                <h1 className="home-hero__title">A refreshingly clean home, without the hassle.</h1>
+                <h1 className="home-hero__title">
+                  A refreshingly <span className="whitespace-nowrap">clean home,</span>{' '}
+                  <span className="whitespace-nowrap">without the hassle.</span>
+                </h1>
                 <p className="home-hero__copy">
                   Professional home cleaning in Greeneville and Greene County, TN. Faith-driven, locally owned, and
                   detail-focused — we bring honesty and care to every home we serve.
@@ -205,9 +232,13 @@ export const HomePage = () => {
                     Request a cleaning
                   </Link>
                   <Link to="/services" className="button-outline">
-                    View Services
+                    View services
                   </Link>
                 </div>
+                <a className="home-hero__rating" {...reviewsLinkProps}>
+                  <span className="home-hero__rating-stars" aria-hidden="true">★★★★★</span>
+                  <span>5.0 from Greeneville neighbors on Google</span>
+                </a>
                 <dl className="home-hero__trust-list" aria-label="Company highlights">
                   {['Faith-driven', 'Locally owned', 'Detail-focused'].map((label) => (
                     <div key={label} className="home-hero__trust-item">
@@ -231,7 +262,7 @@ export const HomePage = () => {
               <Reveal>
                 <div>
                   <p className="home-kicker">How it works</p>
-                  <h2 className="home-section-title text-3xl font-semibold text-ink">Quick and easy</h2>
+                  <h2 className="home-section-title text-3xl font-semibold text-ink">Getting started is simple</h2>
                 </div>
               </Reveal>
             </div>
@@ -264,8 +295,9 @@ export const HomePage = () => {
                           <img src={item.icon} alt="" />
                         </span>
                       </div>
-                      <h3 className="mt-6 text-2xl font-semibold text-ink">{item.title}</h3>
-                      <p className="mt-2 max-w-[17rem] text-center text-sm text-slate-600">{item.copy}</p>
+                      <p className="home-kicker home-process-step-label">Step {index + 1}</p>
+                      <h3 className="text-2xl font-semibold text-ink">{item.title}</h3>
+                      <p className="mt-2 max-w-[18rem] text-center text-[0.95rem] leading-relaxed text-slate-600">{item.copy}</p>
                     </div>
                   </Reveal>
                   {index < array.length - 1 ? (
@@ -301,7 +333,7 @@ export const HomePage = () => {
             <div className="home-about-card">
               <Reveal>
                 <div className="home-about-copy">
-                  <p className="home-kicker">Who we are</p>
+                  <p className="home-kicker">Meet Stacie</p>
                   <h2 className="home-section-title text-3xl font-semibold text-ink">A housekeeping team you can feel good about inviting in</h2>
                   <p className="home-section-text mt-4 text-slate-600">
                     Rise & Shine is a family business rooted in Greeneville. We started cleaning homes because we
@@ -323,15 +355,20 @@ export const HomePage = () => {
                 </div>
               </Reveal>
               <Reveal delay={120}>
-                <div className="home-about-image aspect-[3/4] max-w-xs mx-auto md:mx-0">
-                  <img
-                    src="/cleaning-pictures/stacie-who-we-are.jpeg"
-                    alt="Stacie, owner of Rise & Shine Housekeeping"
-                    className="h-full w-full object-cover object-top"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
+                <figure className="mx-auto w-full max-w-xs md:mx-0">
+                  <div className="home-about-image aspect-[3/4]">
+                    <img
+                      src="/cleaning-pictures/stacie-who-we-are.jpeg"
+                      alt="Stacie, owner of Rise & Shine Housekeeping"
+                      className="h-full w-full object-cover object-top"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption className="home-about-caption">
+                    <strong>Stacie</strong> · Owner, Rise &amp; Shine
+                  </figcaption>
+                </figure>
               </Reveal>
             </div>
           </div>
@@ -382,7 +419,7 @@ export const HomePage = () => {
               </div>
               <div className="home-why-stats">
                 {[
-                  ['72 hrs', 'Typical notice for new requests'],
+                  ...(YEARS_IN_BUSINESS > 0 ? [[`${YEARS_IN_BUSINESS} yrs`, 'Serving Greene County']] : []),
                   ['Greene Co.+', 'Greene & Washington counties'],
                   ['1 day', 'Average follow-up time'],
                   ['5.0 ★', 'Customer rating']
@@ -400,9 +437,14 @@ export const HomePage = () => {
         <section className="home-section">
           <div className="home-shell mx-auto max-w-6xl px-6 py-14">
             <Reveal>
-              <div className="home-services-top">
-                <p className="home-kicker">Our services</p>
-                <h2 className="home-section-title mt-2 text-3xl font-medium text-ink">Cleaning services designed around your home</h2>
+              <div className="home-section-head">
+                <div className="home-services-top">
+                  <p className="home-kicker">Our services</p>
+                  <h2 className="home-section-title mt-2 text-3xl font-medium text-ink">Cleaning services designed around your home</h2>
+                </div>
+                <Link to="/services" className="home-text-link">
+                  See all services <span aria-hidden="true">→</span>
+                </Link>
               </div>
             </Reveal>
             <div
@@ -469,13 +511,24 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="home-section">
+        <section id="reviews" className="home-section scroll-section">
           <div className="home-shell mx-auto max-w-6xl px-6 py-12">
             <div className="home-testimonial-panel">
               <Reveal>
                 <div className="home-testimonial-head">
-                  <p className="home-kicker">Testimonials</p>
-                  <h2 className="home-section-title text-3xl font-semibold text-ink">What neighbors are saying</h2>
+                  <div>
+                    <p className="home-kicker">Testimonials</p>
+                    <h2 className="home-section-title text-3xl font-semibold text-ink">What neighbors are saying</h2>
+                  </div>
+                  {GOOGLE_REVIEWS_URL ? (
+                    <a className="home-rating-badge" {...reviewsLinkProps}>
+                      <RatingBadgeContent caption="Read all reviews on Google →" />
+                    </a>
+                  ) : (
+                    <div className="home-rating-badge">
+                      <RatingBadgeContent caption="Average customer rating" />
+                    </div>
+                  )}
                 </div>
               </Reveal>
               <div className="home-review-carousel mt-8 bg-transparent">
@@ -611,17 +664,6 @@ export const HomePage = () => {
                   </div>
                 </Reveal>
               </div>
-              <Reveal delay={120}>
-                <div className="home-google-badge">
-                  <span className="home-google-badge__icon" aria-hidden="true">
-                    <img src="/Website Icons/icons8-star-96.png" alt="" />
-                  </span>
-                  <div className="home-google-badge__copy">
-                    <strong>5.0</strong>
-                    <span>Average customer rating</span>
-                  </div>
-                </div>
-              </Reveal>
             </div>
           </div>
         </section>
@@ -637,16 +679,19 @@ export const HomePage = () => {
                     Send your request in minutes and we will follow up within one business day to confirm details,
                     scheduling, and next steps.
                   </p>
-                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <ul className="home-quote-checklist">
                     {[
                       'Simple online request',
                       'Fast follow-up',
                       'Tailored to your home',
                       'Recurring or one-time service'
                     ].map((item) => (
-                      <div key={item} className="home-quote-chip">{item}</div>
+                      <li key={item}>
+                        <img src="/Website Icons/icons8-check-96.png" alt="" aria-hidden="true" />
+                        {item}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                   <p className="mt-6 text-sm leading-7 text-slate-600">
                     We bring the supplies, note your preferences, and keep the process straightforward from first
                     request to confirmed service.
@@ -684,7 +729,12 @@ export const HomePage = () => {
               <Reveal>
                 <div className="home-faq-intro">
                   <p className="home-kicker">FAQs</p>
-                  <h2 className="home-section-title text-3xl font-semibold text-ink">Frequently asked questions</h2>
+                  <div>
+                    <h2 className="home-section-title text-3xl font-semibold text-ink">Frequently asked questions</h2>
+                    <Link to="/faq" className="home-text-link mt-3">
+                      See all questions <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
                   <div className="home-contact-card">
                     <p>Looking for dependable cleaning in Greeneville or nearby areas?</p>
                     <a href="tel:+14234701429" className="home-contact-pill">

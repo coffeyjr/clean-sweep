@@ -260,11 +260,14 @@ export const ServicePage = ({
                   <p className="mt-4 text-base leading-7 text-slate-700">
                     {ctaBody}
                   </p>
-                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <ul className="home-quote-checklist">
                     {ctaChips.map((chip) => (
-                      <div key={chip} className="home-quote-chip">{chip}</div>
+                      <li key={chip}>
+                        <img src="/Website Icons/icons8-check-96.png" alt="" aria-hidden="true" />
+                        {chip}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                   <Link to={bookingHref} className="button mt-7">
                     Request a cleaning
                   </Link>

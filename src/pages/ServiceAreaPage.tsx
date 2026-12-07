@@ -152,16 +152,19 @@ export const ServiceAreaPage = () => {
                     Submit your request in minutes. We&apos;ll confirm your location, service details,
                     and scheduling within one business day.
                   </p>
-                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <ul className="home-quote-checklist">
                     {[
                       'Greene County focus',
                       'Washington County by request',
                       'Fast local follow-up',
                       'Recurring or one-time'
                     ].map((item) => (
-                      <div key={item} className="home-quote-chip">{item}</div>
+                      <li key={item}>
+                        <img src="/Website Icons/icons8-check-96.png" alt="" aria-hidden="true" />
+                        {item}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                   <Link to="/book" className="button mt-7">
                     Request a cleaning
                   </Link>
