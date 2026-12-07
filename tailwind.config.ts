@@ -17,11 +17,18 @@ export default {
           800: '#022645',
           900: '#021a2e'
         },
-        ink: '#0b1f17'
+        ink: '#1f2a33',
+        // Warm & local design system (2026 redesign)
+        cream: '#f8f4ec',
+        paper: '#fffdf8',
+        line: '#e4ddd0',
+        muted: '#5d6670',
+        navy: { DEFAULT: '#163352', dark: '#10273f', soft: '#c9d4df' },
+        sage: { DEFAULT: '#6f8f52', dark: '#5b7843', soft: '#e6ecdc' }
       },
       fontFamily: {
-        display: ['"Fraunces"', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+        display: ['"Young Serif"', 'Georgia', 'serif'],
+        sans: ['"Figtree"', 'system-ui', 'sans-serif']
       },
       boxShadow: {
         soft: '0 10px 30px rgba(15, 23, 42, 0.08)'

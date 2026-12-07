@@ -8,16 +8,14 @@ export const PublicHeader = () => {
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const closeTimeoutRef = useRef<number | null>(null);
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-full px-4 py-2 text-sm font-semibold transition ${
-      isActive
-        ? 'bg-brand-500/20 text-brand-700'
-        : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+    `py-2 text-[15px] font-medium transition ${
+      isActive ? 'text-navy' : 'text-muted hover:text-navy'
     }`;
 
   const navLinks = [
-    { label: 'Gallery', to: '/gallery' },
-    { label: 'FAQ', to: '/faq' },
-    { label: 'Service Area', to: '/service-area' }
+    { label: 'Our work', to: '/gallery' },
+    { label: 'Service area', to: '/service-area' },
+    { label: 'FAQ', to: '/faq' }
   ];
 
   const serviceLinks = [
@@ -84,20 +82,21 @@ export const PublicHeader = () => {
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-100">
-      <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center px-4 py-4 sm:px-6 sm:py-5">
+    <header className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
+      <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-3 sm:px-7 md:py-4">
         <Link to="/" className="flex min-w-0 items-center gap-3">
           <img
             src="/rise-and-shine-logo-512.png"
             alt="Rise & Shine Housekeeping logo"
-            className="h-10 w-10 rounded-full object-contain"
+            className="h-11 w-11 object-contain md:h-12 md:w-12"
           />
-          <span className="max-w-[160px] truncate font-display text-lg leading-none text-ink sm:max-w-none sm:text-[1.4rem]">
-            Rise & Shine Housekeeping
+          <span className="flex flex-col leading-none">
+            <span className="whitespace-nowrap font-display text-lg text-navy sm:text-[22px]">Rise &amp; Shine</span>
+            <span className="mt-1 hidden whitespace-nowrap text-xs font-medium text-muted sm:block">Housekeeping · Greeneville, TN</span>
           </span>
         </Link>
-        <nav className="hidden items-center justify-center gap-1 text-sm font-semibold tracking-[0.02em] md:flex">
-          <NavLink to="/" className={navLinkClass}>
+        <nav className="hidden items-center justify-center gap-7 lg:flex">
+          <NavLink to="/" end className={navLinkClass}>
             Home
           </NavLink>
           <div className="group relative flex items-center">
@@ -123,12 +122,12 @@ export const PublicHeader = () => {
                 />
               </svg>
             </NavLink>
-            <div className="invisible absolute left-1/2 top-full mt-3 w-56 -translate-x-1/2 translate-y-2 rounded-2xl border border-slate-100 bg-white p-3 text-sm text-slate-700 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+            <div className="invisible absolute left-1/2 top-full mt-3 w-56 -translate-x-1/2 translate-y-2 rounded-xl border border-line bg-paper p-2 text-sm opacity-0 shadow-lg transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
               {serviceLinks.map((service) => (
                 <NavLink
                   key={service.label}
                   to={service.to}
-                  className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
+                  className="block rounded-lg px-3 py-2 text-[15px] font-medium text-muted transition hover:bg-cream hover:text-navy"
                 >
                   {service.label}
                 </NavLink>
@@ -142,16 +141,19 @@ export const PublicHeader = () => {
             </NavLink>
           ))}
         </nav>
-        <div className="flex items-center justify-end gap-2 sm:gap-3">
+        <div className="flex items-center justify-end gap-2 sm:gap-5">
+          <a href="tel:+14234701429" className="hidden font-semibold text-navy transition hover:text-sage-dark xl:inline">
+            (423) 470-1429
+          </a>
           <Link
             to="/book"
-            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-brand-700 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-brand-600 sm:px-4 sm:text-xs md:px-5 md:text-sm"
+            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-navy px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-dark md:px-5 md:py-3 md:text-[15px]"
           >
-            Request now
+            Book<span className="hidden min-[400px]:inline">&nbsp;a cleaning</span>
           </Link>
           <button
             type="button"
-            className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-brand-200 hover:text-brand-700 md:hidden"
+            className="inline-flex items-center justify-center rounded-lg border border-line bg-paper p-2 text-navy transition hover:border-navy lg:hidden"
             onClick={openMenu}
             aria-label="Open menu"
           >
@@ -170,22 +172,22 @@ export const PublicHeader = () => {
       {mobileVisible &&
         createPortal(
           <div
-            className={`fixed inset-0 z-[80] transition duration-200 ease-out md:hidden ${
+            className={`fixed inset-0 z-[80] transition duration-200 ease-out lg:hidden ${
               mobileOpen ? 'bg-slate-900/40 backdrop-blur-sm' : 'bg-slate-900/0'
             }`}
             onClick={closeMenu}
           >
             <div
-              className={`absolute inset-x-4 top-4 rounded-3xl bg-white p-6 shadow-2xl transition duration-200 ease-out ${
+              className={`absolute inset-x-4 top-4 rounded-xl bg-paper p-6 shadow-2xl transition duration-200 ease-out ${
                 mobileOpen ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-2 scale-[0.98] opacity-0'
               }`}
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <span className="font-display text-xl text-ink">Menu</span>
+                <span className="font-display text-xl text-navy">Menu</span>
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center rounded-full border border-slate-200 p-2 text-slate-600 transition hover:border-brand-200 hover:text-brand-700"
+                  className="inline-flex items-center justify-center rounded-lg border border-line p-2 text-navy transition hover:border-navy"
                   onClick={closeMenu}
                   aria-label="Close menu"
                 >
@@ -203,17 +205,17 @@ export const PublicHeader = () => {
                 <NavLink
                   to="/"
                   className={({ isActive }) =>
-                    `rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
+                    `rounded-lg border px-4 py-3 text-sm font-semibold transition ${
                       isActive
-                        ? 'border-brand-200 bg-brand-500/15 text-brand-700'
-                        : 'border-slate-100 text-ink hover:border-brand-200 hover:text-brand-700'
+                        ? 'border-navy/30 bg-cream text-navy'
+                        : 'border-line text-ink hover:border-navy/40 hover:text-navy'
                     }`
                   }
                   onClick={closeMenu}
                 >
                   Home
                 </NavLink>
-                <div className="rounded-2xl border border-slate-100">
+                <div className="rounded-lg border border-line">
                   <button
                     type="button"
                     className="flex w-full items-center justify-between px-4 py-3 text-left"
@@ -225,8 +227,8 @@ export const PublicHeader = () => {
                     <span
                       className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${
                         mobileServicesOpen
-                          ? 'border-brand-300 bg-brand-50 text-brand-700'
-                          : 'border-slate-200 text-slate-600 hover:border-brand-200 hover:text-brand-700'
+                          ? 'border-navy/40 bg-cream text-navy'
+                          : 'border-line text-muted hover:border-navy/40 hover:text-navy'
                       }`}
                     >
                     <svg
@@ -251,13 +253,13 @@ export const PublicHeader = () => {
                     </span>
                   </button>
                   {mobileServicesOpen && (
-                    <div id="mobile-services-accordion" className="grid gap-2 border-t border-slate-100 px-4 py-3">
+                    <div id="mobile-services-accordion" className="grid gap-2 border-t border-line px-4 py-3">
                       <NavLink
                         to="/services"
                         end
                         className={({ isActive }) =>
-                          `rounded-xl px-3 py-2 text-sm font-semibold transition ${
-                            isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+                          `rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                            isActive ? 'bg-cream text-navy' : 'text-muted hover:bg-cream hover:text-navy'
                           }`
                         }
                         onClick={closeMenu}
@@ -269,8 +271,8 @@ export const PublicHeader = () => {
                           key={service.label}
                           to={service.to}
                           className={({ isActive }) =>
-                            `rounded-xl px-3 py-2 text-sm font-semibold transition ${
-                              isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+                            `rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                              isActive ? 'bg-cream text-navy' : 'text-muted hover:bg-cream hover:text-navy'
                             }`
                           }
                           onClick={closeMenu}
@@ -286,10 +288,10 @@ export const PublicHeader = () => {
                     key={link.label}
                     to={link.to}
                     className={({ isActive }) =>
-                      `rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
+                      `rounded-lg border px-4 py-3 text-sm font-semibold transition ${
                         isActive
-                          ? 'border-brand-200 bg-brand-500/15 text-brand-700'
-                          : 'border-slate-100 text-ink hover:border-brand-200 hover:text-brand-700'
+                          ? 'border-navy/30 bg-cream text-navy'
+                          : 'border-line text-ink hover:border-navy/40 hover:text-navy'
                       }`
                     }
                     onClick={closeMenu}
@@ -300,16 +302,16 @@ export const PublicHeader = () => {
                 <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   <a
                     href="tel:+14234701429"
-                    className="inline-flex items-center justify-center rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-100"
+                    className="inline-flex items-center justify-center rounded-lg border-[1.5px] border-navy px-4 py-3 text-sm font-semibold text-navy transition hover:bg-navy hover:text-white"
                   >
-                    Call now
+                    Call (423) 470-1429
                   </a>
                   <Link
                     to="/book"
-                    className="inline-flex items-center justify-center rounded-2xl bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
+                    className="inline-flex items-center justify-center rounded-lg bg-navy px-4 py-3 text-sm font-semibold text-white transition hover:bg-navy-dark"
                     onClick={closeMenu}
                   >
-                    Request now
+                    Book a cleaning
                   </Link>
                 </div>
               </div>
