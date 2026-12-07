@@ -93,11 +93,11 @@ const getStageStyle = (stageLabel: string) => {
       };
     case 'in progress':
       return {
-        pill: 'bg-[#86aa60]/10 text-[#3d6020] border border-[#86aa60]/30',
-        accent: 'border-l-[#86aa60]',
-        metricActive: 'bg-[#86aa60] text-white shadow-sm',
-        metricInactive: 'bg-white text-[#3d6020] border-[#86aa60]/40 hover:bg-[#86aa60]/10',
-        metricDot: 'bg-[#86aa60]',
+        pill: 'bg-accent-500/10 text-[#3d6020] border border-accent-500/30',
+        accent: 'border-l-accent-500',
+        metricActive: 'bg-accent-500 text-white shadow-sm',
+        metricInactive: 'bg-white text-[#3d6020] border-accent-500/40 hover:bg-accent-500/10',
+        metricDot: 'bg-accent-500',
       };
     case 'completed':
       return {
@@ -832,7 +832,7 @@ export const DashboardPage = () => {
                     onClick={() => { setStage('all'); setStatus('all'); }}
                   >
                     Stage: {formatStageLabel(stage)}
-                    <span aria-hidden="true" className="text-brand-500">×</span>
+                    <span aria-hidden="true" className="text-accent-500">×</span>
                   </button>
                 )}
                 {stage === 'all' && status !== 'all' && (
@@ -852,7 +852,7 @@ export const DashboardPage = () => {
                     onClick={() => setServiceType('all')}
                   >
                     {serviceType}
-                    <span aria-hidden="true" className="text-brand-500">×</span>
+                    <span aria-hidden="true" className="text-accent-500">×</span>
                   </button>
                 )}
                 {(startDate || endDate) && (

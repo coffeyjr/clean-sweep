@@ -326,7 +326,7 @@ export const ManageBookingPage = () => {
         <div
           className={`${
             t.visible ? 'animate-enter' : 'animate-leave'
-          } rounded-xl border border-[#86aa60]/40 bg-white px-4 py-3 shadow-soft`}
+          } rounded-xl border border-accent-500/40 bg-white px-4 py-3 shadow-soft`}
         >
           <p className="text-sm font-semibold text-[#3d6020]">✓ Changes submitted</p>
           <p className="mt-1 text-xs text-slate-600">We&apos;ll confirm your updated appointment shortly.</p>
@@ -650,7 +650,7 @@ export const ManageBookingPage = () => {
                       <div className="absolute left-5 right-5 top-[14px] h-px bg-slate-200" aria-hidden="true" />
                       <div
                         className={`absolute left-5 top-[14px] h-px rounded-full ${
-                          currentStage === 'completed' ? 'bg-[#86aa60]' : 'bg-[#013662]'
+                          currentStage === 'completed' ? 'bg-accent-500' : 'bg-brand-700'
                         }`}
                         style={{
                           width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
@@ -721,7 +721,7 @@ export const ManageBookingPage = () => {
                   <div className="mt-3 h-2 w-full rounded-full bg-slate-200">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        currentStage === 'completed' ? 'bg-[#86aa60]' : 'bg-[#013662]'
+                        currentStage === 'completed' ? 'bg-accent-500' : 'bg-brand-700'
                       }`}
                       style={{
                         width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
@@ -810,7 +810,7 @@ export const ManageBookingPage = () => {
                     This booking has already been cancelled. If you need a new appointment, please submit a new request.
                   </div>
                 ) : isCompleted ? (
-                  <div className="card border-[#86aa60]/30 bg-[#86aa60]/10 p-5 text-sm text-[#3d6020]">
+                  <div className="card border-accent-500/30 bg-accent-500/10 p-5 text-sm text-[#3d6020]">
                     This request is completed. Need another visit? Submit a new request anytime.
                   </div>
                 ) : (

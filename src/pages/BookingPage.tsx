@@ -656,13 +656,13 @@ export const BookingPage = () => {
               <div className="relative inline-flex h-16 w-16 items-center justify-center">
                 <span
                   aria-hidden="true"
-                  className="absolute inline-flex h-full w-full rounded-full bg-[#86aa60]/30 animate-ping"
+                  className="absolute inline-flex h-full w-full rounded-full bg-accent-500/30 animate-ping"
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute inline-flex h-[72px] w-[72px] rounded-full border border-[#86aa60]/40"
+                  className="absolute inline-flex h-[72px] w-[72px] rounded-full border border-accent-500/40"
                 />
-                <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#86aa60]/15 text-[#3d6020] shadow-sm">
+                <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-accent-500/15 text-[#3d6020] shadow-sm">
                   <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
@@ -927,7 +927,7 @@ export const BookingPage = () => {
 
               {resendLinkSent ? (
                 <>
-                  <div className="mt-5 rounded-xl border border-[#86aa60]/30 bg-[#86aa60]/10 p-4 text-sm text-[#3d6020]">
+                  <div className="mt-5 rounded-xl border border-accent-500/30 bg-accent-500/10 p-4 text-sm text-[#3d6020]">
                     Check your inbox at <strong>{confirmation.email}</strong> — we just emailed your secure manage
                     link.
                   </div>
@@ -1669,7 +1669,7 @@ export const BookingPage = () => {
                         index === activeStep
                           ? 'border-brand-300 bg-brand-50 text-brand-700'
                           : completedSteps[index]
-                            ? 'border-[#86aa60]/40 bg-[#86aa60]/10 text-[#3d6020]'
+                            ? 'border-accent-500/40 bg-accent-500/10 text-[#3d6020]'
                             : 'border-slate-200 bg-white text-slate-500'
                       }`}
                     >

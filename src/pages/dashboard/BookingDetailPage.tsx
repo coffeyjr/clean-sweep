@@ -647,7 +647,7 @@ export const BookingDetailPage = () => {
                 <div className="card p-5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Actions</p>
                   {booking.status === 'completed' ? (
-                    <div className="mt-3 rounded-xl border border-[#86aa60]/30 bg-[#86aa60]/10 p-3 text-xs leading-relaxed text-[#3d6020]">
+                    <div className="mt-3 rounded-xl border border-accent-500/30 bg-accent-500/10 p-3 text-xs leading-relaxed text-[#3d6020]">
                       This request is completed. No further actions required.
                     </div>
                   ) : (
@@ -782,7 +782,7 @@ export const BookingDetailPage = () => {
                     <div className="relative px-2">
                       <div className="absolute left-5 right-5 top-[14px] h-px bg-slate-200" aria-hidden="true" />
                       <div
-                        className={`absolute left-5 top-[14px] h-px rounded-full ${currentStage === 'completed' ? 'bg-[#86aa60]' : 'bg-[#013662]'}`}
+                        className={`absolute left-5 top-[14px] h-px rounded-full ${currentStage === 'completed' ? 'bg-accent-500' : 'bg-brand-700'}`}
                         style={{
                           width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
                           boxShadow: currentStage === 'completed' ? '0 0 12px rgba(134,170,96,0.5)' : undefined
@@ -841,7 +841,7 @@ export const BookingDetailPage = () => {
 
                   <div className="mt-3 h-2 w-full rounded-full bg-slate-200">
                     <div
-                      className={`h-full rounded-full transition-all duration-300 ${currentStage === 'completed' ? 'bg-[#86aa60]' : 'bg-[#013662]'}`}
+                      className={`h-full rounded-full transition-all duration-300 ${currentStage === 'completed' ? 'bg-accent-500' : 'bg-brand-700'}`}
                       style={{
                         width: `${currentStage === 'completed' ? 100 : stageProgress * 100}%`,
                         boxShadow: currentStage === 'completed' ? '0 0 12px rgba(134,170,96,0.6)' : undefined
@@ -911,7 +911,7 @@ export const BookingDetailPage = () => {
                               booking.status === 'cancelled' && !booking.final_price_approved
                                 ? 'border-rose-200 bg-rose-100 text-rose-800'
                                 : booking.final_price_approved
-                                ? 'border-[#86aa60]/40 bg-[#86aa60]/10 text-[#3d6020]'
+                                ? 'border-accent-500/40 bg-accent-500/10 text-[#3d6020]'
                                 : booking.approval_requested_at
                                 ? 'border-brand-200 bg-brand-100 text-brand-800'
                                 : 'border-amber-200 bg-amber-100 text-amber-800'
