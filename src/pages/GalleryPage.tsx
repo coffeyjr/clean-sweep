@@ -196,7 +196,7 @@ export const GalleryPage = () => {
                   <button
                     ref={(el) => { triggerBtnRefs.current[index] = el; }}
                     type="button"
-                    className="group mb-4 w-full overflow-hidden rounded-2xl border border-slate-100 bg-slate-900 shadow-soft transition hover:shadow-elev-lg"
+                    className="group mb-4 w-full overflow-hidden rounded-2xl border border-slate-100 bg-slate-900 shadow-soft"
                     onClick={() => openGallery(index)}
                     aria-label={`View photo: ${photo.alt}`}
                   >
@@ -204,11 +204,6 @@ export const GalleryPage = () => {
                       <span className="absolute left-3 top-3 z-10 rounded-full border border-white/25 bg-black/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white">
                         {photo.tag}
                       </span>
-                      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-slate-950/40 opacity-0 transition-opacity group-hover:opacity-100">
-                        <span className="rounded-full border border-white/35 bg-black/65 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
-                          View Photo
-                        </span>
-                      </div>
                       <img
                         src={photo.src}
                         alt={photo.alt}

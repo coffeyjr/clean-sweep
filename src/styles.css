@@ -164,22 +164,10 @@ body {
   transition: var(--transition-interactive);
 }
 
-.button:hover {
-  box-shadow: 0 8px 20px rgba(1, 54, 98, 0.2);
-}
-
-.button-outline:hover {
-  box-shadow: var(--shadow-sm);
-}
-
 .button:active,
 .button-outline:active {
   box-shadow: none;
   transition-duration: var(--dur-fast);
-}
-
-.card:hover {
-  border-color: rgba(1, 54, 98, 0.18);
 }
 
 .dashboard-filters-card {
@@ -188,10 +176,6 @@ body {
 
 .dashboard-stage-chip {
   transition: var(--transition-interactive);
-}
-
-.dashboard-stage-chip:hover {
-  box-shadow: var(--shadow-sm);
 }
 
 .status-stage-current-node {
@@ -252,10 +236,6 @@ body {
   transition: var(--transition-interactive);
 }
 
-.edge-card:hover {
-  border-color: rgba(1, 54, 98, 0.22);
-}
-
 .home-hero {
   position: relative;
   isolation: isolate;
@@ -311,7 +291,7 @@ body {
 .home-hero__card {
   position: relative;
   width: min(100%, 64rem);
-  max-width: 70%;
+  max-width: min(70%, 37rem);
   padding: clamp(1.5rem, 1.5vw + 1.15rem, 2.4rem);
   border: 1px solid rgba(255, 255, 255, 0.88);
   border-radius: 2.6rem 1.85rem 1.85rem 1.85rem;
@@ -363,10 +343,9 @@ body {
 }
 
 .home-hero__title {
-  max-width: 15ch;
   margin: 1.05rem 0 0;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(1.95rem, 2.7vw, 3.1rem);
+  font-size: clamp(2.1rem, 3.4vw, 2.9rem);
   line-height: 1.04;
   letter-spacing: -0.045em;
   color: #163046;
@@ -563,6 +542,19 @@ body {
 .home-page .home-faq-intro .home-section-title,
 .home-page .home-review-card--large .text-base {
   font-family: 'Fraunces', 'Times New Roman', serif;
+  font-optical-sizing: auto;
+}
+
+/* Headings: Fraunces at 600 with its display optical size (loaded via the opsz axis in index.html). */
+.home-page .home-hero__title,
+.home-page .home-section-title,
+.home-page .home-why-title,
+.home-page .home-process-orbit-item h3,
+.home-page .home-feature-card--light .text-lg,
+.home-page .home-service-body h3,
+.home-page .home-guarantee-card h3 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .home-page .section-surface,
@@ -1046,10 +1038,6 @@ body {
   transition: var(--transition-interactive);
 }
 
-a.home-rating-badge:hover {
-  box-shadow: var(--shadow-sm);
-}
-
 .home-rating-badge__icon {
   display: inline-flex;
   align-items: center;
@@ -1192,14 +1180,6 @@ a.home-rating-badge:hover {
   opacity: 0;
 }
 
-.home-review-arrow:hover .home-review-arrow__img--default {
-  opacity: 0;
-}
-
-.home-review-arrow:hover .home-review-arrow__img--hover {
-  opacity: 1;
-}
-
 .home-service-card {
   border: 0;
   border-radius: 1.7rem;
@@ -1295,10 +1275,6 @@ a.home-rating-badge:hover {
   transition: var(--transition-interactive);
 }
 
-.home-service-tile:hover {
-  box-shadow: var(--shadow-lg);
-}
-
 .home-service-media {
   position: relative;
   overflow: hidden;
@@ -1365,10 +1341,6 @@ a.home-rating-badge:hover {
   transition: var(--transition-interactive);
 }
 
-.home-service-tile:hover .home-service-link-arrow {
-  background: rgba(134, 170, 96, 0.24);
-}
-
 .home-service-link-arrow__img {
   position: absolute;
   inset: 0;
@@ -1381,14 +1353,6 @@ a.home-rating-badge:hover {
 
 .home-service-link-arrow__img--hover {
   opacity: 0;
-}
-
-.home-service-tile:hover .home-service-link-arrow__img--default {
-  opacity: 0;
-}
-
-.home-service-tile:hover .home-service-link-arrow__img--hover {
-  opacity: 1;
 }
 
 .home-services-intro {
@@ -1441,11 +1405,6 @@ a.home-rating-badge:hover {
 
 .home-service-card {
   transition: var(--transition-interactive);
-}
-
-.home-service-card:hover {
-  border-color: rgba(1, 54, 98, 0.2);
-  box-shadow: var(--shadow-md);
 }
 
 .home-cta-card {
@@ -1619,10 +1578,6 @@ a.home-rating-badge:hover {
   transition: var(--transition-interactive);
 }
 
-.home-faq-item:hover {
-  box-shadow: var(--shadow-sm);
-}
-
 .home-faq-item--open {
   background: #edf2e6;
 }
@@ -1653,11 +1608,6 @@ a.home-rating-badge:hover {
   background: white;
   box-shadow: 0 2px 8px rgba(18, 34, 49, 0.08);
   transition: var(--transition-interactive), transform var(--dur) var(--ease-out);
-}
-
-.home-faq-item:hover .home-faq-plus {
-  box-shadow: 0 4px 14px rgba(18, 34, 49, 0.12);
-  background: #f7f9f2;
 }
 
 .home-faq-plus__img {
@@ -1776,12 +1726,11 @@ a.home-rating-badge:hover {
   border-radius: 999px;
   color: #111827;
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: 600;
   transition: var(--transition-interactive);
 }
 
 .site-header__nav-link:hover {
-  background: rgba(1, 54, 98, 0.08);
   color: var(--color-primary);
 }
 
@@ -1865,12 +1814,6 @@ a.home-rating-badge:hover {
 
 .site-header__call {
   transition: var(--transition-interactive);
-}
-
-.site-header__call:hover {
-  background: white;
-  border-color: rgba(1, 54, 98, 0.18);
-  box-shadow: 0 10px 22px rgba(2, 38, 69, 0.08);
 }
 
 .site-header__call-icon {
@@ -2159,10 +2102,6 @@ a.home-rating-badge:hover {
   width: 1.8rem;
   height: 1.8rem;
   object-fit: contain;
-}
-
-.site-footer__social-link:hover {
-  background: rgba(1, 54, 98, 0.1);
 }
 
 @media (max-width: 900px) {
@@ -2580,32 +2519,15 @@ a.home-rating-badge:hover {
   transition: var(--transition-interactive);
 }
 
-.home-feature-card--light:hover,
-.home-review-card--large:hover {
-  box-shadow: var(--shadow-md);
-}
-
-.home-guarantee-card:hover {
-  box-shadow: var(--shadow-lg);
-}
-
 .home-contact-pill {
   box-shadow: var(--shadow-sm);
 }
-.home-contact-pill:hover {
-  box-shadow: var(--shadow-md);
-}
-
 .input {
   transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
 
 .home-why-stat strong {
   display: block;
-}
-
-.back-to-top-btn:hover {
-  box-shadow: 0 10px 24px rgba(1, 54, 98, 0.2);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2892,12 +2814,12 @@ svg[aria-hidden='true'] {
 }
 
 .button {
-  @apply inline-flex items-center justify-center rounded-full bg-brand-700 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-800 hover:shadow-[0_16px_30px_rgba(2,38,69,0.20)] focus:outline-none focus:ring-4 focus:ring-brand-200/70;
+  @apply inline-flex items-center justify-center rounded-full bg-brand-700 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200/70;
 }
 
 .button-outline {
   /* Soft-fill secondary (more modern than a stark outline). */
-  @apply inline-flex items-center justify-center rounded-full border border-brand-200 bg-brand-50 px-6 py-3.5 text-sm font-semibold text-brand-800 transition hover:border-brand-300 hover:bg-brand-100 hover:shadow-sm focus:outline-none focus:ring-4 focus:ring-brand-200/60;
+  @apply inline-flex items-center justify-center rounded-full border border-brand-200 bg-brand-50 px-6 py-3.5 text-sm font-semibold text-brand-800 transition hover:border-brand-300 hover:bg-brand-100 focus:outline-none focus:ring-4 focus:ring-brand-200/60;
 }
 
 .button-danger {
