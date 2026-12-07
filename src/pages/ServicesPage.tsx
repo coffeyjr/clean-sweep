@@ -81,23 +81,35 @@ export const ServicesPage = () => {
 
         {/* ── Hero ───────────────────────────────────────────────── */}
         <section className="home-section">
-          <div className="home-shell mx-auto max-w-6xl px-6 py-16">
+          <div className="home-shell mx-auto max-w-6xl px-6 pt-12 pb-16">
             <Reveal>
-              <p className="home-kicker">Services</p>
-              <h1 className="home-section-title text-4xl font-semibold text-ink md:text-5xl">
-                Cleaning built around your home
-              </h1>
-              <p className="home-section-text mt-4 text-lg text-slate-600">
-                From recurring upkeep to deep resets and move-out refreshes, every visit is tailored to your space
-                and schedule.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link to="/book" className="button">
-                  Request a cleaning
-                </Link>
-                <a href="#services" className="button-outline">
-                  View services
-                </a>
+              <div className="home-about-card">
+                <div className="home-about-copy">
+                  <p className="home-kicker">Services</p>
+                  <h1 className="home-section-title text-4xl font-semibold text-ink md:text-5xl">
+                    Cleaning built around your home
+                  </h1>
+                  <p className="home-section-text mt-4 text-lg text-slate-600">
+                    From recurring upkeep to deep resets and move-out refreshes, every visit is tailored to your
+                    space and schedule.
+                  </p>
+                  <div className="mt-8 flex flex-wrap gap-4">
+                    <Link to="/book" className="button">
+                      Request a cleaning
+                    </Link>
+                    <a href="#services" className="button-outline">
+                      View services
+                    </a>
+                  </div>
+                </div>
+                <div className="home-about-image max-h-72">
+                  <img
+                    src="/cleaning-pictures/622586180_122109863535206845_4916570674263455330_n.jpg"
+                    alt="Kitchen surfaces wiped down and polished after a cleaning"
+                    className="h-72 w-full object-cover"
+                    loading="eager"
+                  />
+                </div>
               </div>
             </Reveal>
           </div>
