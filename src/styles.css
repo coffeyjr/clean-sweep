@@ -467,11 +467,6 @@ svg[aria-hidden='true'] {
   @apply inline-flex items-center justify-center rounded-lg bg-sage px-7 py-4 text-base font-semibold text-white transition hover:bg-sage-dark focus:outline-none focus:ring-4 focus:ring-sage/30;
 }
 
-/* Small green label above a section heading. One style, used everywhere. */
-.eyebrow {
-  @apply mb-2.5 text-[15px] font-semibold text-sage;
-}
-
 /* Underlined text link, e.g. "Compare services". */
 .text-link {
   @apply border-b-[1.5px] border-navy pb-0.5 font-semibold text-navy transition hover:border-sage hover:text-sage-dark;

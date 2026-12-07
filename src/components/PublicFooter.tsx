@@ -10,7 +10,7 @@ const footerLinks = [
   { label: 'Our work', to: '/gallery' },
   { label: 'Service area', to: '/service-area' },
   { label: 'FAQ', to: '/faq' },
-  { label: 'Book a cleaning', to: '/book' }
+  { label: 'Request a Cleaning', to: '/book' }
 ];
 
 export const PublicFooter = () => {
@@ -27,7 +27,7 @@ export const PublicFooter = () => {
             <span className="font-display text-xl text-white">Rise &amp; Shine Housekeeping</span>
           </Link>
           <p className="mt-4 max-w-sm">
-            Local, Christian-owned house cleaning for Greeneville, Greene County, and nearby Washington County.
+            Christian-owned and faith-driven house cleaning. Dust bunnies don’t have a prayer.
           </p>
           <p className="mt-4 max-w-sm text-sm">
             Greeneville · Tusculum · Mosheim · Baileyton · Chuckey

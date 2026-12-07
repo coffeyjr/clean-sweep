@@ -92,7 +92,7 @@ export const PublicHeader = () => {
           />
           <span className="flex flex-col leading-none">
             <span className="whitespace-nowrap font-display text-lg text-navy sm:text-[22px]">Rise &amp; Shine</span>
-            <span className="mt-1 hidden whitespace-nowrap text-xs font-medium text-muted sm:block">Housekeeping · Greeneville, TN</span>
+            <span className="mt-1 hidden whitespace-nowrap text-xs font-medium text-muted sm:block">Housekeeping</span>
           </span>
         </Link>
         <nav className="hidden items-center justify-center gap-7 lg:flex">
@@ -149,7 +149,7 @@ export const PublicHeader = () => {
             to="/book"
             className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-navy px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-dark md:px-5 md:py-3 md:text-[15px]"
           >
-            Book<span className="hidden min-[400px]:inline">&nbsp;a cleaning</span>
+            Request<span className="hidden min-[400px]:inline">&nbsp;a Cleaning</span>
           </Link>
           <button
             type="button"
@@ -311,7 +311,7 @@ export const PublicHeader = () => {
                     className="inline-flex items-center justify-center rounded-lg bg-navy px-4 py-3 text-sm font-semibold text-white transition hover:bg-navy-dark"
                     onClick={closeMenu}
                   >
-                    Book a cleaning
+                    Request a Cleaning
                   </Link>
                 </div>
               </div>
