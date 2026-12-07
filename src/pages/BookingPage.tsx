@@ -983,7 +983,7 @@ export const BookingPage = () => {
             <Reveal>
               <div className="home-about-card">
                 <div className="home-about-copy">
-                  <p className="home-kicker">Book Online</p>
+                  <p className="home-kicker">Book online</p>
                   <h1 className="home-section-title text-4xl font-semibold text-ink md:text-5xl">
                     Request your cleaning
                   </h1>
@@ -1011,7 +1011,7 @@ export const BookingPage = () => {
           <div className="w-full max-w-full flex flex-col gap-8 lg:flex-row lg:items-start">
           <Reveal className="lg:flex-1">
             <div>
-            <div className="mt-4 card p-5 lg:hidden">
+            <div className="mt-4 card booking-side-card p-5 lg:hidden">
               <h2 className="text-base font-semibold text-ink">What happens next?</h2>
               <ul className="mt-3 space-y-2">
                 {[
@@ -1032,12 +1032,9 @@ export const BookingPage = () => {
               </div>
             </div>
 
-            <form id="booking-form" className="mt-8 space-y-6" onSubmit={handleSubmit}>
-              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
-                  Contact
-                </h2>
-                <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
+            <form id="booking-form" className="booking-form mt-8 space-y-6" onSubmit={handleSubmit}>
+              <div className="booking-step">
+                <h2 className="booking-step__title">Contact details</h2>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
@@ -1190,11 +1187,8 @@ export const BookingPage = () => {
                   {errors.zip && <p id="zip-error" role="alert" className="mt-1 text-xs text-rose-500">{errors.zip}</p>}
                 </div>
               </div>
-              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
-                  Schedule
-                </h2>
-                <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
+              <div className="booking-step">
+                <h2 className="booking-step__title">Schedule</h2>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
@@ -1293,11 +1287,8 @@ export const BookingPage = () => {
                   </select>
                 </div>
               </div>
-              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
-                  Home
-                </h2>
-                <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
+              <div className="booking-step">
+                <h2 className="booking-step__title">Your home</h2>
               </div>
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
@@ -1490,12 +1481,9 @@ export const BookingPage = () => {
                 </div>
               ) : null}
             </div>
-            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
-                Add-ons
-              </h2>
-              <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
-            </div>
+            <div className="booking-step">
+                <h2 className="booking-step__title">Add-ons</h2>
+              </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
                   <label className="label">Optional add-ons</label>
@@ -1556,12 +1544,9 @@ export const BookingPage = () => {
                 </p>
               </div>
             </div>
-            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
-                Submit
-              </h2>
-              <span className="h-px w-full bg-slate-200 sm:flex-1" aria-hidden="true" />
-            </div>
+            <div className="booking-step">
+                <h2 className="booking-step__title">Notes &amp; submit</h2>
+              </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
                 <label htmlFor="notes" className="label">Notes</label>
@@ -1579,8 +1564,8 @@ export const BookingPage = () => {
                   </p>
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Summary</p>
+              <div className="booking-summary">
+                <p className="text-sm font-semibold text-ink-blue">Your request summary</p>
                 <div className="mt-2 space-y-1 text-sm text-slate-700">
                   <p>
                     <span className="font-semibold text-ink">{form.service_type || 'Service not selected'}</span>
@@ -1597,10 +1582,10 @@ export const BookingPage = () => {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.03em] text-slate-600 lg:hidden">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600 lg:hidden">
                 {['No payment required today', 'Fully insured', 'Confirmation within 1 business day'].map((item) => (
                   <span key={item} className="inline-flex min-w-0 items-center gap-1 whitespace-nowrap px-1.5 py-0.5">
-                    <span aria-hidden="true">✓</span>
+                    <span aria-hidden="true" className="text-accent-deep">✓</span>
                     {item}
                   </span>
                 ))}
@@ -1621,16 +1606,16 @@ export const BookingPage = () => {
                     Submitting...
                   </span>
                 ) : (
-                  'Request My Cleaning'
+                  'Request my cleaning'
                 )}
               </button>
-              <div className="hidden lg:flex lg:flex-nowrap lg:items-center lg:gap-1.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-slate-600">
+              <div className="hidden lg:flex lg:flex-wrap lg:items-center lg:justify-center lg:gap-x-4 lg:gap-y-1 text-xs font-medium text-slate-600">
                 {['No payment required today', 'Fully insured', 'Confirmation within 1 business day'].map((item) => (
                   <span
                     key={item}
                     className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-transparent px-1.5 py-0.5"
                   >
-                    <span aria-hidden="true">✓</span>
+                    <span aria-hidden="true" className="text-accent-deep">✓</span>
                     {item}
                   </span>
                 ))}
@@ -1640,9 +1625,9 @@ export const BookingPage = () => {
           </Reveal>
           <aside className="hidden lg:block lg:w-[420px] lg:shrink-0 sticky top-24 space-y-4">
             <Reveal delay={120}>
-              <div className="card h-fit p-5">
+              <div className="card booking-side-card h-fit p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-600">Form progress</p>
+                  <p className="text-sm font-semibold text-ink-blue">Your progress</p>
                   <p className="text-xs font-medium text-slate-600">
                     Step {activeStep + 1} of {progressSteps.length}
                   </p>
@@ -1665,11 +1650,11 @@ export const BookingPage = () => {
                   {progressSteps.map((step, index) => (
                     <span
                       key={step}
-                      className={`inline-flex min-w-0 flex-1 items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.04em] leading-none ${
+                      className={`inline-flex min-w-0 flex-1 items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full border px-2 py-1.5 text-[11px] font-semibold leading-none ${
                         index === activeStep
                           ? 'border-brand-300 bg-brand-50 text-brand-700'
                           : completedSteps[index]
-                            ? 'border-accent-500/40 bg-accent-500/10 text-[#3d6020]'
+                            ? 'border-accent-200 bg-accent-50 text-accent-deep'
                             : 'border-slate-200 bg-white text-slate-500'
                       }`}
                     >
@@ -1681,7 +1666,7 @@ export const BookingPage = () => {
             </Reveal>
 
             <Reveal delay={160}>
-              <div className="card h-fit p-6">
+              <div className="card booking-side-card h-fit p-6">
                 <h2 className="text-lg font-semibold text-ink">What happens next?</h2>
                 <ul className="mt-4 space-y-3">
                   {[
@@ -1711,7 +1696,7 @@ export const BookingPage = () => {
       <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
         <div className="mx-auto max-w-5xl px-4 pb-4">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-soft backdrop-blur">
-            <div className="min-w-0 text-xs font-semibold uppercase tracking-[0.16em] text-slate-600">
+            <div className="min-w-0 text-sm font-medium text-ink-blue">
               Ready to submit your request?
             </div>
 
@@ -1730,7 +1715,7 @@ export const BookingPage = () => {
                   Submitting...
                 </span>
               ) : (
-                'Request My Cleaning'
+                'Request my cleaning'
               )}
             </button>
           </div>

@@ -2700,6 +2700,64 @@ svg[aria-hidden='true'] {
   @apply text-sm font-medium text-slate-700;
 }
 
+/* ── Booking form ─────────────────────────────────────────── */
+.booking-form {
+  padding: 2rem;
+  border: 1px solid rgba(1, 54, 98, 0.08);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-md);
+}
+
+.booking-form .label {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  color: var(--color-ink-blue);
+  font-weight: 600;
+}
+
+.booking-form .input {
+  border-color: rgba(1, 54, 98, 0.14);
+  border-radius: var(--radius-sm);
+  background-color: #fcfcf9;
+}
+
+.booking-form .input:focus {
+  background-color: white;
+}
+
+.booking-step:not(:first-child) {
+  margin-top: 2.25rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(1, 54, 98, 0.08);
+}
+
+.booking-step__title {
+  color: var(--color-ink);
+  font-family: 'Fraunces', 'Times New Roman', serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.booking-summary {
+  padding: 1.25rem;
+  border: 1px solid rgba(134, 170, 96, 0.25);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+}
+
+.card.booking-side-card {
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 640px) {
+  .booking-form {
+    padding: 1.25rem;
+  }
+}
+
 .button {
   @apply inline-flex items-center justify-center rounded-2xl bg-brand-700 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-800 hover:shadow-[0_16px_30px_rgba(2,38,69,0.20)] focus:outline-none focus:ring-4 focus:ring-brand-200/70;
 }
