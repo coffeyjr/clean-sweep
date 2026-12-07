@@ -163,7 +163,7 @@ export const FaqPage = () => {
                     ))}
                   </div>
                   <Link to="/book" className="button mt-7">
-                    Request a Cleaning
+                    Request a cleaning
                   </Link>
                   <p className="mt-4 text-sm text-slate-500">
                     Or call/text{' '}

@@ -266,7 +266,7 @@ export const ServicePage = ({
                     ))}
                   </div>
                   <Link to={bookingHref} className="button mt-7">
-                    Request a Cleaning
+                    Request a cleaning
                   </Link>
                 </div>
               </Reveal>

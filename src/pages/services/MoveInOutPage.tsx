@@ -7,7 +7,7 @@ const config: ServicePageProps = {
     path: '/services/move-in-out',
   },
   kicker: 'Move In / Out',
-  badge: { text: 'Perfect for landlords & realtors', className: 'border-indigo-200 bg-indigo-100 text-indigo-800' },
+  badge: { text: 'Perfect for landlords & realtors', className: 'border-accent-200 bg-accent-50 text-accent-deep' },
   headline: 'A handoff-ready clean for transitions',
   subtitle:
     'Ideal for move-ins, move-outs, and turnovers when a home must be spotless and ready for new occupants or a final walkthrough.',

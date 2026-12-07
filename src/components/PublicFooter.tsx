@@ -7,9 +7,9 @@ export const PublicFooter = () => {
         <div className="site-footer__inner">
           <div className="site-footer__brand">
             <div>
-              <p className="site-footer__brand-title">Dust Bunnies Don&apos;t Have A Prayer</p>
+              <p className="site-footer__brand-title">Dust bunnies don&apos;t have a prayer</p>
               <Link to="/book" className="site-footer__brand-cta">
-                Request a Cleaning
+                Request a cleaning
               </Link>
             </div>
           </div>

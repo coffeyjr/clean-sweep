@@ -202,7 +202,7 @@ export const HomePage = () => {
                 </p>
                 <div className="home-hero__actions">
                   <Link to="/book" className="button">
-                    Request a Cleaning
+                    Request a cleaning
                   </Link>
                   <Link to="/services" className="button-outline">
                     View Services
@@ -652,7 +652,7 @@ export const HomePage = () => {
                     request to confirmed service.
                   </p>
                   <Link to="/book" className="button mt-7">
-                    Request a Cleaning
+                    Request a cleaning
                   </Link>
                 </div>
               </Reveal>

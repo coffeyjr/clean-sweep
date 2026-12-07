@@ -145,7 +145,7 @@ export const ServicesPage = () => {
                         <img src={item.icon} alt="" className="home-service-media__badge-icon" />
                       </span>
                       {item.badge ? (
-                        <span className="absolute bottom-3 left-3 rounded-full border border-amber-200 bg-amber-100/95 px-2.5 py-1 text-[11px] font-semibold text-amber-800 shadow-sm">
+                        <span className="absolute bottom-3 left-3 rounded-full border border-accent-200 bg-accent-50/95 px-2.5 py-1 text-[11px] font-semibold text-accent-deep shadow-sm">
                           {item.badge}
                         </span>
                       ) : null}
@@ -275,7 +275,7 @@ export const ServicesPage = () => {
                     ))}
                   </div>
                   <Link to="/book" className="button mt-7">
-                    Request a Cleaning
+                    Request a cleaning
                   </Link>
                   <p className="mt-4 text-sm text-slate-500">Or call/text <a href="tel:+14234701429" className="font-medium text-brand-700 hover:underline">(423) 470-1429</a>.</p>
                 </div>

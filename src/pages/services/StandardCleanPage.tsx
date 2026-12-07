@@ -7,7 +7,7 @@ const config: ServicePageProps = {
     path: '/services/standard-clean',
   },
   kicker: 'Standard Clean',
-  badge: { text: 'Most Popular', className: 'border-amber-200 bg-amber-100 text-amber-800' },
+  badge: { text: 'Most popular', className: 'border-accent-200 bg-accent-50 text-accent-deep' },
   headline: 'Reliable upkeep for busy schedules',
   subtitle:
     'Designed for routine upkeep. We keep kitchens, baths, and living areas consistently refreshed between visits — so your home always feels cared for.',

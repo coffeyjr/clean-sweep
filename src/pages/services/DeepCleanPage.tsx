@@ -7,7 +7,7 @@ const config: ServicePageProps = {
     path: '/services/deep-clean',
   },
   kicker: 'Deep Clean',
-  badge: { text: 'Recommended', className: 'border-emerald-200 bg-emerald-100 text-emerald-800' },
+  badge: { text: 'Recommended', className: 'border-accent-200 bg-accent-50 text-accent-deep' },
   headline: 'A detailed reset for every room',
   subtitle:
     'Best for seasonal resets or first-time visits when you want every room detailed beyond routine upkeep — inside and out.',

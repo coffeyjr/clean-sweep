@@ -136,7 +136,7 @@ export const PublicHeader = () => {
               (423) 470-1429
             </a>
             <Link to="/book" className="site-header__cta button">
-              Request a Cleaning
+              Request a cleaning
             </Link>
             <button
               ref={openBtnRef}
@@ -227,7 +227,7 @@ export const PublicHeader = () => {
                   Call now
                 </a>
                 <Link to="/book" className="button" onClick={closeMenu}>
-                  Request a Cleaning
+                  Request a cleaning
                 </Link>
               </div>
             </div>
